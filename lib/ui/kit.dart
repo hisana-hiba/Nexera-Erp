@@ -2,8 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'app_icons.dart';
+
 import '../core/layout/responsive.dart';
 import '../core/theme/app_theme.dart';
+import 'art.dart';
+
+export 'logo.dart';
 
 enum NexTone { pink, blue, green, amber, red, violet, gray, slate }
 
@@ -17,19 +22,19 @@ class NexToneColors {
       case NexTone.pink:
         return const NexToneColors(AppColors.primary, AppColors.soft);
       case NexTone.blue:
-        return const NexToneColors(Color(0xFF2563EB), Color(0xFFE8F1FF));
+        return const NexToneColors(AppColors.info, AppColors.infoSoft);
       case NexTone.green:
-        return const NexToneColors(Color(0xFF15803D), Color(0xFFE7F8EE));
+        return const NexToneColors(AppColors.success, AppColors.successSoft);
       case NexTone.amber:
-        return const NexToneColors(Color(0xFFB45309), Color(0xFFFFF3D6));
+        return const NexToneColors(AppColors.warning, AppColors.warningSoft);
       case NexTone.red:
-        return const NexToneColors(Color(0xFFE11D48), Color(0xFFFFE8EE));
+        return const NexToneColors(AppColors.danger, AppColors.dangerSoft);
       case NexTone.violet:
-        return const NexToneColors(Color(0xFF7C3AED), Color(0xFFF3E8FF));
+        return const NexToneColors(AppColors.violet, AppColors.violetSoft);
       case NexTone.gray:
-        return const NexToneColors(Color(0xFF4B5563), Color(0xFFF3F4F6));
+        return const NexToneColors(AppColors.inkSoft, AppColors.fill);
       case NexTone.slate:
-        return const NexToneColors(Color(0xFF334155), Color(0xFFEEF2F7));
+        return const NexToneColors(AppColors.inkSoft, AppColors.fill);
     }
   }
 }
@@ -50,99 +55,13 @@ void nexToast(BuildContext context, String message) {
     SnackBar(
       content: Text(message),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.ink,
+      backgroundColor: AppColors.deep,
     ),
   );
 }
 
-class NexLogo extends StatelessWidget {
-  const NexLogo({
-    super.key,
-    this.size = 22,
-    this.dark = true,
-    this.showWord = true,
-    this.color,
-  });
-
-  final double size;
-  final bool dark;
-  final bool showWord;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final word = color ?? (dark ? AppColors.ink : Colors.white);
-    final accent = color ?? AppColors.primary;
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CustomPaint(
-            size: Size(size, size * 0.72),
-            painter: _MarkPainter(color: accent),
-          ),
-          if (showWord) ...[
-            const SizedBox(width: 8),
-            RichText(
-              text: TextSpan(
-                style: TextStyle(
-                  fontSize: size * 0.95,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                  color: word,
-                ),
-                children: [
-                  const TextSpan(text: 'Nex'),
-                  TextSpan(
-                    text: 'Era',
-                    style: TextStyle(color: accent),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _MarkPainter extends CustomPainter {
-  _MarkPainter({required this.color});
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final w = size.width;
-    final h = size.height;
-    final left = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w * 0.46, h / 2)
-      ..lineTo(0, h)
-      ..close();
-    final right = Path()
-      ..moveTo(w, 0)
-      ..lineTo(w * 0.54, h / 2)
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(left, paint);
-    canvas.drawPath(right, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MarkPainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
 class NexRefresh extends StatelessWidget {
-  const NexRefresh({
-    super.key,
-    required this.onRefresh,
-    required this.child,
-  });
+  const NexRefresh({super.key, required this.onRefresh, required this.child});
 
   final Future<void> Function() onRefresh;
   final Widget child;
@@ -152,6 +71,102 @@ class NexRefresh extends StatelessWidget {
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: onRefresh,
+      child: child,
+    );
+  }
+}
+
+/// Leading slot width that keeps the back button on the page gutter.
+double nexLeadingWidth(BuildContext context) => NexLayout.gutter(context) + 44;
+
+/// Standard round back button for app bars.
+Widget nexLeading(BuildContext context, {VoidCallback? onTap}) {
+  return Padding(
+    padding: EdgeInsets.only(left: NexLayout.gutter(context)),
+    child: Center(
+      child: NexRoundButton(
+        icon: NexIcons.arrowBackRounded,
+        color: Colors.white,
+        background: Colors.white.withValues(alpha: 0.12),
+        onTap: onTap ?? () => Navigator.of(context).maybePop(),
+      ),
+    ),
+  );
+}
+
+/// Dark page header over a quiet line pattern. Buttons inside it turn light.
+class NexHeaderBar extends StatelessWidget implements PreferredSizeWidget {
+  const NexHeaderBar({
+    super.key,
+    this.title,
+    this.leading,
+    this.leadingWidth,
+    this.titleSpacing,
+    this.actions,
+    this.automaticallyImplyLeading = true,
+    this.height = 76,
+  });
+
+  final Widget? title;
+  final Widget? leading;
+  final double? leadingWidth;
+  final double? titleSpacing;
+  final List<Widget>? actions;
+  final bool automaticallyImplyLeading;
+  final double height;
+
+  @override
+  Size get preferredSize => Size.fromHeight(height);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        colorScheme: theme.colorScheme.copyWith(
+          primary: AppColors.accent,
+          onPrimary: AppColors.deep,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.accent,
+            foregroundColor: AppColors.deep,
+          ).merge(theme.filledButtonTheme.style),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.accent,
+          ).merge(theme.textButtonTheme.style),
+        ),
+      ),
+      child: AppBar(
+        toolbarHeight: height,
+        automaticallyImplyLeading: automaticallyImplyLeading,
+        leading: leading,
+        leadingWidth: leadingWidth,
+        titleSpacing: titleSpacing,
+        title: title,
+        actions: actions,
+        flexibleSpace: const NexHeaderArt(),
+      ),
+    );
+  }
+}
+
+/// Light page surface with rounded top corners, laid under a [NexHeaderBar].
+class NexSheet extends StatelessWidget {
+  const NexSheet({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.bg,
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(AppRadius.sheet),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: child,
     );
   }
@@ -168,8 +183,7 @@ class NexScaffold extends StatelessWidget {
     this.showBack = true,
     this.onBack,
     this.scroll = true,
-    this.padding = const EdgeInsets.fromLTRB(16, 4, 16, 24),
-    this.background,
+    this.padding = const EdgeInsets.fromLTRB(16, 4, 16, 28),
     this.onRefresh,
   });
 
@@ -182,14 +196,13 @@ class NexScaffold extends StatelessWidget {
   final VoidCallback? onBack;
   final bool scroll;
   final EdgeInsets padding;
-  final Color? background;
   final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final content = body ?? const SizedBox.shrink();
     final refresh = onRefresh ?? () async {};
-    final resolvedPadding = padding == const EdgeInsets.fromLTRB(16, 4, 16, 24)
+    final resolvedPadding = padding == const EdgeInsets.fromLTRB(16, 4, 16, 28)
         ? NexLayout.pagePadding(context)
         : padding;
     Widget bodyWidget;
@@ -206,53 +219,54 @@ class NexScaffold extends StatelessWidget {
       bodyWidget = Padding(padding: resolvedPadding, child: content);
     }
     return Scaffold(
-      backgroundColor: background ?? AppColors.bg,
-      appBar: AppBar(
-        backgroundColor: background ?? AppColors.bg,
+      backgroundColor: AppColors.header,
+      appBar: NexHeaderBar(
         automaticallyImplyLeading: false,
-        titleSpacing: 4,
-        leading: showBack
-            ? IconButton(
-                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.chevron_left_rounded, size: 28),
-              )
-            : null,
-        leadingWidth: showBack ? 44 : 0,
-        title: titleWidget ??
+        titleSpacing: showBack ? 12 : NexLayout.gutter(context) + 4,
+        leading: showBack ? nexLeading(context, onTap: onBack) : null,
+        leadingWidth: showBack ? nexLeadingWidth(context) : 0,
+        title:
+            titleWidget ??
             Text(
               title ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: NexLayout.isCompact(context) ? 20 : 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-                color: AppColors.ink,
               ),
             ),
         actions: actions,
       ),
-      body: NexResponsiveBody(child: bodyWidget),
-      bottomNavigationBar: footer == null
-          ? null
-          : Material(
-              color: AppColors.bg,
-              child: SafeArea(
-                top: false,
-                child: NexResponsiveBody(
-                  expand: false,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      NexLayout.gutter(context),
-                      8,
-                      NexLayout.gutter(context),
-                      12,
-                    ),
-                    child: footer,
-                  ),
-                ),
-              ),
-            ),
+      body: NexSheet(child: NexResponsiveBody(child: bodyWidget)),
+      bottomNavigationBar: footer == null ? null : NexFooter(child: footer!),
+    );
+  }
+}
+
+/// Strip that keeps the page's main action above the system bar.
+class NexFooter extends StatelessWidget {
+  const NexFooter({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = NexLayout.gutter(context);
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.bg,
+        border: Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: NexResponsiveBody(
+          expand: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, 12, side, 12),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -261,7 +275,7 @@ class NexCard extends StatelessWidget {
   const NexCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(14),
+    this.padding = const EdgeInsets.all(16),
     this.onTap,
     this.color,
     this.borderColor,
@@ -283,46 +297,166 @@ class NexCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(flow ? 22 : (compact ? 14 : 16));
-    final box = DecoratedBox(
+    final radius = BorderRadius.circular(compact ? 18 : AppRadius.card);
+    final body = Padding(
+      padding: flow
+          ? const EdgeInsets.all(16)
+          : (compact ? const EdgeInsets.fromLTRB(12, 10, 12, 10) : padding),
+      child: child,
+    );
+    return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: flow || shadow
-            ? const [
-                BoxShadow(
-                  color: Color(0x141C1917),
-                  blurRadius: 18,
-                  offset: Offset(0, 8),
-                ),
-              ]
-            : null,
+        boxShadow: flow || shadow ? AppShadows.raised : AppShadows.card,
       ),
       child: Material(
         color: color ?? Colors.white,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(
-            color: flow
-                ? (borderColor ?? const Color(0x00FFFFFF))
-                : (borderColor ?? AppColors.line),
-            width: flow ? (borderColor == null ? 0 : borderWidth) : borderWidth,
-          ),
+          side: borderColor == null
+              ? BorderSide.none
+              : BorderSide(color: borderColor!, width: borderWidth),
         ),
-        child: Padding(
-          padding: flow
-              ? const EdgeInsets.fromLTRB(14, 12, 14, 12)
-              : (compact ? const EdgeInsets.fromLTRB(10, 8, 10, 8) : padding),
-          child: child,
+        child: onTap == null ? body : InkWell(onTap: onTap, child: body),
+      ),
+    );
+  }
+}
+
+/// Round white icon button used for back and header actions.
+class NexRoundButton extends StatelessWidget {
+  const NexRoundButton({
+    super.key,
+    required this.icon,
+    this.onTap,
+    this.color = AppColors.ink,
+    this.background = Colors.white,
+  });
+
+  final IconData icon;
+  final VoidCallback? onTap;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 44,
+      child: Material(
+        color: background,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Icon(icon, size: 20, color: color),
         ),
       ),
     );
-    if (onTap == null) return box;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: box,
+  }
+}
+
+/// Tinted tile with a solid icon over an enlarged ghost of itself.
+class NexIconBadge extends StatelessWidget {
+  const NexIconBadge(
+    this.icon, {
+    super.key,
+    this.tone = NexTone.pink,
+    this.size = 42,
+  });
+
+  final IconData icon;
+  final NexTone tone;
+  final double size;
+
+  /// Tones that read well side by side in a menu.
+  static const cycle = [
+    NexTone.pink,
+    NexTone.blue,
+    NexTone.amber,
+    NexTone.green,
+    NexTone.violet,
+  ];
+
+  static List<Color> gradient(NexTone tone) => switch (tone) {
+    NexTone.pink => const [Color(0xFFCC5671), Color(0xFF6D1D32)],
+    NexTone.blue => const [Color(0xFF4699AE), Color(0xFF1B5067)],
+    NexTone.green => const [Color(0xFF55B07A), Color(0xFF1F6B43)],
+    NexTone.amber => const [Color(0xFFE8AE4B), Color(0xFFAF6A14)],
+    NexTone.red => const [Color(0xFFE27564), Color(0xFFA5301F)],
+    NexTone.violet => const [Color(0xFF8E79BD), Color(0xFF503D77)],
+    NexTone.gray ||
+    NexTone.slate => const [Color(0xFF9C7A84), Color(0xFF5E3F49)],
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = NexToneColors.of(tone);
+    return Container(
+      width: size,
+      height: size,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.34),
+        color: colors.bg,
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            right: -size * 0.28,
+            bottom: -size * 0.28,
+            child: Transform.rotate(
+              angle: -0.25,
+              child: Icon(
+                icon,
+                size: size * 0.95,
+                color: colors.fg.withValues(alpha: 0.13),
+              ),
+            ),
+          ),
+          ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (bounds) => LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: gradient(tone),
+            ).createShader(bounds),
+            child: Icon(icon, size: size * 0.52, color: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Friendly placeholder for a list with nothing in it.
+class NexEmpty extends StatelessWidget {
+  const NexEmpty(this.message, {super.key, this.icon = NexIcons.inboxOutlined});
+
+  final String message;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Center(
+        child: Column(
+          children: [
+            NexIconBadge(icon, size: 64),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -341,7 +475,7 @@ class NexPill extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: NexLayout.pillMaxWidth(context)),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: colors.bg,
           borderRadius: BorderRadius.circular(999),
@@ -359,9 +493,10 @@ class NexPill extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
                   color: colors.fg,
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -397,11 +532,7 @@ class NexButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-          Text(
-            label,
-            maxLines: 1,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-          ),
+          Text(label, maxLines: 1),
         ],
       ),
     );
@@ -410,19 +541,16 @@ class NexButton extends StatelessWidget {
             onPressed: onPressed,
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary, width: 1.4),
+              side: const BorderSide(color: AppColors.primaryLine, width: 1.4),
               backgroundColor: Colors.white,
-              minimumSize: Size(expand ? double.infinity : 0, 52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+              minimumSize: Size(expand ? double.infinity : 0, 54),
             ),
             child: child,
           )
         : FilledButton(
             onPressed: onPressed,
             style: FilledButton.styleFrom(
-              minimumSize: Size(expand ? double.infinity : 0, 52),
+              minimumSize: Size(expand ? double.infinity : 0, 54),
             ),
             child: child,
           );
@@ -451,11 +579,15 @@ class NexSearch extends StatelessWidget {
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.search, color: AppColors.muted),
+        prefixIcon: const Icon(
+          NexIcons.searchRounded,
+          size: 22,
+          color: AppColors.muted,
+        ),
         suffixIcon: trailing,
         filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        fillColor: AppColors.field,
+        contentPadding: const EdgeInsets.symmetric(vertical: 16),
       ),
     );
   }
@@ -479,14 +611,15 @@ class NexSelect extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.control),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.control),
             border: Border.all(color: AppColors.line),
           ),
           child: Row(
@@ -501,15 +634,14 @@ class NexSelect extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: value.isEmpty ? AppColors.muted : AppColors.ink,
                   ),
                 ),
               ),
               const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: AppColors.muted,
-              ),
+                NexIcons.keyboardArrowDownRounded,
+                color: AppColors.muted, size: 16),
             ],
           ),
         ),
@@ -537,7 +669,11 @@ class NexLabel extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+              style: const TextStyle(
+                color: AppColors.inkSoft,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
             ),
           ),
         ],
@@ -551,7 +687,7 @@ class NexInfo extends StatelessWidget {
     this.text, {
     super.key,
     this.tone = NexTone.blue,
-    this.icon = Icons.info_outline,
+    this.icon = NexIcons.infoOutline,
   });
 
   final String text;
@@ -563,10 +699,10 @@ class NexInfo extends StatelessWidget {
     final colors = NexToneColors.of(tone);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.bg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.control),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,8 +714,8 @@ class NexInfo extends StatelessWidget {
               text,
               style: TextStyle(
                 color: colors.fg,
-                height: 1.35,
-                fontWeight: FontWeight.w600,
+                height: 1.4,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -611,7 +747,7 @@ class NexAvatar extends StatelessWidget {
         initials,
         style: TextStyle(
           color: colors.fg,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           fontSize: radius * 0.62,
         ),
       ),
@@ -635,9 +771,10 @@ class NexSectionTitle extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+              fontFamily: AppTheme.displayFont,
+              fontFeatures: AppTheme.lining,
+              fontSize: 21,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -658,8 +795,9 @@ class NexLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -674,9 +812,7 @@ class NexLink extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColors.primary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -693,50 +829,101 @@ class NexTabs extends StatelessWidget {
     required this.tabs,
     required this.index,
     required this.onChanged,
+    this.badges = const {},
+    this.menuIndex,
   });
 
   final List<String> tabs;
   final int index;
   final ValueChanged<int> onChanged;
 
+  /// Count text shown after a tab label, keyed by tab index.
+  final Map<int, String> badges;
+
+  /// Tab that opens a menu, marked with a down arrow.
+  final int? menuIndex;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < tabs.length; i++)
-          Expanded(
-            child: InkWell(
-              onTap: () => onChanged(i),
-              child: Column(
+    final small = tabs.length > 3 || NexLayout.isCompact(context);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: AppShadows.card,
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < tabs.length; i++) Expanded(child: _tab(i, small)),
+        ],
+      ),
+    );
+  }
+
+  Widget _tab(int i, bool small) {
+    final on = i == index;
+    final badge = badges[i];
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Material(
+        color: on ? AppColors.deep : Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          onTap: () => onChanged(i),
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            padding: EdgeInsets.symmetric(horizontal: small ? 4 : 8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8, top: 4),
-                    child: Text(
-                      tabs[i],
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: NexLayout.isCompact(context) ? 13 : 14,
-                        color: i == index ? AppColors.primary : AppColors.muted,
+                  Text(
+                    tabs[i],
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: small ? 13 : 14,
+                      color: on ? Colors.white : AppColors.muted,
+                    ),
+                  ),
+                  if (badge != null) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: on ? AppColors.accent : AppColors.soft,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        badge,
+                        style: TextStyle(
+                          color: on ? AppColors.deep : AppColors.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  Container(
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: i == index
-                          ? AppColors.primary
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(99),
+                  ],
+                  if (i == menuIndex)
+                    Icon(
+                      NexIcons.keyboardArrowDownRounded,
+                      size: 16,
+                      color: on ? Colors.white : AppColors.muted,
                     ),
-                  ),
                 ],
               ),
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
@@ -760,13 +947,13 @@ class NexCheckRow extends StatelessWidget {
     return InkWell(
       onTap: () => onChanged(!value),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 11),
         child: Row(
           children: [
             Icon(
               value
-                  ? Icons.check_box_rounded
-                  : Icons.check_box_outline_blank_rounded,
+                  ? NexIcons.checkBoxRounded
+                  : NexIcons.checkBoxOutlineBlankRounded,
               color: value ? AppColors.primary : AppColors.muted,
             ),
             if (icon != null) ...[
@@ -777,7 +964,7 @@ class NexCheckRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ),
           ],
@@ -798,8 +985,10 @@ class NexMenuTile extends StatelessWidget {
     this.showDivider = true,
     this.dense = false,
     this.flow = false,
+    this.tone = NexTone.pink,
   });
 
+  final NexTone tone;
   final IconData icon;
   final String title;
   final String? subtitle;
@@ -814,10 +1003,7 @@ class NexMenuTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 4,
-          vertical: dense ? 8 : 14,
-        ),
+        padding: EdgeInsets.symmetric(vertical: dense ? 8 : 11),
         decoration: BoxDecoration(
           border: showDivider
               ? const Border(bottom: BorderSide(color: AppColors.line))
@@ -825,19 +1011,8 @@ class NexMenuTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            if (flow)
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF1F4),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 16, color: AppColors.primary),
-              )
-            else
-              Icon(icon, size: dense ? 18 : 20, color: AppColors.ink),
-            SizedBox(width: flow || dense ? 10 : 12),
+            NexIconBadge(icon, tone: tone, size: dense ? 34 : 42),
+            SizedBox(width: dense ? 10 : 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -847,8 +1022,8 @@ class NexMenuTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: dense ? 13 : 15,
+                      fontWeight: FontWeight.w600,
+                      fontSize: dense ? 14 : 15,
                     ),
                   ),
                   if (subtitle != null)
@@ -866,7 +1041,11 @@ class NexMenuTile extends StatelessWidget {
             ),
             ?trailing,
             if (trailing == null)
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              const Icon(
+                NexIcons.chevronRightRounded,
+                size: 16,
+                color: AppColors.hint,
+              ),
           ],
         ),
       ),
@@ -885,7 +1064,9 @@ Future<void> nexPick(
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppRadius.sheet),
+      ),
     ),
     builder: (context) {
       final media = MediaQuery.of(context);
@@ -907,18 +1088,20 @@ Future<void> nexPick(
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.line,
+                      color: AppColors.lineStrong,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18,
+                      fontFamily: AppTheme.displayFont,
+                      fontFeatures: AppTheme.lining,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 22,
                     ),
                   ),
                 ),
@@ -929,11 +1112,14 @@ Future<void> nexPick(
                     children: [
                       for (final option in options)
                         ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                          ),
                           title: Text(
                             option,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(fontWeight: FontWeight.w500),
                           ),
-                            onTap: () {
+                          onTap: () {
                             Navigator.pop(context);
                             onPick(option);
                           },
@@ -968,35 +1154,35 @@ class NexWorkflowRail extends StatelessWidget {
   final bool Function(int index) skipped;
   final ValueChanged<int> onSelect;
 
-  static const _done = Color(0xFF0F766E);
-  static const _current = Color(0xFFE2185A);
-  static const _idle = Color(0xFFD6D3D1);
-  static const _skip = Color(0xFFEF4444);
+  static const _done = AppColors.success;
+  static const _current = AppColors.primary;
+  static const _idle = AppColors.lineStrong;
+  static const _skip = AppColors.danger;
 
   IconData _iconFor(int index) {
     final type = index < types.length ? types[index].toUpperCase() : '';
     final label = labels[index].toLowerCase();
     if (type == 'INTAKE' || label.contains('service entry')) {
-      return Icons.build_rounded;
+      return NexIcons.buildRounded;
     }
     if (type == 'ASSIGN' || label.contains('assign')) {
-      return Icons.person_rounded;
+      return NexIcons.personRounded;
     }
     if (type == 'WORK' || label.contains('repair')) {
-      return Icons.settings_rounded;
+      return NexIcons.settingsRounded;
     }
     if (type == 'QC' || label.contains('quality')) {
-      return Icons.verified_user_rounded;
+      return NexIcons.verifiedUserRounded;
     }
     if (type == 'RACK' || label.contains('rack')) {
-      return Icons.inventory_2_rounded;
+      return NexIcons.inventory2Rounded;
     }
     if (type == 'DELIVERY' ||
         label.contains('collect') ||
         label.contains('bill')) {
-      return Icons.receipt_long_rounded;
+      return NexIcons.receiptLongRounded;
     }
-    return Icons.circle;
+    return NexIcons.circle;
   }
 
   @override
@@ -1005,53 +1191,39 @@ class NexWorkflowRail extends StatelessWidget {
     final currentLabel = labels[view.clamp(0, labels.length - 1)];
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+      padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
             child: Row(
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2F7),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    'Step ${view + 1} of ${labels.length}',
-                    style: const TextStyle(
-                      color: AppColors.ink,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     currentLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
+                NexPill('Step ${view + 1} of ${labels.length}'),
               ],
             ),
           ),
           LayoutBuilder(
             builder: (context, constraints) {
-              final minWidth = labels.length * 68.0;
+              final minWidth = labels.length * 53.0;
               final width = constraints.maxWidth < minWidth
                   ? minWidth
                   : constraints.maxWidth;
@@ -1084,32 +1256,32 @@ class NexWorkflowRail extends StatelessWidget {
     final color = isSkipped
         ? _skip
         : current
-            ? _current
-            : done
-                ? _done
-                : locked
-                    ? _idle
-                    : _done;
-    final leftOn = index > 0 &&
+        ? _current
+        : done
+        ? _done
+        : locked
+        ? _idle
+        : _done;
+    final leftOn =
+        index > 0 &&
         !skipped(index - 1) &&
         (index - 1) < reached &&
         reachedHere;
-    final rightOn =
-        index < labels.length - 1 && !isSkipped && index < reached;
+    final rightOn = index < labels.length - 1 && !isSkipped && index < reached;
     final leftColor = index == 0
         ? Colors.transparent
         : leftOn
-            ? (index == view || index - 1 == view ? _current : _done)
-            : _idle;
+        ? (index == view || index - 1 == view ? _current : _done)
+        : _idle;
     final rightColor = index == labels.length - 1
         ? Colors.transparent
         : rightOn
-            ? (index == view || index + 1 == view ? _current : _done)
-            : _idle;
+        ? (index == view || index + 1 == view ? _current : _done)
+        : _idle;
 
     return InkWell(
       onTap: locked ? null : () => onSelect(index),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: Column(
         children: [
           SizedBox(
@@ -1119,13 +1291,9 @@ class NexWorkflowRail extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: Container(height: 3, color: leftColor),
-                    ),
+                    Expanded(child: Container(height: 2, color: leftColor)),
                     const SizedBox(width: 34),
-                    Expanded(
-                      child: Container(height: 3, color: rightColor),
-                    ),
+                    Expanded(child: Container(height: 2, color: rightColor)),
                   ],
                 ),
                 SizedBox(
@@ -1142,22 +1310,22 @@ class NexWorkflowRail extends StatelessWidget {
                             color: current
                                 ? _current
                                 : done
-                                    ? _done
-                                    : isSkipped
-                                        ? _skip
-                                        : const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(10),
+                                ? _done
+                                : isSkipped
+                                ? _skip
+                                : AppColors.fill,
+                            shape: BoxShape.circle,
                             border: Border.all(
                               color: color,
                               width: current || done || isSkipped ? 0 : 1.4,
                             ),
                           ),
                           child: Icon(
-                            isSkipped ? Icons.close_rounded : _iconFor(index),
+                            isSkipped ? NexIcons.closeRounded : _iconFor(index),
                             size: 16,
                             color: current || done || isSkipped
                                 ? Colors.white
-                                : const Color(0xFF94A3B8),
+                                : AppColors.hint,
                           ),
                         ),
                       ),
@@ -1172,33 +1340,35 @@ class NexWorkflowRail extends StatelessWidget {
                               color: isSkipped
                                   ? _skip
                                   : current
-                                      ? _current
-                                      : _done,
-                              borderRadius: BorderRadius.circular(5),
-                              border:
-                                  Border.all(color: Colors.white, width: 1.4),
+                                  ? _current
+                                  : _done,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.4,
+                              ),
                             ),
                             child: Center(
                               child: isSkipped
                                   ? const Icon(
-                                      Icons.close,
+                                      NexIcons.close,
                                       size: 8,
                                       color: Colors.white,
                                     )
                                   : done
-                                      ? const Icon(
-                                          Icons.check,
-                                          size: 9,
-                                          color: Colors.white,
-                                        )
-                                      : Text(
-                                          '${index + 1}',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 8,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
+                                  ? const Icon(
+                                      NexIcons.check,
+                                      size: 9,
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      '${index + 1}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 8,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
@@ -1215,16 +1385,16 @@ class NexWorkflowRail extends StatelessWidget {
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: labels.length > 5 ? 9 : 10,
+              fontSize: labels.length > 5 ? 10 : 11,
               height: 1.15,
-              fontWeight: current ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: current ? FontWeight.w700 : FontWeight.w500,
               color: isSkipped
                   ? _skip
                   : current
-                      ? _current
-                      : done
-                          ? _done
-                          : const Color(0xFFA8A29E),
+                  ? _current
+                  : done
+                  ? _done
+                  : AppColors.hint,
             ),
           ),
         ],

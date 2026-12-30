@@ -82,11 +82,11 @@ class _ConfigurationViewState extends State<ConfigurationView> {
             return Material(
               color: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
                 side: const BorderSide(color: AppColors.line),
               ),
               child: InkWell(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => ChangeNotifierProvider<ConfigurationViewModel>.value(
@@ -106,14 +106,14 @@ class _ConfigurationViewState extends State<ConfigurationView> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: AppColors.soft,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(page.$3, color: AppColors.primary, size: 20),
                       ),
                       const Spacer(),
                       Text(
                         page.$1,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, letterSpacing: -0.2),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, letterSpacing: -0.2),
                       ),
                       const SizedBox(height: 4),
                       Text(

@@ -115,13 +115,13 @@ class _EntryCreateViewState extends State<EntryCreateView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Who is the device for?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        const Text('Who is the device for?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         const Text('Search an existing customer or create one with the ERP fields.', style: TextStyle(color: AppColors.muted)),
         const SizedBox(height: 16),
         if (_model.customer != null)
           SurfaceCard(
-            child: Text('${_model.customer!.name}\n${_model.customer!.code} · ${_model.customer!.phone}', style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text('${_model.customer!.name}\n${_model.customer!.code} · ${_model.customer!.phone}', style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
         const SizedBox(height: 12),
         SecondaryButton(
@@ -141,7 +141,7 @@ class _EntryCreateViewState extends State<EntryCreateView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Intake details', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        const Text('Intake details', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           initialValue: _model.draft.branchId,
@@ -195,7 +195,7 @@ class _EntryCreateViewState extends State<EntryCreateView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Devices on this entry', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        const Text('Devices on this entry', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         const Text('Each device keeps its own complaints, assignment and later repair progress.', style: TextStyle(color: AppColors.muted)),
         const SizedBox(height: 12),
@@ -213,7 +213,7 @@ class _EntryCreateViewState extends State<EntryCreateView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Review', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        const Text('Review', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         SurfaceCard(
           child: Column(
@@ -268,7 +268,7 @@ class _DeviceEditor extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Device ${index + 1}', style: const TextStyle(fontWeight: FontWeight.w800))),
+              Expanded(child: Text('Device ${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700))),
               if (model.draft.devices.length > 1)
                 IconButton(onPressed: () => model.removeDevice(index), icon: const Icon(Icons.close)),
             ],

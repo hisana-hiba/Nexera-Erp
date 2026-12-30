@@ -93,13 +93,13 @@ class _CustomersViewState extends State<CustomersView> {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(customer.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                                          Text(customer.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
                                           const SizedBox(height: 2),
                                           Text(customer.phone, style: const TextStyle(color: AppColors.muted)),
                                         ],
                                       ),
                                     ),
-                                    Text(customer.code, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 12)),
+                                    Text(customer.code, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
                                   ],
                                 ),
                               ),

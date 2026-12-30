@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -841,9 +843,8 @@ class _CollectBillViewState extends State<CollectBillView> {
                     children: [
                       const Text(
                         'Manage issued spares',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                        style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 20,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -1090,7 +1091,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               for (final item in _pendingReturns)
                 Text(
                   '• ${item.name}',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               const SizedBox(height: 8),
               TextField(
@@ -1200,7 +1201,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               children: [
                 const Text(
                   'Choose a service coupon',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 20, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
                 if (_couponsLoading)
@@ -1226,7 +1227,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                         '−${money(coupon.discountAmount)}',
                         style: const TextStyle(
                           color: AppColors.success,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       onTap: coupon.eligible
@@ -1263,8 +1264,8 @@ class _CollectBillViewState extends State<CollectBillView> {
             Text(
               _error!,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 10),
@@ -1329,39 +1330,34 @@ class _CollectBillViewState extends State<CollectBillView> {
   }
 
   Widget _header() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x141C1917),
-                blurRadius: 18,
-                offset: Offset(0, 8),
-              ),
-            ],
+    return const NexCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          NexIconBadge(NexIcons.paymentsOutlined, tone: NexTone.amber),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Collect & Bill',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Prepare handover, collect payment and close this device\'s billing.',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 14,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
           ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Collect & Bill',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-              SizedBox(height: 4),
-              Text(
-                'Prepare handover, collect payment and close this device\'s billing.',
-                style: TextStyle(color: AppColors.muted, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1374,7 +1370,7 @@ class _CollectBillViewState extends State<CollectBillView> {
         children: [
           const Text(
             'Could not be repaired',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -1406,9 +1402,9 @@ class _CollectBillViewState extends State<CollectBillView> {
           child: Row(
             children: [
               const Icon(
-                Icons.check_circle_outline,
+                NexIcons.checkCircleOutline,
                 size: 18,
-                color: Color(0xFF16A34A),
+                color: AppColors.success,
               ),
               const SizedBox(width: 8),
               const Expanded(
@@ -1417,7 +1413,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                   style: TextStyle(
                     color: AppColors.muted,
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -1431,14 +1427,14 @@ class _CollectBillViewState extends State<CollectBillView> {
           child: Column(
             children: [
               Icon(
-                Icons.inventory_2_outlined,
+                NexIcons.inventory2Outlined,
                 size: 28,
                 color: AppColors.muted,
               ),
               SizedBox(height: 8),
               Text(
                 'No bill',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               SizedBox(height: 4),
               Text(
@@ -1466,7 +1462,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               children: [
                 Text(
                   'Generate bill',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 SizedBox(height: 4),
                 Text(
@@ -1481,13 +1477,13 @@ class _CollectBillViewState extends State<CollectBillView> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: AppColors.bg,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 'Estimate ${money(estimate)}',
                 style: const TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -1521,7 +1517,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                     TextSpan(
                       text: 'Parts ',
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
                     ),
@@ -1548,7 +1544,7 @@ class _CollectBillViewState extends State<CollectBillView> {
         Container(
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
             children: [
@@ -1624,7 +1620,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                 flex: 4,
                 child: Text(
                   spare.productName,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
               Expanded(
@@ -1645,7 +1641,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                 child: Text(
                   money(total),
                   textAlign: TextAlign.right,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -1687,7 +1683,7 @@ class _CollectBillViewState extends State<CollectBillView> {
             final compact = constraints.maxWidth < 360;
             final title = const Text(
               'Service charge',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
             );
             final toggle = showToggle
                 ? Wrap(
@@ -1702,7 +1698,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                     'Single charge',
                     style: TextStyle(
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
                   );
@@ -1728,7 +1724,7 @@ class _CollectBillViewState extends State<CollectBillView> {
         Container(
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
             children: [
@@ -1794,12 +1790,12 @@ class _CollectBillViewState extends State<CollectBillView> {
                       const Expanded(
                         child: Text(
                           'Service total',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Text(
                         money(_serviceTotal),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -1818,18 +1814,18 @@ class _CollectBillViewState extends State<CollectBillView> {
         setState(() => _chargeMode = value);
         _schedulePreview();
       },
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
           color: on ? AppColors.soft : Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: on ? AppColors.primary : AppColors.line),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             fontSize: 12,
             color: on ? AppColors.primary : AppColors.ink,
           ),
@@ -1855,7 +1851,7 @@ class _CollectBillViewState extends State<CollectBillView> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.line),
       ),
       child: Column(
@@ -1863,7 +1859,7 @@ class _CollectBillViewState extends State<CollectBillView> {
         children: [
           const Text(
             'Bill totals',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
           const SizedBox(height: 8),
           _pair('Parts', money(_partsTotal)),
@@ -1939,7 +1935,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: AppColors.successSoft,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 children: [
@@ -1950,7 +1946,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                           'Loyalty · ${money(_loyalty.pointValue)} available · max ${_loyalty.maxRedemptionPercent.toStringAsFixed(0)}%',
                           style: const TextStyle(
                             color: AppColors.success,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
                         ),
@@ -1995,7 +1991,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                           '− ${money(_loyaltyOrCouponDiscount)}',
                           style: const TextStyle(
                             color: AppColors.success,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -2009,7 +2005,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: AppColors.violetSoft,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 children: [
@@ -2020,7 +2016,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                           'Coupons · ${eligibleCoupons.length} available',
                           style: const TextStyle(
                             color: AppColors.violet,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
                         ),
@@ -2075,7 +2071,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                       'Advance available',
                       style: TextStyle(
                         color: AppColors.success,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -2083,7 +2079,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                     money(_advanceRemaining),
                     style: const TextStyle(
                       color: AppColors.success,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -2121,8 +2117,8 @@ class _CollectBillViewState extends State<CollectBillView> {
     return NexCard(
       flow: true,
       shadow: true,
-      color: const Color(0xFFFFF8FB),
-      borderColor: const Color(0xFFF4D0DC),
+      color: AppColors.soft,
+      borderColor: AppColors.primaryLine,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2133,10 +2129,10 @@ class _CollectBillViewState extends State<CollectBillView> {
                 height: 34,
                 decoration: BoxDecoration(
                   color: AppColors.soft,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
-                  Icons.verified_outlined,
+                  NexIcons.verifiedOutlined,
                   size: 18,
                   color: AppColors.primary,
                 ),
@@ -2149,7 +2145,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                     Text(
                       'Warranty / return coverage',
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
                     ),
@@ -2168,7 +2164,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                   borderRadius: BorderRadius.circular(999),
                   side: BorderSide(
                     color: _warrantyManage
-                        ? const Color(0xFFF3C6D6)
+                        ? AppColors.primaryLine
                         : AppColors.line,
                   ),
                 ),
@@ -2194,7 +2190,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                         Text(
                           'Manage',
                           style: TextStyle(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontSize: 12,
                             color: _warrantyManage
                                 ? AppColors.primary
@@ -2215,8 +2211,8 @@ class _CollectBillViewState extends State<CollectBillView> {
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFF4D0DC)),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.primaryLine),
               ),
               child: const Text.rich(
                 TextSpan(
@@ -2231,7 +2227,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                       text: 'Manage',
                       style: TextStyle(
                         color: AppColors.ink,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     TextSpan(text: ' to cover a product or complaint.'),
@@ -2260,8 +2256,8 @@ class _CollectBillViewState extends State<CollectBillView> {
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF4D0DC)),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.primaryLine),
                 ),
                 child: const Text(
                   'No products or resolved complaints to cover.',
@@ -2291,11 +2287,9 @@ class _CollectBillViewState extends State<CollectBillView> {
                   disabledForegroundColor: _warrantyDirty
                       ? Colors.white
                       : AppColors.success,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  textStyle: const TextStyle(
-                    fontWeight: FontWeight.w700,
+                  shape: AppTheme.buttonShape,
+                  textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
+                    fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
                 ),
@@ -2327,9 +2321,9 @@ class _CollectBillViewState extends State<CollectBillView> {
         padding: const EdgeInsets.fromLTRB(10, 8, 8, 10),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: on ? const Color(0xFFF3C6D6) : AppColors.line,
+            color: on ? AppColors.primaryLine : AppColors.line,
           ),
         ),
         child: Column(
@@ -2346,7 +2340,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                   child: Text(
                     title,
                     style: const TextStyle(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
                   ),
@@ -2387,7 +2381,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                 padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
                 decoration: BoxDecoration(
                   color: AppColors.bg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
                   children: [
@@ -2403,31 +2397,31 @@ class _CollectBillViewState extends State<CollectBillView> {
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         style: const TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
                         decoration: InputDecoration(
                           isDense: true,
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: AppColors.field,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 8,
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(color: AppColors.line),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(color: AppColors.line),
                           ),
                           disabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(color: AppColors.line),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
                               color: AppColors.primary,
                               width: 1.4,
@@ -2453,9 +2447,9 @@ class _CollectBillViewState extends State<CollectBillView> {
                       height: 36,
                       padding: const EdgeInsets.only(left: 10, right: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.line),
+                        color: AppColors.field,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.field),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
@@ -2463,10 +2457,10 @@ class _CollectBillViewState extends State<CollectBillView> {
                               ? unit
                               : 'MONTH',
                           isDense: true,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           style: TextStyle(
                             color: on ? AppColors.ink : AppColors.muted,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontSize: 13,
                           ),
                           onChanged: !on
@@ -2510,14 +2504,14 @@ class _CollectBillViewState extends State<CollectBillView> {
                           style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 10,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         Text(
                           formatDate(until),
                           style: TextStyle(
                             color: on ? AppColors.ink : AppColors.muted,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
                         ),
@@ -2547,7 +2541,7 @@ class _CollectBillViewState extends State<CollectBillView> {
                 child: Text(
                   _totalLabel,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 16,
                   ),
                 ),
@@ -2578,7 +2572,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               const Expanded(
                 child: Text(
                   'Collected items to return',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
               NexPill(
@@ -2635,7 +2629,7 @@ class _CollectBillViewState extends State<CollectBillView> {
         children: [
           const Text(
             'Collect payment',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           _pair('Invoice total', money(bill.total)),
@@ -2671,7 +2665,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Billing and payment date'),
               subtitle: Text(formatDate(_paymentDate)),
-              trailing: const Icon(Icons.calendar_today_outlined, size: 18),
+              trailing: const Icon(NexIcons.calendarTodayOutlined, size: 18),
               onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
@@ -2735,7 +2729,7 @@ class _CollectBillViewState extends State<CollectBillView> {
             const NexInfo(
               'Collected',
               tone: NexTone.green,
-              icon: Icons.check_circle_outline,
+              icon: NexIcons.checkCircleOutline,
             ),
             const SizedBox(height: 8),
             NexButton(
@@ -2751,7 +2745,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               const NexInfo(
                 'Device handed over.',
                 tone: NexTone.green,
-                icon: Icons.check_circle_outline,
+                icon: NexIcons.checkCircleOutline,
               )
             else
               NexButton(
@@ -2805,7 +2799,7 @@ class _CollectBillViewState extends State<CollectBillView> {
         children: [
           const Text(
             'Job summary',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18),
           ),
           const SizedBox(height: 8),
           _pair('Device', summary.deviceName),
@@ -2839,7 +2833,7 @@ class _CollectBillViewState extends State<CollectBillView> {
           children: [
             const Text(
               'Activity',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18),
             ),
             const SizedBox(height: 8),
             if (events.isEmpty)
@@ -2851,7 +2845,7 @@ class _CollectBillViewState extends State<CollectBillView> {
               for (final event in events) ...[
                 Text(
                   event.title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 Text(
                   '${event.actor} · ${formatDate(event.at)}${event.detail.isEmpty ? '' : '\n${event.detail}'}',
@@ -2875,14 +2869,14 @@ class _CollectBillViewState extends State<CollectBillView> {
               label,
               style: TextStyle(
                 color: strong ? AppColors.ink : AppColors.muted,
-                fontWeight: strong ? FontWeight.w800 : FontWeight.w500,
+                fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w700,
+              fontWeight: strong ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
         ],
@@ -2939,7 +2933,7 @@ class _CollectBillViewState extends State<CollectBillView> {
 
 const _head = TextStyle(
   fontSize: 11,
-  fontWeight: FontWeight.w700,
+  fontWeight: FontWeight.w600,
   color: AppColors.muted,
   letterSpacing: 0.3,
 );

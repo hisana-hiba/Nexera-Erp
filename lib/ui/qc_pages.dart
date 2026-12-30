@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../core/layout/responsive.dart';
@@ -10,6 +12,7 @@ import '../core/theme/app_theme.dart';
 import '../core/util/format.dart';
 import 'cash_pages.dart';
 import 'kit.dart';
+import 'photos.dart';
 import 'service_pages.dart';
 
 class QualityCheckPage extends StatefulWidget {
@@ -92,7 +95,7 @@ class _QualityCheckPageState extends State<QualityCheckPage> {
                   ? 'Technician not recorded'
                   : 'Repaired by ${item.technicianName}',
               action: true,
-              icon: Icons.devices_outlined,
+              icon: NexIcons.devicesOutlined,
               deviceId: item.deviceId,
               entryId: item.entryId,
               serviceNo: item.serviceNo,
@@ -142,8 +145,8 @@ class _QualityCheckPageState extends State<QualityCheckPage> {
               child: Text(
                 _error!,
                 style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             )
@@ -154,7 +157,7 @@ class _QualityCheckPageState extends State<QualityCheckPage> {
                 'No devices match.',
                 style: TextStyle(
                   color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             )
@@ -175,22 +178,22 @@ class _QcBranch extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE3E5EB)),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.line),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                Icons.storefront_outlined,
+                NexIcons.storefrontOutlined,
                 size: 18,
                 color: AppColors.ink,
               ),
@@ -202,13 +205,13 @@ class _QcBranch extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 18,
+                NexIcons.keyboardArrowDownRounded,
+                size: 16,
                 color: AppColors.ink,
               ),
             ],
@@ -229,13 +232,13 @@ class _QcSearch extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE3E5EB)),
+        color: AppColors.field,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.field),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, size: 18, color: Color(0xFF9AA1AE)),
+          const Icon(NexIcons.search, size: 18, color: AppColors.hint),
           const SizedBox(width: 6),
           Expanded(
             child: TextField(
@@ -252,7 +255,7 @@ class _QcSearch extends StatelessWidget {
                 filled: false,
                 hintText: 'Service or device',
                 hintStyle: TextStyle(
-                  color: Color(0xFF9AA1AE),
+                  color: AppColors.hint,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -269,7 +272,7 @@ class _QcSearch extends StatelessWidget {
           InkWell(
             onTap: () => nexToast(context, 'Scanner opened.'),
             child: const Icon(
-              Icons.qr_code_scanner,
+              NexIcons.qrCodeScanner,
               size: 18,
               color: AppColors.ink,
             ),
@@ -288,68 +291,11 @@ class _QcQueueTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const labels = ['Pending', 'Failed', 'Passed'];
-    return Row(
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(
-            child: InkWell(
-              onTap: () => onChanged(i),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          labels[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color:
-                                i == index ? AppColors.primary : AppColors.muted,
-                          ),
-                        ),
-                      ),
-                      if (i == 0) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: const Text(
-                            '3',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 3,
-                    width: 56,
-                    decoration: BoxDecoration(
-                      color:
-                          i == index ? AppColors.primary : Colors.transparent,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
+    return NexTabs(
+      tabs: labels,
+      index: index,
+      badges: const {0: '3'},
+      onChanged: onChanged,
     );
   }
 }
@@ -401,8 +347,8 @@ class _QcCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(icon, size: 22, color: AppColors.ink),
-                const SizedBox(width: 10),
+                DeviceImage(title, width: 52, height: 64, radius: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,11 +358,11 @@ class _QcCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -425,13 +371,13 @@ class _QcCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      _QcMeta(Icons.person_outline, customer),
-                      _QcMeta(Icons.build_outlined, issue),
-                      _QcMeta(Icons.handyman_outlined, tech),
+                      _QcMeta(NexIcons.personOutline, customer),
+                      _QcMeta(NexIcons.buildOutlined, issue),
+                      _QcMeta(NexIcons.handymanOutlined, tech),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Color(0xFFC5CAD3)),
+                const Icon(NexIcons.chevronRight, color: AppColors.lineStrong, size: 16),
               ],
             ),
             if (action) ...[
@@ -449,12 +395,10 @@ class _QcCard extends StatelessWidget {
                 ),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(44),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  textStyle: const TextStyle(
+                  shape: AppTheme.buttonShape,
+                  textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 child: const Text('Start check'),
@@ -478,7 +422,7 @@ class _QcMeta extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Icon(icon, size: 15, color: const Color(0xFF9AA1AE)),
+          Icon(icon, size: 15, color: AppColors.hint),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -486,7 +430,7 @@ class _QcMeta extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF4B5160),
+                color: AppColors.inkSoft,
               ),
             ),
           ),
@@ -629,11 +573,10 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
     final pendingRequired = _checks.any((check) => check.passed == null);
     return NexScaffold(
       title: 'QC checklist',
-      background: const Color(0xFFF6F1EB),
-      padding: const EdgeInsets.fromLTRB(12, 2, 12, 16),
+      padding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
       onRefresh: _load,
       actions: const [
-        Padding(padding: EdgeInsets.only(right: 12), child: NexLogo(size: 16)),
+        Padding(padding: EdgeInsets.only(right: 12), child: NexLogo(size: 16, color: Colors.white)),
       ],
       footer: NexButton(
         _checks.isEmpty ? 'Continue without QC checks' : 'Submit QC result',
@@ -719,19 +662,7 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
             shadow: true,
             child: Row(
               children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.soft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.devices_outlined,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
-                ),
+                DeviceImage(widget.title, width: 44, height: 44, radius: 13),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -740,7 +671,7 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
                       Text(
                         widget.title.isEmpty ? 'Device' : widget.title,
                         style: const TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
@@ -767,19 +698,19 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.history, color: AppColors.primary, size: 18),
+                Icon(NexIcons.history, color: AppColors.primary, size: 18),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Previous results (1)',
                     style: TextStyle(
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right, size: 18),
+                Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
               ],
             ),
           ),
@@ -798,7 +729,7 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
                           : _checks.isEmpty
                               ? 'No quality checks are configured for this device.'
                               : '$checked of ${_checks.length} checked',
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 LinearProgressIndicator(
@@ -808,14 +739,14 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
                           _checks.length,
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(99),
-                  color: const Color(0xFF16A34A),
-                  backgroundColor: const Color(0xFFE8F8EE),
+                  color: AppColors.success,
+                  backgroundColor: AppColors.successSoft,
                 ),
                 const SizedBox(height: 6),
                 for (var index = 0; index < _checks.length; index++)
                   _qcLine(
                     _checks[index].label,
-                    Icons.fact_check_outlined,
+                    NexIcons.factCheckOutlined,
                     index,
                   ),
               ],
@@ -830,7 +761,7 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
               children: [
                 const Text(
                   'Final observation (optional)',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 TextField(
@@ -850,7 +781,7 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
                 ? 'Passed · Next: Ready / Rack'
                 : 'Failed checks return the device to repair.',
             tone: passed ? NexTone.green : NexTone.red,
-            icon: passed ? Icons.check_circle : Icons.cancel_outlined,
+            icon: passed ? NexIcons.checkCircle : NexIcons.cancelOutlined,
           ),
         ],
       ),
@@ -873,7 +804,7 @@ class _QcChecklistPageState extends State<QcChecklistPage> {
                 child: Text(
                   _checks[index].isGate ? '$label · Required' : label,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
                 ),
@@ -947,7 +878,7 @@ Future<bool?> showReturnUnusedSheet(
                 children: [
                   const Text(
                     'Return unused spares',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 20, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -968,8 +899,8 @@ Future<bool?> showReturnUnusedSheet(
                         children: [
                           Icon(
                             selected.contains(spare.id)
-                                ? Icons.check_box
-                                : Icons.check_box_outline_blank,
+                                ? NexIcons.checkBox
+                                : NexIcons.checkBoxOutlineBlank,
                             color: AppColors.primary,
                           ),
                           const SizedBox(width: 8),
@@ -977,7 +908,7 @@ Future<bool?> showReturnUnusedSheet(
                             child: Text(
                               spare.productName,
                               style: const TextStyle(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -1002,7 +933,7 @@ Future<bool?> showReturnUnusedSheet(
                             style: const TextStyle(
                               color: AppColors.muted,
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -1064,18 +995,18 @@ class _ReturnQty extends StatelessWidget {
       children: [
         InkWell(
           onTap: () => onChanged(qty > 1 ? qty - 1 : 1),
-          child: const Icon(Icons.remove, size: 16),
+          child: const Icon(NexIcons.remove, size: 16),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Text(
             '$qty',
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
         InkWell(
           onTap: () => onChanged(qty + 1),
-          child: const Icon(Icons.add, size: 16, color: AppColors.primary),
+          child: const Icon(NexIcons.add, size: 16, color: AppColors.primary),
         ),
       ],
     );
@@ -1090,20 +1021,20 @@ class _ChipBtn extends StatelessWidget {
   final bool fail;
   @override
   Widget build(BuildContext context) {
-    final color = fail ? AppColors.primary : const Color(0xFF16A34A);
+    final color = fail ? AppColors.danger : AppColors.success;
     return InkWell(
       onTap: tap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: on ? color : const Color(0xFFF3F4F6),
+          color: on ? color : AppColors.fill,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
           on && !fail ? '✓ $label' : label,
           style: TextStyle(
             color: on ? Colors.white : AppColors.muted,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 12,
           ),
         ),
@@ -1169,17 +1100,15 @@ class _QcHistoryPageState extends State<QcHistoryPage> {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.ink,
           backgroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xFFE3E5EB)),
+          side: const BorderSide(color: AppColors.line),
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          shape: AppTheme.buttonShape,
+          textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 15, fontWeight: FontWeight.w600),
         ),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.format_list_bulleted, size: 18),
+            Icon(NexIcons.formatListBulleted, size: 18),
             SizedBox(width: 8),
             Text('View activity'),
           ],
@@ -1191,8 +1120,8 @@ class _QcHistoryPageState extends State<QcHistoryPage> {
               ? Text(
                   _error!,
                   style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w500,
                   ),
                 )
               : Column(
@@ -1207,7 +1136,7 @@ class _QcHistoryPageState extends State<QcHistoryPage> {
                             widget.title.isEmpty ? 'Device' : widget.title,
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -1219,7 +1148,7 @@ class _QcHistoryPageState extends State<QcHistoryPage> {
                         'No QC checks are recorded for this device.',
                         style: TextStyle(
                           color: AppColors.muted,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       )
                     else
@@ -1233,7 +1162,7 @@ class _QcHistoryPageState extends State<QcHistoryPage> {
                                   child: Text(
                                     check.label,
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
@@ -1269,11 +1198,11 @@ class _QcDeviceMark extends StatelessWidget {
       height: 36,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F4),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.soft,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: const Icon(
-        Icons.smartphone_outlined,
+        NexIcons.smartphoneOutlined,
         size: 18,
         color: AppColors.primary,
       ),
@@ -1290,7 +1219,7 @@ class _QcWhen extends StatelessWidget {
     return Row(
       children: [
         const Icon(
-          Icons.calendar_today_outlined,
+          NexIcons.calendarTodayOutlined,
           size: 14,
           color: AppColors.muted,
         ),
@@ -1317,7 +1246,7 @@ class _QcRule extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 10),
-      child: Divider(height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+      child: Divider(height: 1, thickness: 1, color: AppColors.line),
     );
   }
 }
@@ -1332,12 +1261,12 @@ class _QcPass extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, size: 20, color: Color(0xFF16A34A)),
+          const Icon(NexIcons.checkCircle, size: 20, color: AppColors.success),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -1365,7 +1294,7 @@ class _QcBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
@@ -1377,7 +1306,7 @@ class _QcBanner extends StatelessWidget {
               style: TextStyle(
                 color: foreground,
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -1499,7 +1428,7 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
             item.serviceNo,
             item.customerName,
             dueLabel(item.expectedReady),
-            Icons.devices_outlined,
+            NexIcons.devicesOutlined,
             () => nexOpenFull(
               context,
               AllocateRackPage(
@@ -1520,7 +1449,7 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
         children: [
           NexSelect(
             value: _branch.isEmpty ? 'All branches' : _branch,
-            icon: Icons.location_on_outlined,
+            icon: NexIcons.locationOnOutlined,
             onTap: () => nexPick(
               context,
               title: 'Branch',
@@ -1573,7 +1502,7 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
                   setState(() => _query = value);
                 }
               },
-              icon: const Icon(Icons.qr_code_scanner),
+              icon: const Icon(NexIcons.qrCodeScanner),
             ),
           ),
           const SizedBox(height: 8),
@@ -1595,8 +1524,8 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
             Text(
               _error!,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
               ),
             )
           else if (_tab == 0) ...[
@@ -1607,7 +1536,7 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
                   'No devices waiting for a rack.',
                   style: TextStyle(
                     color: AppColors.muted,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               )
@@ -1619,7 +1548,7 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
                 _query.trim().isEmpty
                     ? 'No devices are stored on a rack.'
                     : 'No rack is allocated to this job card.',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             )
           else
@@ -1634,7 +1563,7 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
                         item.serviceNo.isEmpty
                             ? item.deviceLabel
                             : '${item.serviceNo} · ${item.deviceLabel}',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       if (item.customerName.trim().isNotEmpty)
                         Text(
@@ -1647,7 +1576,7 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
                       const SizedBox(height: 4),
                       Text(
                         item.locationLabel,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -1676,15 +1605,15 @@ class _ReadyRackPageState extends State<ReadyRackPage> {
             },
             child: Row(
               children: [
-                const Icon(Icons.inventory_outlined),
+                const Icon(NexIcons.inventoryOutlined),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Ready for collection\n${stored.length} racks',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-                const Icon(Icons.chevron_right),
+                const Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
               ],
             ),
           ),
@@ -1717,15 +1646,15 @@ class _RackCard extends StatelessWidget {
       child: NexCard(
         child: Row(
           children: [
-            Icon(icon, size: 36),
-            const SizedBox(width: 8),
+            DeviceImage(name, width: 52, height: 64, radius: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     name,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
                     code,
@@ -1744,7 +1673,7 @@ class _RackCard extends StatelessWidget {
                   const NexPill(
                     'QC passed',
                     tone: NexTone.green,
-                    icon: Icons.check,
+                    icon: NexIcons.check,
                   ),
                 ],
               ),
@@ -1952,7 +1881,7 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
           NexCard(
             child: Row(
               children: [
-                const _S23Art(),
+                DeviceImage(widget.label, width: 64, height: 76),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -1962,7 +1891,7 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                         widget.label.isEmpty ? 'Device' : widget.label,
                         style: const TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           height: 1.2,
                         ),
                       ),
@@ -1990,12 +1919,12 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
               children: [
                 const Text(
                   'Storage location',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const _LocTile(Icons.storefront_outlined),
+                    const _LocTile(NexIcons.storefrontOutlined),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -2005,7 +1934,7 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                             'Branch',
                             style: TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 1),
@@ -2033,14 +1962,14 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                       'Rack',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Material(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         child: InkWell(
                           onTap: () => nexPick(
                             context,
@@ -2054,14 +1983,14 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                               }
                             }),
                           ),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                           child: Container(
                             height: 40,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0xFFE3E5EB),
+                                color: AppColors.line,
                               ),
                             ),
                             child: Row(
@@ -2072,13 +2001,13 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
                                 const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 20,
+                                  NexIcons.keyboardArrowDownRounded,
+                                  size: 16,
                                   color: AppColors.muted,
                                 ),
                               ],
@@ -2099,7 +2028,7 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
               children: [
                 const Text(
                   'Shelf (optional)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -2110,21 +2039,21 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                     hintText: 'e.g. Middle, Top, Row 2',
                     counterText: '',
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: AppColors.field,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 12,
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFE3E5EB)),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.line),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFE3E5EB)),
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.line),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(color: AppColors.primary),
                     ),
                   ),
@@ -2137,14 +2066,14 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF1F4),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFFFD0DE)),
+              color: AppColors.soft,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.primaryLine),
             ),
             child: Row(
               children: [
                 const Icon(
-                  Icons.location_on,
+                  NexIcons.locationOn,
                   color: AppColors.primary,
                   size: 20,
                 ),
@@ -2152,7 +2081,7 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                   width: 1,
                   height: 18,
                   margin: const EdgeInsets.symmetric(horizontal: 10),
-                  color: const Color(0xFFE7B7C6),
+                  color: AppColors.primaryLine,
                 ),
                 Expanded(
                   child: Text(
@@ -2161,7 +2090,7 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                         : '$rackName / ${_shelf.text.trim()}',
                     style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -2181,7 +2110,7 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
                       'Move to Collect & Bill',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -2193,78 +2122,6 @@ class _AllocateRackPageState extends State<AllocateRackPage> {
       ),
     );
   }
-}
-
-class _S23Art extends StatelessWidget {
-  const _S23Art();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 54,
-      height: 70,
-      child: CustomPaint(painter: _S23Painter()),
-    );
-  }
-}
-
-class _S23Painter extends CustomPainter {
-  const _S23Painter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final body = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      const Radius.circular(10),
-    );
-    canvas.drawRRect(body, Paint()..color = const Color(0xFFD5D8E0));
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, 0, size.width * 0.28, size.height),
-        const Radius.circular(10),
-      ),
-      Paint()..color = const Color(0xFFC4C8D2),
-    );
-    final screenRect = Rect.fromLTWH(
-      size.width * 0.2,
-      3.5,
-      size.width * 0.74,
-      size.height - 7,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(screenRect, const Radius.circular(7)),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFE4D4FF), Color(0xFFB794F6), Color(0xFF7C3AED)],
-        ).createShader(screenRect),
-    );
-    final cam = RRect.fromRectAndRadius(
-      Rect.fromLTWH(2.5, 8, 10, 30),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(cam, Paint()..color = const Color(0xFF2C313A));
-    final cx = 7.5;
-    canvas.drawCircle(
-      Offset(cx, 15),
-      1.7,
-      Paint()..color = const Color(0xFF9AA3B5),
-    );
-    canvas.drawCircle(
-      Offset(cx, 22),
-      1.7,
-      Paint()..color = const Color(0xFF9AA3B5),
-    );
-    canvas.drawCircle(
-      Offset(cx, 29),
-      1.7,
-      Paint()..color = const Color(0xFF6B7280),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _LocTile extends StatelessWidget {
@@ -2280,16 +2137,16 @@ class _LocTile extends StatelessWidget {
       height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F2F4),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: child ?? Icon(icon, size: 18, color: const Color(0xFF3A4150)),
+      child: child ?? Icon(icon, size: 18, color: AppColors.inkSoft),
     );
   }
 }
 
 class _RackGlyph extends StatelessWidget {
-  const _RackGlyph({this.color = const Color(0xFF3A4150)});
+  const _RackGlyph({this.color = AppColors.inkSoft});
   final Color color;
 
   @override
@@ -2343,11 +2200,11 @@ class _PinkBox extends StatelessWidget {
         color: on ? AppColors.primary : Colors.white,
         borderRadius: BorderRadius.circular(5),
         border: Border.all(
-          color: on ? AppColors.primary : const Color(0xFFD0D5DD),
+          color: on ? AppColors.primary : AppColors.lineStrong,
           width: 1.4,
         ),
       ),
-      child: on ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+      child: on ? const Icon(NexIcons.check, size: 14, color: Colors.white) : null,
     );
   }
 }
@@ -2375,7 +2232,7 @@ class _PassReasonDialogState extends State<_PassReasonDialog> {
     final ready = _controller.text.trim().isNotEmpty;
     return AlertDialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: const Text('Pass quality check'),
       content: SizedBox(
         width: NexLayout.dialogWidth(context),

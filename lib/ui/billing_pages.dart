@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../core/layout/responsive.dart';
@@ -119,7 +121,7 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
             onTap: () => nexOpenFull(context, const CreateBillPage()),
             child: Row(
               children: [
-                              const Icon(Icons.laptop_mac, color: AppColors.primary),
+                              const NexIconBadge(NexIcons.laptopMac),
               const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -127,7 +129,7 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
                     children: [
                       Text(
                         '$_readyDevices devices ready to bill',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(
                         '$_readyCustomers customers',
@@ -139,7 +141,7 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right),
+                const Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
               ],
             ),
           ),
@@ -153,16 +155,16 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
             decoration: const InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppColors.field,
               hintText: 'Bill number or customer',
               hintStyle: TextStyle(
-                color: Color(0xFF9AA1AE),
+                color: AppColors.hint,
                 fontWeight: FontWeight.w500,
               ),
               prefixIcon: Icon(
-                Icons.search,
+                NexIcons.search,
                 size: 20,
-                color: Color(0xFF9AA1AE),
+                color: AppColors.hint,
               ),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 14,
@@ -170,11 +172,11 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
-                borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+                borderSide: BorderSide(color: AppColors.line),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
-                borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+                borderSide: BorderSide(color: AppColors.line),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -195,8 +197,8 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
             child: Text(
               _error!,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
               ),
             ),
           )
@@ -207,7 +209,7 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
               'No bills match.',
               style: TextStyle(
                 color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
           )
@@ -229,8 +231,8 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
                 money(bill.bill.total),
                 money(bill.bill.outstanding),
                 bill.bill.paymentStatus == BillPaymentStatus.paid
-                    ? const Color(0xFF16A34A)
-                    : AppColors.primary,
+                    ? AppColors.success
+                    : AppColors.danger,
                 onTap: () => nexOpenFull(
                   context,
                   CollectCashPage(
@@ -247,30 +249,31 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
       ),
     );
     return Scaffold(
-      backgroundColor: AppColors.bg,
-      appBar: AppBar(
+      backgroundColor: AppColors.header,
+      appBar: NexHeaderBar(
         automaticallyImplyLeading: !widget.embedded,
+        titleSpacing: NexLayout.gutter(context),
         title: const Text('Service bills'),
         actions: [
           if (MediaQuery.sizeOf(context).width < 400)
             IconButton(
               tooltip: 'Create bill',
               onPressed: () => nexOpenFull(context, const CreateBillPage()),
-              icon: const Icon(Icons.add),
+              icon: const Icon(NexIcons.add),
             )
           else
             FilledButton.icon(
               onPressed: () => nexOpenFull(context, const CreateBillPage()),
-              icon: const Icon(Icons.add, size: 16),
+              icon: const Icon(NexIcons.add, size: 16),
               label: const Text('Create bill'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 34),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 visualDensity: VisualDensity.compact,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: const TextStyle(
+                textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -283,8 +286,8 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
               if (!_searchOpen) _search.clear();
             }),
             icon: Icon(
-              Icons.search,
-              color: _searchOpen ? AppColors.primary : AppColors.ink,
+              NexIcons.search,
+              color: _searchOpen ? AppColors.sage : Colors.white,
             ),
           ),
           IconButton(
@@ -309,30 +312,19 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
               );
             },
             icon: Icon(
-              Icons.filter_alt_outlined,
-              color: _tab == 0 ? AppColors.ink : AppColors.primary,
+              NexIcons.filterAltOutlined,
+              color: _tab == 0 ? Colors.white : AppColors.sage,
             ),
           ),
         ],
       ),
-      body: NexResponsiveBody(child: body),
+      body: NexSheet(child: NexResponsiveBody(child: body)),
       bottomNavigationBar: widget.embedded
-          ? SafeArea(
-              child: NexResponsiveBody(
-                expand: false,
-                child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  NexLayout.gutter(context),
-                  0,
-                  NexLayout.gutter(context),
-                  8,
-                ),
-                child: NexButton(
-                  'Cash collection',
-                  icon: Icons.account_balance_wallet_outlined,
-                  onPressed: () => nexOpen(context, const CashCollectionPage()),
-                ),
-                ),
+          ? NexFooter(
+              child: NexButton(
+                'Cash collection',
+                icon: NexIcons.accountBalanceWalletOutlined,
+                onPressed: () => nexOpen(context, const CashCollectionPage()),
               ),
             )
           : null,
@@ -382,7 +374,7 @@ class _BillRow extends StatelessWidget {
                     children: [
                       Text(
                         code,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       NexPill(status, tone: tone),
                     ],
@@ -407,7 +399,7 @@ class _BillRow extends StatelessWidget {
                 Text(
                   'Total $total',
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),
                 ),
@@ -415,7 +407,7 @@ class _BillRow extends StatelessWidget {
                   'Due $due',
                   style: TextStyle(
                     color: dueColor,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Row(
@@ -548,33 +540,14 @@ class _CreateBillPageState extends State<CreateBillPage> {
     final deviceLabel = devices == 1 ? 'device' : 'devices';
     final jobLabel = devices == 1 ? 'job' : 'jobs';
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F6F8),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        toolbarHeight: 56,
-        titleSpacing: 0,
-        leadingWidth: 40,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(
-            Icons.chevron_left_rounded,
-            size: 28,
-            color: AppColors.ink,
-          ),
-        ),
-        title: const Text(
-          'Create service bill',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-            color: AppColors.ink,
-          ),
-        ),
+      backgroundColor: AppColors.header,
+      appBar: NexHeaderBar(
+        titleSpacing: 12,
+        leadingWidth: nexLeadingWidth(context),
+        leading: nexLeading(context),
+        title: const Text('Create service bill'),
       ),
-      body: NexResponsiveBody(
+      body: NexSheet(child: NexResponsiveBody(
         child: Column(
         children: [
           Expanded(
@@ -588,8 +561,8 @@ class _CreateBillPageState extends State<CreateBillPage> {
                     padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE7E9EF)),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.line),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -598,16 +571,16 @@ class _CreateBillPageState extends State<CreateBillPage> {
                           'Customer',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFE3E5EB)),
+                            color: AppColors.field,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.field),
                           ),
                           child: Row(
                             children: [
@@ -616,7 +589,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                   controller: _customer,
                                   style: const TextStyle(
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w500,
                                     color: AppColors.ink,
                                   ),
                                   decoration: const InputDecoration(
@@ -658,9 +631,9 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                   },
                                 ),
                                 icon: const Icon(
-                                  Icons.search,
+                                  NexIcons.search,
                                   size: 20,
-                                  color: Color(0xFF6B7280),
+                                  color: AppColors.muted,
                                 ),
                               ),
                             ],
@@ -678,7 +651,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                     'Invoice branch',
                                     style: TextStyle(
                                       fontSize: 13,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -704,14 +677,14 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
                                               fontSize: 14,
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                           ),
                                         ),
                                         const Icon(
-                                          Icons.keyboard_arrow_down_rounded,
-                                          size: 20,
-                                          color: Color(0xFF6B7280),
+                                          NexIcons.keyboardArrowDownRounded,
+                                          size: 16,
+                                          color: AppColors.muted,
                                         ),
                                       ],
                                     ),
@@ -728,7 +701,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                     'Bill date',
                                     style: TextStyle(
                                       fontSize: 13,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -737,9 +710,9 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                     child: Row(
                                       children: [
                                         const Icon(
-                                          Icons.calendar_today_outlined,
+                                          NexIcons.calendarTodayOutlined,
                                           size: 16,
-                                          color: Color(0xFF6B7280),
+                                          color: AppColors.muted,
                                         ),
                                         const SizedBox(width: 8),
                                         Expanded(
@@ -747,7 +720,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                             _dateLabel,
                                             style: const TextStyle(
                                               fontSize: 14,
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -775,7 +748,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.primary,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               fontSize: 15,
                             ),
                           ),
@@ -802,9 +775,9 @@ class _CreateBillPageState extends State<CreateBillPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          textStyle: const TextStyle(
+                          textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         child: const Text('Select all'),
@@ -837,8 +810,8 @@ class _CreateBillPageState extends State<CreateBillPage> {
                     Text(
                       _error!,
                       style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w500,
                       ),
                     )
                   else if (_devices.isEmpty)
@@ -846,7 +819,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                       'No devices are ready to bill.',
                       style: TextStyle(
                         color: AppColors.muted,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     )
                   else
@@ -873,7 +846,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                         : device.serviceNo,
                                     style: const TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   Text(
@@ -923,7 +896,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
                             money(total),
                             style: const TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -953,17 +926,15 @@ class _CreateBillPageState extends State<CreateBillPage> {
                                 ),
                               ),
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.deep,
                         foregroundColor: Colors.white,
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 22),
                         elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: const TextStyle(
+                        shape: AppTheme.buttonShape,
+                        textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       child: const Text('Review bill'),
@@ -975,7 +946,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
           ),
         ],
         ),
-      ),
+      )),
     );
   }
 }
@@ -989,16 +960,16 @@ class _BillBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE3E5EB)),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.line),
           ),
           child: child,
         ),
@@ -1020,11 +991,11 @@ class _BillCheck extends StatelessWidget {
         color: on ? AppColors.primary : Colors.white,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: on ? AppColors.primary : const Color(0xFFD0D5DD),
+          color: on ? AppColors.primary : AppColors.lineStrong,
           width: 1.4,
         ),
       ),
-      child: on ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
+      child: on ? const Icon(NexIcons.check, size: 16, color: Colors.white) : null,
     );
   }
 }
@@ -1038,16 +1009,16 @@ class _JobCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE7E9EF)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.line),
           ),
           child: child,
         ),
@@ -1066,7 +1037,7 @@ class _MoneyLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       fontSize: bold ? 15 : 14,
-      fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+      fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       color: AppColors.ink,
     );
     return Padding(
@@ -1089,7 +1060,7 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+      fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -1126,11 +1097,11 @@ class _EditChargesPageState extends State<EditChargesPage> {
           const NexCard(
             child: Row(
               children: [
-                Icon(Icons.smartphone, color: AppColors.primary),
+                NexIconBadge(NexIcons.smartphone, size: 38),
                 SizedBox(width: 8),
                 Text(
                   'Device charges',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -1140,10 +1111,10 @@ class _EditChargesPageState extends State<EditChargesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Parts', style: TextStyle(fontWeight: FontWeight.w800)),
+                Text('Parts', style: TextStyle(fontWeight: FontWeight.w700)),
                 Row(
                   children: [
-                    Icon(Icons.memory),
+                    Icon(NexIcons.memory),
                     SizedBox(width: 8),
                     Expanded(child: Text('Parts')),
                     SizedBox(
@@ -1164,7 +1135,7 @@ class _EditChargesPageState extends State<EditChargesPage> {
               children: [
                 const Text(
                   'Service charge',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 Row(
                   children: [
@@ -1188,7 +1159,7 @@ class _EditChargesPageState extends State<EditChargesPage> {
                 const SizedBox(height: 8),
                 const Row(
                   children: [
-                    Icon(Icons.build_outlined),
+                    Icon(NexIcons.buildOutlined),
                     SizedBox(width: 8),
                     Expanded(child: Text('Service')),
                     SizedBox(
@@ -1206,12 +1177,12 @@ class _EditChargesPageState extends State<EditChargesPage> {
           const NexCard(
             child: Row(
               children: [
-                Icon(Icons.layers_outlined),
+                Icon(NexIcons.layersOutlined),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'GST',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 NexPill('From bill', tone: NexTone.green),
@@ -1225,7 +1196,7 @@ class _EditChargesPageState extends State<EditChargesPage> {
               children: [
                 const Text(
                   'Summary',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 _Line('Subtotal', money(0)),
                 _Line('Tax', money(0)),
@@ -1237,7 +1208,7 @@ class _EditChargesPageState extends State<EditChargesPage> {
           const SizedBox(height: 8),
           NexLink(
             'Manage warranty',
-            icon: Icons.shield_outlined,
+            icon: NexIcons.shieldOutlined,
             onTap: () => nexOpenFull(context, const WarrantyPage()),
           ),
         ],
@@ -1258,7 +1229,7 @@ class _Mode extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: on ? AppColors.primary : AppColors.line,
             width: on ? 1.4 : 1,
@@ -1268,7 +1239,7 @@ class _Mode extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              on ? Icons.radio_button_checked : Icons.radio_button_off,
+              on ? NexIcons.radioButtonChecked : NexIcons.radioButtonOff,
               color: on ? AppColors.primary : AppColors.muted,
               size: 18,
             ),
@@ -1276,7 +1247,7 @@ class _Mode extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -1389,33 +1360,14 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F6F8),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        toolbarHeight: 56,
-        titleSpacing: 0,
-        leadingWidth: 40,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(
-            Icons.chevron_left_rounded,
-            size: 28,
-            color: AppColors.ink,
-          ),
-        ),
-        title: const Text(
-          'Bill preview',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-            color: AppColors.ink,
-          ),
-        ),
+      backgroundColor: AppColors.header,
+      appBar: NexHeaderBar(
+        titleSpacing: 12,
+        leadingWidth: nexLeadingWidth(context),
+        leading: nexLeading(context),
+        title: const Text('Bill preview'),
       ),
-      body: NexResponsiveBody(
+      body: NexSheet(child: NexResponsiveBody(
         child: NexRefresh(
         onRefresh: _loadPreview,
         child: ListView(
@@ -1425,12 +1377,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
             _PreviewCard(
               child: Row(
                 children: [
-                  const CircleAvatar(
-                    radius: 18,
-                    backgroundColor: Color(0xFFFFE4EC),
-                    child:
-                        Icon(Icons.person, size: 18, color: AppColors.primary),
-                  ),
+                  const NexIconBadge(NexIcons.person, size: 38),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -1440,7 +1387,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                           '${widget.customerName.isEmpty ? 'Customer' : widget.customerName}${widget.branchName.isEmpty ? '' : ' · ${widget.branchName}'}',
                           style: const TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -1473,7 +1420,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                     for (final device in _preview!.devices)
                       for (final line in device.lines) ...[
                         _ChargeRow(
-                          Icons.build_outlined,
+                          NexIcons.buildOutlined,
                           line.label,
                           money(line.amount),
                         ),
@@ -1482,7 +1429,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                   else
                     for (final device in widget.devices) ...[
                       _ChargeRow(
-                        Icons.devices_outlined,
+                        NexIcons.devicesOutlined,
                         device.serviceNo.isEmpty
                             ? device.label
                             : '${device.serviceNo} · ${device.label}',
@@ -1492,7 +1439,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                     ],
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Divider(height: 1, color: Color(0xFFE7E9EF)),
+                    child: Divider(height: 1, color: AppColors.line),
                   ),
                   _MoneyLine('Subtotal', money(_subtotal), bold: true),
                 ],
@@ -1505,15 +1452,15 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                 children: [
                   const Text(
                     'Discount',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 10),
                   Container(
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE3E5EB)),
+                      color: AppColors.field,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.field),
                     ),
                     child: Row(
                       children: [
@@ -1555,7 +1502,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                   const SizedBox(height: 12),
                   const Text(
                     'Loyalty coupon',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
                   _BillBox(
@@ -1572,14 +1519,14 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                             _coupon,
                             style: const TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                         const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 20,
-                          color: Color(0xFF6B7280),
+                          NexIcons.keyboardArrowDownRounded,
+                          size: 16,
+                          color: AppColors.muted,
                         ),
                       ],
                     ),
@@ -1592,25 +1539,25 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
               onTap: () => nexOpenFull(context, const WarrantyPage()),
               child: const Row(
                 children: [
-                  Icon(Icons.shield_outlined,
-                      size: 20, color: Color(0xFF3A4150)),
+                  Icon(NexIcons.shieldOutlined,
+                      size: 20, color: AppColors.inkSoft),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Warranty & return coverage',
                       style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
                   ),
                   Text(
                     'Manage',
                     style: TextStyle(
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
                   ),
-                  Icon(Icons.chevron_right, size: 18, color: AppColors.primary),
+                  Icon(NexIcons.chevronRight, size: 16, color: AppColors.primary),
                 ],
               ),
             ),
@@ -1631,8 +1578,8 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF1F5),
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.soft,
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
@@ -1640,14 +1587,14 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
                     child: Text(
                       'Bill total',
                       style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                   ),
                   Text(
                     money(_total),
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -1657,7 +1604,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
             Row(
               children: [
                 const Icon(
-                  Icons.calendar_today_outlined,
+                  NexIcons.calendarTodayOutlined,
                   size: 14,
                   color: AppColors.muted,
                 ),
@@ -1676,16 +1623,14 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
             FilledButton(
               onPressed: _saving ? null : _generate,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.deep,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: const TextStyle(
+                shape: AppTheme.buttonShape,
+                textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               child: Text(_saving ? 'Generating…' : 'Generate bill'),
@@ -1693,7 +1638,7 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
           ],
         ),
         ),
-      ),
+      )),
     );
   }
 }
@@ -1710,18 +1655,18 @@ class _PreviewCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE7E9EF)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.line),
       ),
       child: child,
     );
     if (onTap == null) return box;
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: box,
       ),
     );
@@ -1738,17 +1683,17 @@ class _ChargeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF4B5160)),
+        Icon(icon, size: 18, color: AppColors.inkSoft),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
         ),
         Text(
           amount,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),
       ],
     );
@@ -1766,13 +1711,13 @@ class _DiscountSeg extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           margin: const EdgeInsets.all(3),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFFFF1F5) : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            color: selected ? AppColors.soft : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: selected ? AppColors.primary : Colors.transparent,
               width: 1.2,
@@ -1782,16 +1727,16 @@ class _DiscountSeg extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                selected ? NexIcons.radioButtonChecked : NexIcons.radioButtonOff,
                 size: 18,
-                color: selected ? AppColors.primary : const Color(0xFFC5CAD3),
+                color: selected ? AppColors.primary : AppColors.lineStrong,
               ),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ],
@@ -1807,7 +1752,7 @@ class _SegDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 18, color: const Color(0xFFE3E5EB));
+    return Container(width: 1, height: 18, color: AppColors.line);
   }
 }
 
@@ -1906,8 +1851,8 @@ class _EntryBillingPageState extends State<EntryBillingPage> {
               ? Text(
                   _error!,
                   style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w500,
                   ),
                 )
               : Column(
@@ -1919,9 +1864,8 @@ class _EntryBillingPageState extends State<EntryBillingPage> {
                         children: [
                           const Text(
                             'Billing',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
+                            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600,
+                              fontSize: 18,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -1945,7 +1889,7 @@ class _EntryBillingPageState extends State<EntryBillingPage> {
                           children: [
                             const Text(
                               'Devices',
-                              style: TextStyle(fontWeight: FontWeight.w800),
+                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 8),
                             for (final device in _billable)
@@ -1971,7 +1915,7 @@ class _EntryBillingPageState extends State<EntryBillingPage> {
                     'No bills yet.',
                     style: TextStyle(
                       color: AppColors.muted,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   )
                     else
@@ -1993,7 +1937,7 @@ class _EntryBillingPageState extends State<EntryBillingPage> {
                                       child: Text(
                                         bill.billNo,
                                         style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                     ),
@@ -2046,7 +1990,7 @@ class _BillFact extends StatelessWidget {
               style: const TextStyle(color: AppColors.muted, fontSize: 13),
             ),
           ),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -2110,8 +2054,8 @@ class _BillDetailPageState extends State<BillDetailPage> {
               ? Text(
                   _model.error ?? 'This bill could not be found.',
                   style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w500,
                   ),
                 )
               : Column(
@@ -2119,8 +2063,8 @@ class _BillDetailPageState extends State<BillDetailPage> {
                     NexCard(
                       child: Row(
                         children: [
-                          const Icon(Icons.person_outline),
-                          const SizedBox(width: 8),
+                          const NexIconBadge(NexIcons.person, size: 46),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2130,7 +2074,8 @@ class _BillDetailPageState extends State<BillDetailPage> {
                                       ? bill.customerName
                                       : detail.customerName,
                                   style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 17,
                                   ),
                                 ),
                                 if (detail.customerPhone.isNotEmpty)
@@ -2138,7 +2083,7 @@ class _BillDetailPageState extends State<BillDetailPage> {
                                     detail.customerPhone,
                                     style: const TextStyle(
                                       color: AppColors.muted,
-                                      fontSize: 12,
+                                      fontSize: 14,
                                     ),
                                   ),
                                 if (detail.customerAddress.isNotEmpty)
@@ -2146,14 +2091,14 @@ class _BillDetailPageState extends State<BillDetailPage> {
                                     detail.customerAddress,
                                     style: const TextStyle(
                                       color: AppColors.muted,
-                                      fontSize: 12,
+                                      fontSize: 14,
                                     ),
                                   ),
                                 Text(
                                   '${formatDate(bill.createdAt)}${detail.branchName.isEmpty ? '' : ' · ${detail.branchName}'}',
                                   style: const TextStyle(
                                     color: AppColors.muted,
-                                    fontSize: 12,
+                                    fontSize: 14,
                                   ),
                                 ),
                               ],

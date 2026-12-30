@@ -157,7 +157,7 @@ class _ProfileCard extends StatelessWidget {
                     'Profile & tools',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                   ),
                 ),
               ],
@@ -172,9 +172,9 @@ class _ProfileCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(user.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                      Text(user.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
                       const SizedBox(height: 2),
-                      Text(user.designation ?? user.role, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+                      Text(user.designation ?? user.role, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500)),
                       const SizedBox(height: 6),
                       Text(user.email, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                       if ((user.phone ?? '').isNotEmpty)
@@ -187,7 +187,7 @@ class _ProfileCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            const Text('Accessible branches', style: TextStyle(fontWeight: FontWeight.w800)),
+            const Text('Accessible branches', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -199,7 +199,7 @@ class _ProfileCard extends StatelessWidget {
             ),
             if (operations.isNotEmpty) ...[
               const SizedBox(height: 18),
-              const Text('Service operations', style: TextStyle(fontWeight: FontWeight.w800)),
+              const Text('Service operations', style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               for (var i = 0; i < operations.length; i++) ...[
                 if (i > 0) const SizedBox(height: 8),
@@ -211,8 +211,8 @@ class _ProfileCard extends StatelessWidget {
               width: double.infinity,
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFE8E2),
-                  foregroundColor: const Color(0xFFD4534A),
+                  backgroundColor: AppColors.dangerSoft,
+                  foregroundColor: AppColors.danger,
                   minimumSize: const Size.fromHeight(48),
                   elevation: 0,
                 ),
@@ -242,7 +242,7 @@ class _Portrait extends StatelessWidget {
       decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
       child: Text(
         initials(name),
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
       ),
     );
   }
@@ -259,7 +259,7 @@ class _Glyph extends StatelessWidget {
       width: 36,
       height: 36,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
       child: Icon(icon, color: AppColors.primary, size: 18),
     );
   }
@@ -278,13 +278,13 @@ class _BranchChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: primary ? AppColors.soft : Colors.white,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: primary ? const Color(0xFFC9E6DC) : AppColors.line),
+        border: Border.all(color: primary ? AppColors.primaryLine : AppColors.line),
       ),
       child: Text(
         primary ? '$label · Primary' : label,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: primary ? AppColors.primaryDark : AppColors.ink, fontWeight: FontWeight.w700, fontSize: 13),
+        style: TextStyle(color: primary ? AppColors.primaryDark : AppColors.ink, fontWeight: FontWeight.w600, fontSize: 13),
       ),
     );
   }
@@ -303,12 +303,12 @@ class _Operation extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -319,7 +319,7 @@ class _Operation extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 12, height: 1.3)),
                   ],

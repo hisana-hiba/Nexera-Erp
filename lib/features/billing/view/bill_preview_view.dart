@@ -225,7 +225,7 @@ class _Identity extends StatelessWidget {
           preview.serviceNo,
           style: const TextStyle(
             color: AppColors.muted,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 4),
@@ -233,7 +233,7 @@ class _Identity extends StatelessWidget {
           preview.customerName,
           style: const TextStyle(
             fontSize: 28,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: -0.6,
             height: 1.05,
           ),
@@ -282,9 +282,9 @@ class _DeviceCard extends StatelessWidget {
       (sum, line) => sum + line.amount,
     );
     return Material(
-      color: eligible ? Colors.white : const Color(0xFFF3F4F6),
+      color: eligible ? Colors.white : AppColors.fill,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(
           color: selected ? AppColors.primary : AppColors.line,
           width: selected ? 1.4 : 1,
@@ -292,7 +292,7 @@ class _DeviceCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: eligible ? onTap : null,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
           child: Column(
@@ -309,7 +309,7 @@ class _DeviceCard extends StatelessWidget {
                         Text(
                           device.label,
                           style: const TextStyle(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             fontSize: 16,
                           ),
                         ),
@@ -324,7 +324,7 @@ class _DeviceCard extends StatelessWidget {
                             color: eligible
                                 ? AppColors.muted
                                 : AppColors.warning,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             height: 1.3,
                           ),
                         ),
@@ -334,7 +334,7 @@ class _DeviceCard extends StatelessWidget {
                   if (eligible)
                     Text(
                       money(total),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                 ],
               ),
@@ -403,7 +403,7 @@ class _LineRow extends StatelessWidget {
           ),
           Text(
             money(line.amount),
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -427,7 +427,7 @@ class _DiscountCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       child: Padding(
@@ -472,7 +472,7 @@ class _TotalsCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       child: Padding(
@@ -490,20 +490,20 @@ class _TotalsCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
                 color: AppColors.soft,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
                   const Text(
                     'Total',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
                   Text(
                     money(preview.total),
                     style: const TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                       letterSpacing: -0.3,
                     ),
@@ -533,7 +533,7 @@ class _AmountRow extends StatelessWidget {
           Expanded(
             child: Text(label, style: const TextStyle(color: AppColors.muted)),
           ),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -576,7 +576,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
     );
   }
 }
@@ -607,7 +607,7 @@ class _Chip extends StatelessWidget {
         label,
         style: TextStyle(
           color: color,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           fontSize: 12,
         ),
       ),

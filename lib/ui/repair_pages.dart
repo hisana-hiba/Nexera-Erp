@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../core/model/entities.dart';
@@ -8,6 +10,7 @@ import '../core/theme/app_theme.dart';
 import '../core/util/format.dart';
 import 'job_pages.dart';
 import 'kit.dart';
+import 'photos.dart';
 import 'qc_pages.dart';
 import 'request_pages.dart';
 
@@ -112,7 +115,7 @@ class _RepairPageState extends State<RepairPage> {
           NexCard(
             child: Row(
               children: [
-                const _SoftIcon(Icons.laptop_mac_outlined, soft: true),
+                DeviceImage(_heading, width: 44, height: 44, radius: 13),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -120,7 +123,7 @@ class _RepairPageState extends State<RepairPage> {
                     children: [
                       Text(_heading.isEmpty ? 'Device' : _heading,
                           style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(_tech.isEmpty ? 'Technician' : _tech,
                           style: const TextStyle(
@@ -139,7 +142,7 @@ class _RepairPageState extends State<RepairPage> {
           const Align(
             alignment: Alignment.centerLeft,
             child: Text('3 of 6 · Repair',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           ),
           const SizedBox(height: 6),
           ClipRRect(
@@ -148,7 +151,7 @@ class _RepairPageState extends State<RepairPage> {
               value: 0.5,
               minHeight: 8,
               color: AppColors.primary,
-              backgroundColor: Color(0xFFE6E8EE),
+              backgroundColor: AppColors.line,
             ),
           ),
           const SizedBox(height: 12),
@@ -156,10 +159,10 @@ class _RepairPageState extends State<RepairPage> {
             onTap: () => nexOpenFull(context, const JobDetailsPage()),
             child: const Row(
               children: [
-                Icon(Icons.description_outlined, size: 20, color: Color(0xFF3A4150)),
+                Icon(NexIcons.descriptionOutlined, size: 20, color: AppColors.inkSoft),
                 SizedBox(width: 10),
-                Expanded(child: Text('Job details & history', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
-                Icon(Icons.chevron_right, color: Color(0xFFC5CAD3)),
+                Expanded(child: Text('Job details & history', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+                Icon(NexIcons.chevronRight, color: AppColors.lineStrong, size: 16),
               ],
             ),
           ),
@@ -172,8 +175,7 @@ class _RepairPageState extends State<RepairPage> {
                   children: [
                     const Expanded(
                         child: Text('Repair checklist',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 16))),
+                            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18))),
                     Text(
                       _complaints.isEmpty
                           ? 'No complaints'
@@ -181,7 +183,7 @@ class _RepairPageState extends State<RepairPage> {
                       style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600),
+                          fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
@@ -196,7 +198,7 @@ class _RepairPageState extends State<RepairPage> {
                     child: Text('No complaints recorded.',
                         style: TextStyle(
                             color: AppColors.muted,
-                            fontWeight: FontWeight.w600)),
+                            fontWeight: FontWeight.w500)),
                   )
                 else
                   for (final complaint in _complaints) ...[
@@ -208,19 +210,19 @@ class _RepairPageState extends State<RepairPage> {
                           children: [
                             Icon(
                               complaint.resolved
-                                  ? Icons.check_circle
-                                  : Icons.circle_outlined,
+                                  ? NexIcons.checkCircle
+                                  : NexIcons.circleOutlined,
                               size: 22,
                               color: complaint.resolved
-                                  ? const Color(0xFF16A34A)
-                                  : const Color(0xFFC5CAD3),
+                                  ? AppColors.success
+                                  : AppColors.lineStrong,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                                 child: Text(complaint.title,
                                     style: const TextStyle(
                                         fontSize: 15,
-                                        fontWeight: FontWeight.w700))),
+                                        fontWeight: FontWeight.w600))),
                             if (!complaint.resolved)
                               _PinkAction(
                                   'Add reason',
@@ -236,10 +238,10 @@ class _RepairPageState extends State<RepairPage> {
                       ),
                     ),
                     const Divider(
-                        height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                        height: 1, thickness: 1, color: AppColors.line),
                   ],
                 const Divider(
-                    height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                    height: 1, thickness: 1, color: AppColors.line),
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: _PinkAction(
@@ -261,14 +263,13 @@ class _RepairPageState extends State<RepairPage> {
                   children: [
                     const Expanded(
                         child: Text('Technician notes',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 16))),
+                            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18))),
                     InkWell(
                       onTap: () => nexOpenFull(
                           context,
                           RepairNotesPage(
                               deviceId: widget.deviceId, title: _heading)),
-                      child: const Icon(Icons.edit_outlined,
+                      child: const Icon(NexIcons.editOutlined,
                           size: 18, color: AppColors.primary),
                     ),
                   ],
@@ -280,7 +281,7 @@ class _RepairPageState extends State<RepairPage> {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 10),
                   child: Divider(
-                      height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                      height: 1, thickness: 1, color: AppColors.line),
                 ),
                 _PinkAction(
                     '+ Add note',
@@ -297,8 +298,8 @@ class _RepairPageState extends State<RepairPage> {
             child: Column(
               children: [
                 _RepairLink(
-                    const Icon(Icons.inventory_2_outlined,
-                        size: 20, color: Color(0xFF3A4150)),
+                    const Icon(NexIcons.inventory2Outlined,
+                        size: 20, color: AppColors.inkSoft),
                     'Spares',
                     NexPill('$_spares', tone: NexTone.blue),
                     () => nexOpenFull(
@@ -330,7 +331,7 @@ class _RepairPageState extends State<RepairPage> {
                                 '× ${request.qty <= 0 ? 1 : request.qty}',
                               ].join(' · '),
                               style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
+                                  const TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
                           NexPill(
@@ -363,10 +364,10 @@ class _RepairPageState extends State<RepairPage> {
                       ),
                     ),
                 const Divider(
-                    height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                    height: 1, thickness: 1, color: AppColors.line),
                 _RepairLink(
-                    const Icon(Icons.medication_outlined,
-                        size: 20, color: Color(0xFF3A4150)),
+                    const Icon(NexIcons.medicationOutlined,
+                        size: 20, color: AppColors.inkSoft),
                     'Consumables',
                     NexPill('$_consumables', tone: NexTone.green),
                     () => nexOpenFull(
@@ -374,7 +375,7 @@ class _RepairPageState extends State<RepairPage> {
                         PartsChargesPage(
                             deviceId: widget.deviceId, title: _heading))),
                 const Divider(
-                    height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                    height: 1, thickness: 1, color: AppColors.line),
                 _RepairLink(
                     const _CoinsIcon(),
                     'Service charges',
@@ -447,12 +448,12 @@ class _RepairNotesPageState extends State<RepairNotesPage> {
           NexCard(
             child: Row(
               children: [
-                const _SoftIcon(Icons.laptop_mac_outlined),
+                DeviceImage(widget.title, width: 44, height: 44, radius: 13),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Text(widget.title.isEmpty ? 'Device' : widget.title,
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w800))),
+                            fontSize: 15, fontWeight: FontWeight.w700))),
               ],
             ),
           ),
@@ -463,7 +464,7 @@ class _RepairNotesPageState extends State<RepairNotesPage> {
               children: [
                 const Text('Complaint',
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 _DropBox(
                   _complaint,
@@ -486,7 +487,7 @@ class _RepairNotesPageState extends State<RepairNotesPage> {
               children: [
                 const Text('Diagnosis',
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 _BoxField(controller: _diagnosis),
               ],
@@ -499,7 +500,7 @@ class _RepairNotesPageState extends State<RepairNotesPage> {
               children: [
                 const Text('Work performed',
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 _BoxField(controller: _work),
               ],
@@ -520,7 +521,7 @@ class _RepairNotesPageState extends State<RepairNotesPage> {
           if (!_resolved) ...[
             const SizedBox(height: 14),
             const Text('Reason unresolved *',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             _BoxField(controller: _reason),
             const SizedBox(height: 6),
@@ -536,7 +537,7 @@ class _RepairNotesPageState extends State<RepairNotesPage> {
                 nexToast(context, '2 earlier notes on this complaint.'),
             child: const Row(
               children: [
-                Icon(Icons.description_outlined,
+                Icon(NexIcons.descriptionOutlined,
                     size: 18, color: AppColors.primary),
                 SizedBox(width: 8),
                 Expanded(
@@ -544,8 +545,8 @@ class _RepairNotesPageState extends State<RepairNotesPage> {
                         style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 15,
-                            fontWeight: FontWeight.w800))),
-                Icon(Icons.chevron_right, color: Color(0xFFC5CAD3)),
+                            fontWeight: FontWeight.w700))),
+                Icon(NexIcons.chevronRight, color: AppColors.lineStrong, size: 16),
               ],
             ),
           ),
@@ -567,12 +568,12 @@ class _Toggle extends StatelessWidget {
       onPressed: tap,
       style: OutlinedButton.styleFrom(
         foregroundColor: on ? AppColors.primary : AppColors.ink,
-        backgroundColor: on ? const Color(0xFFFFF1F4) : Colors.white,
+        backgroundColor: on ? AppColors.soft : Colors.white,
         side:
-            BorderSide(color: on ? AppColors.primary : const Color(0xFFE3E5EB)),
+            BorderSide(color: on ? AppColors.primary : AppColors.line),
         minimumSize: const Size.fromHeight(44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        shape: AppTheme.buttonShape,
+        textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 15, fontWeight: FontWeight.w600),
       ),
       child: Text(label),
     );
@@ -811,13 +812,13 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                 children: [
                   Text(title,
                       style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w800)),
+                          fontSize: 18, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   TextField(
                     autofocus: true,
                     onChanged: (value) => setSheet(() => query = value),
                     decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search), hintText: 'Search'),
+                        prefixIcon: Icon(NexIcons.search), hintText: 'Search'),
                   ),
                   const SizedBox(height: 8),
                   if (shown.isEmpty)
@@ -826,7 +827,7 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                       child: Text(empty,
                           style: const TextStyle(
                               color: AppColors.muted,
-                              fontWeight: FontWeight.w600)),
+                              fontWeight: FontWeight.w500)),
                     )
                   else
                     for (final item in shown)
@@ -834,7 +835,7 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(item.name,
                             style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
+                                const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: Text(
                             '${item.stockLabel}${item.warehouse.isEmpty ? '' : ' · ${item.warehouse}'} · ${item.money}'),
                         trailing: NexPill(
@@ -897,13 +898,12 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.laptop_mac_outlined,
-                  size: 20, color: Color(0xFF3A4150)),
+              DeviceImage(widget.title, width: 44, height: 44, radius: 13),
               const SizedBox(width: 8),
               Expanded(
                   child: Text(widget.title.isEmpty ? 'Device' : widget.title,
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w700))),
+                          fontSize: 15, fontWeight: FontWeight.w600))),
             ],
           ),
           const SizedBox(height: 12),
@@ -913,13 +913,12 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.inventory_2_outlined,
-                        size: 20, color: Color(0xFF3A4150)),
+                    const Icon(NexIcons.inventory2Outlined,
+                        size: 20, color: AppColors.inkSoft),
                     const SizedBox(width: 8),
                     const Expanded(
                         child: Text('Spare parts',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 16))),
+                            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18))),
                     _PinkAction('+ Request spare', () async {
                       final picked = await _pickProduct(
                           title: 'Search branch product',
@@ -953,7 +952,7 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                               '× ${request.qty <= 0 ? 1 : request.qty}',
                             ].join(' · '),
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w700),
+                                fontSize: 15, fontWeight: FontWeight.w600),
                           ),
                         ),
                         NexPill(
@@ -987,7 +986,7 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
                       child: Divider(
-                          height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                          height: 1, thickness: 1, color: AppColors.line),
                     ),
                   ],
                   for (final line in _spares) ...[
@@ -997,10 +996,10 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                             child: Text('${line.name} × ${line.qty}',
                                 style: const TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w700))),
+                                    fontWeight: FontWeight.w600))),
                         Text(line.amount,
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800)),
+                                fontSize: 15, fontWeight: FontWeight.w700)),
                       ],
                     ),
                     if (line.detail.isNotEmpty) ...[
@@ -1011,12 +1010,12 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
                       child: Divider(
-                          height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                          height: 1, thickness: 1, color: AppColors.line),
                     ),
                   ],
                 ],
                 const Text('Product',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                    style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 _DropBox(
                   _spare == null ? 'Search branch product…' : _spare!.name,
@@ -1041,7 +1040,7 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                       style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600)),
+                          fontWeight: FontWeight.w500)),
                   if (_spare!.warehouse.isNotEmpty)
                     Text(_spare!.warehouse,
                         style: const TextStyle(
@@ -1051,15 +1050,15 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                     children: [
                       const Expanded(
                           child: Text('Quantity',
-                              style: TextStyle(fontWeight: FontWeight.w800))),
-                      _QtyBtn(Icons.remove,
+                              style: TextStyle(fontWeight: FontWeight.w700))),
+                      _QtyBtn(NexIcons.remove,
                           onTap: () =>
                               setState(() => _qty = (_qty - 1).clamp(1, 99))),
                       const SizedBox(width: 6),
                       Text('$_qty',
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
                       const SizedBox(width: 6),
-                      _QtyBtn(Icons.add,
+                      _QtyBtn(NexIcons.add,
                           pink: true,
                           onTap: () =>
                               setState(() => _qty = (_qty + 1).clamp(1, 99))),
@@ -1067,7 +1066,7 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                   ),
                   const SizedBox(height: 8),
                   const Text('Batch',
-                      style: TextStyle(fontWeight: FontWeight.w800)),
+                      style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
                   _DropBox(
                     _batch,
@@ -1111,7 +1110,7 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                     'Return unused part',
                     style: TextStyle(
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       decoration: TextDecoration.underline,
                       decorationColor: AppColors.primary,
                     ),
@@ -1127,13 +1126,12 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.water_drop_outlined,
-                        size: 20, color: Color(0xFF3A4150)),
+                    const Icon(NexIcons.waterDropOutlined,
+                        size: 20, color: AppColors.inkSoft),
                     const SizedBox(width: 8),
                     const Expanded(
                         child: Text('Consumables',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 16))),
+                            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18))),
                     _PinkAction('Add consumable', () async {
                       final picked = await _pickProduct(
                           title: 'Search consumable',
@@ -1160,14 +1158,14 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                           Expanded(
                               child: Text('${line.name} × ${line.qty}',
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w700))),
+                                      fontWeight: FontWeight.w600))),
                           const NexPill('Internal use', tone: NexTone.blue),
                         ],
                       ),
                     ),
                 const SizedBox(height: 10),
                 const Text('Consumable',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                    style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 _DropBox(
                   _consumable == null
@@ -1232,12 +1230,11 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.build_outlined,
-                        size: 20, color: Color(0xFF3A4150)),
+                    Icon(NexIcons.buildOutlined,
+                        size: 20, color: AppColors.inkSoft),
                     SizedBox(width: 8),
                     Text('Service charge',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16)),
+                        style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18)),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -1260,10 +1257,10 @@ class _PartsChargesPageState extends State<PartsChargesPage> {
                 Expanded(
                     child: Text('Billable subtotal',
                         style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w800))),
+                            fontSize: 15, fontWeight: FontWeight.w700))),
                 Text('₹2,500.00',
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -1378,8 +1375,7 @@ class _RepairOutcomePageState extends State<RepairOutcomePage> {
           NexCard(
             child: Row(
               children: [
-                const Icon(Icons.laptop_mac_outlined,
-                    size: 22, color: Color(0xFF3A4150)),
+                DeviceImage(widget.title, width: 44, height: 44, radius: 13),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1387,10 +1383,10 @@ class _RepairOutcomePageState extends State<RepairOutcomePage> {
                     children: [
                       Text(widget.title.isEmpty ? 'Device' : widget.title,
                           style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
                       const NexPill('Ready for the next step',
-                          tone: NexTone.green, icon: Icons.check_circle),
+                          tone: NexTone.green, icon: NexIcons.checkCircle),
                     ],
                   ),
                 ),
@@ -1399,34 +1395,34 @@ class _RepairOutcomePageState extends State<RepairOutcomePage> {
           ),
           const SizedBox(height: 16),
           const Text('What happened with this device?',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 20, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
-          _Outcome(0, Icons.build_outlined, 'Repaired', 'Send to Quality Check',
+          _Outcome(0, NexIcons.buildOutlined, 'Repaired', 'Send to Quality Check',
               _choice, (v) => setState(() => _choice = v)),
           _Outcome(
               1,
-              Icons.block_outlined,
+              NexIcons.blockOutlined,
               'Cannot repair',
               'Return unrepaired via Collect & Bill',
               _choice,
               (v) => setState(() => _choice = v)),
           _Outcome(
               2,
-              Icons.person_outline,
+              NexIcons.personOutline,
               'Another technician needed',
               'Transfer unfinished work',
               _choice,
               (v) => setState(() => _choice = v)),
           _Outcome(
               3,
-              Icons.flag_outlined,
+              NexIcons.flagOutlined,
               'My portion is complete',
               'Hand off to the next technician',
               _choice,
               (v) => setState(() => _choice = v)),
           const SizedBox(height: 6),
           const Text('Completion note',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           _BoxField(controller: _note),
         ],
@@ -1452,19 +1448,28 @@ class _Outcome extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: NexCard(
         onTap: () => onPick(index),
-        borderColor: on ? AppColors.primary : const Color(0xFFE3E5EB),
+        borderColor: on ? AppColors.primary : AppColors.line,
         borderWidth: on ? 1.4 : 1,
         child: Row(
           children: [
-            Icon(icon, size: 22, color: const Color(0xFF3A4150)),
-            const SizedBox(width: 10),
+            NexIconBadge(
+              icon,
+              tone: const [
+                NexTone.green,
+                NexTone.red,
+                NexTone.blue,
+                NexTone.violet,
+              ][index % 4],
+              size: 40,
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w800)),
+                          fontSize: 15, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(subtitle,
                       style: const TextStyle(
@@ -1474,8 +1479,8 @@ class _Outcome extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(on ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: on ? AppColors.primary : const Color(0xFFD0D5DD)),
+            Icon(on ? NexIcons.radioButtonChecked : NexIcons.radioButtonOff,
+                color: on ? AppColors.primary : AppColors.lineStrong),
           ],
         ),
       ),
@@ -1540,7 +1545,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SoftIcon(Icons.laptop_mac_outlined, soft: true),
+                DeviceImage(widget.title, width: 44, height: 44, radius: 13),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1548,7 +1553,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
                     children: [
                       Text(widget.title.isEmpty ? 'Device' : widget.title,
                           style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
                       const NexPill('Unresolved complaint', tone: NexTone.red),
                       const SizedBox(height: 4),
@@ -1574,7 +1579,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
               children: [
                 const Text('Reason *',
                     style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 _BoxField(controller: _reason, height: 64, maxLines: 2),
               ],
@@ -1585,7 +1590,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SoftIcon(Icons.inventory_2_outlined,
+                _SoftIcon(NexIcons.inventory2Outlined,
                     soft: true, iconColor: AppColors.primary),
                 SizedBox(width: 10),
                 Expanded(
@@ -1596,7 +1601,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
                           style: TextStyle(
                               color: AppColors.primary,
                               fontSize: 15,
-                              fontWeight: FontWeight.w800)),
+                              fontWeight: FontWeight.w700)),
                       SizedBox(height: 2),
                       Text(
                           'Return this device unrepaired. Other devices stay open.',
@@ -1620,7 +1625,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
                 SizedBox(
                     height: 32,
                     child: VerticalDivider(
-                        width: 1, thickness: 1, color: Color(0xFFE7E9EF))),
+                        width: 1, thickness: 1, color: AppColors.line)),
                 SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1628,7 +1633,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
                     children: [
                       Text('Diagnostic charge',
                           style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       SizedBox(height: 2),
                       Text('For billing review',
                           style: TextStyle(
@@ -1648,7 +1653,7 @@ class _CannotRepairPageState extends State<CannotRepairPage> {
               children: [
                 const Text('Return items',
                     style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 _ReturnItem(widget.title.isEmpty ? 'Device' : widget.title),
               ],
@@ -1668,16 +1673,7 @@ class _SoftIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: soft ? const Color(0xFFFFF1F4) : const Color(0xFFF4F2F4),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, size: 20, color: iconColor ?? const Color(0xFF3A4150)),
-    );
+    return NexIconBadge(icon, size: 40);
   }
 }
 
@@ -1694,7 +1690,7 @@ class _PinkAction extends StatelessWidget {
           style: const TextStyle(
               color: AppColors.primary,
               fontSize: 14,
-              fontWeight: FontWeight.w700)),
+              fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -1719,10 +1715,10 @@ class _RepairLink extends StatelessWidget {
             Expanded(
                 child: Text(title,
                     style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700))),
+                        fontSize: 15, fontWeight: FontWeight.w600))),
             trailing,
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, color: Color(0xFFC5CAD3)),
+            const Icon(NexIcons.chevronRight, color: AppColors.lineStrong, size: 16),
           ],
         ),
       ),
@@ -1745,9 +1741,9 @@ class _BoxField extends StatelessWidget {
       padding:
           EdgeInsets.symmetric(horizontal: 12, vertical: multiline ? 10 : 0),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE3E5EB)),
+        color: AppColors.field,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.field),
       ),
       child: TextField(
         controller: controller,
@@ -1784,25 +1780,25 @@ class _DropBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           height: 42,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE3E5EB)),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.line),
           ),
           child: Row(
             children: [
               Expanded(
                   child: Text(value,
                       style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600))),
-              const Icon(Icons.keyboard_arrow_down_rounded,
-                  size: 20, color: AppColors.muted),
+                          fontSize: 14, fontWeight: FontWeight.w500))),
+              const Icon(NexIcons.keyboardArrowDownRounded,
+                  size: 16, color: AppColors.muted),
             ],
           ),
         ),
@@ -1821,22 +1817,22 @@ class _QtyBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
           width: 36,
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: pink ? AppColors.primary : const Color(0xFFE3E5EB)),
+                color: pink ? AppColors.primary : AppColors.line),
           ),
           child: Icon(icon,
               size: 16,
-              color: pink ? AppColors.primary : const Color(0xFF3A4150)),
+              color: pink ? AppColors.primary : AppColors.inkSoft),
         ),
       ),
     );
@@ -1856,7 +1852,7 @@ class _CoinsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final stroke = Paint()
-      ..color = const Color(0xFF3A4150)
+      ..color = AppColors.inkSoft
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
     final w = size.width;
@@ -2001,13 +1997,13 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                 children: [
                   const Text('Search consumable',
                       style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                          TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 20, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 10),
                   TextField(
                     autofocus: true,
                     onChanged: search,
                     decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search),
+                        prefixIcon: Icon(NexIcons.search),
                         hintText: 'Search consumable...'),
                   ),
                   const SizedBox(height: 8),
@@ -2022,7 +2018,7 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                       child: Text('No consumable products',
                           style: TextStyle(
                               color: AppColors.muted,
-                              fontWeight: FontWeight.w600)),
+                              fontWeight: FontWeight.w500)),
                     )
                   else
                     ConstrainedBox(
@@ -2036,7 +2032,7 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                               contentPadding: EdgeInsets.zero,
                               title: Text(item.name,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800)),
+                                      fontWeight: FontWeight.w700)),
                               subtitle:
                                   item.sku.isEmpty ? null : Text(item.sku),
                               onTap: () => Navigator.pop(sheetContext, item),
@@ -2086,7 +2082,7 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
     return Dialog(
       backgroundColor: Colors.white,
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 420, maxHeight: maxHeight),
         child: Padding(
@@ -2101,12 +2097,12 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                     child: Text(
                       'Did you use any consumable items?',
                       style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                          TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600),
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context, false),
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: const Icon(NexIcons.close, size: 20),
                   ),
                 ],
               ),
@@ -2131,16 +2127,16 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                           Expanded(
                             child: InkWell(
                               onTap: _saving ? null : _pickProduct,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               child: Container(
                                 height: 44,
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 12),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF7F8FA),
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: AppColors.fill,
+                                  borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                      color: const Color(0xFFE3E5EB)),
+                                      color: AppColors.line),
                                 ),
                                 child: Row(
                                   children: [
@@ -2149,7 +2145,7 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                                         _selected?.name ??
                                             'Search consumable...',
                                         style: TextStyle(
-                                          fontWeight: FontWeight.w600,
+                                          fontWeight: FontWeight.w500,
                                           color: _selected == null
                                               ? AppColors.muted
                                               : AppColors.ink,
@@ -2157,9 +2153,8 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                                       ),
                                     ),
                                     const Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      color: AppColors.muted,
-                                    ),
+                                      NexIcons.keyboardArrowDownRounded,
+                                      color: AppColors.muted, size: 16),
                                   ],
                                 ),
                               ),
@@ -2187,9 +2182,9 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                         Text(
                           _error!,
                           style: const TextStyle(
-                            color: AppColors.primary,
+                            color: AppColors.danger,
                             fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -2201,16 +2196,16 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                             child: Row(
                               children: [
                                 const Icon(
-                                  Icons.check_circle,
+                                  NexIcons.checkCircle,
                                   size: 16,
-                                  color: Color(0xFF16A34A),
+                                  color: AppColors.success,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     name,
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -2243,8 +2238,8 @@ class _ConsumableCheckDialogState extends State<_ConsumableCheckDialog> {
                           : () => Navigator.pop(context, true),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 48),
-                        disabledBackgroundColor: const Color(0xFFE8EAED),
-                        disabledForegroundColor: const Color(0xFF6B7280),
+                        disabledBackgroundColor: AppColors.fill,
+                        disabledForegroundColor: AppColors.muted,
                       ),
                       child: const Text('Continue'),
                     ),
@@ -2267,10 +2262,10 @@ class _ReturnItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.check_circle, size: 18, color: Color(0xFF16A34A)),
+        const Icon(NexIcons.checkCircle, size: 18, color: AppColors.success),
         const SizedBox(width: 8),
         Text(label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       ],
     );
   }

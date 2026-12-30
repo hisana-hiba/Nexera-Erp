@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_icons.dart';
+
 import '../core/model/collect_bill.dart';
 import '../core/model/entities.dart';
 import '../core/theme/app_theme.dart';
@@ -26,23 +28,11 @@ class PostedBillCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.soft,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.receipt_long_outlined,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 10),
+                const NexIconBadge(NexIcons.receiptLongRounded, size: 42),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,11 +40,17 @@ class PostedBillCard extends StatelessWidget {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
-                              bill.billNo.isEmpty ? 'Posted bill' : bill.billNo,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                bill.billNo.isEmpty
+                                    ? 'Posted bill'
+                                    : bill.billNo,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                ),
                               ),
                             ),
                           ),
@@ -64,10 +60,10 @@ class PostedBillCard extends StatelessWidget {
                             tone: bill.fullyReversed
                                 ? NexTone.red
                                 : due <= 0.009
-                                    ? NexTone.green
-                                    : bill.paid > 0.009
-                                        ? NexTone.amber
-                                        : NexTone.blue,
+                                ? NexTone.green
+                                : bill.paid > 0.009
+                                ? NexTone.amber
+                                : NexTone.red,
                           ),
                         ],
                       ),
@@ -75,7 +71,7 @@ class PostedBillCard extends StatelessWidget {
                         '${bill.scope.toUpperCase() == 'DEVICE' ? 'Single device' : 'Job card'} · ${formatDate(bill.createdAt)}',
                         style: const TextStyle(
                           color: AppColors.muted,
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -88,12 +84,12 @@ class PostedBillCard extends StatelessWidget {
                       due > 0.009
                           ? 'Amount due'
                           : bill.refundTotal > 0.009
-                              ? 'After refund'
-                              : 'Paid in full',
+                          ? 'After refund'
+                          : 'Paid in full',
                       style: const TextStyle(
                         color: AppColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     Text(
@@ -101,17 +97,18 @@ class PostedBillCard extends StatelessWidget {
                         due > 0.009
                             ? due
                             : bill.refundTotal > 0.009
-                                ? (bill.total - bill.refundTotal).clamp(
-                                    0,
-                                    double.infinity,
-                                  )
-                                : bill.total,
+                            ? (bill.total - bill.refundTotal).clamp(
+                                0,
+                                double.infinity,
+                              )
+                            : bill.total,
                       ),
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 18,
-                        color:
-                            due > 0.009 ? AppColors.warning : AppColors.success,
+                        color: due > 0.009
+                            ? AppColors.warning
+                            : AppColors.success,
                       ),
                     ),
                   ],
@@ -121,13 +118,13 @@ class PostedBillCard extends StatelessWidget {
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: _InvoiceTable(lines: lines, showTax: showTax),
           ),
           Container(
             width: double.infinity,
-            color: AppColors.bg,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            color: AppColors.fill.withValues(alpha: 0.6),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               children: [
                 _AmountRow('Subtotal', money(bill.subtotal)),
@@ -166,24 +163,24 @@ class PostedBillCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
+                    horizontal: 14,
+                    vertical: 12,
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
                   ),
                   child: Row(
                     children: [
                       const Expanded(
                         child: Text(
                           'Balance due',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                       Text(
                         money(due),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       if (due <= 0.009) ...[
                         const SizedBox(width: 8),
@@ -216,11 +213,11 @@ class WarrantyDetailsCard extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.verified_outlined, size: 18, color: AppColors.primary),
-              SizedBox(width: 8),
+              NexIconBadge(NexIcons.verifiedOutlined, size: 38),
+              SizedBox(width: 12),
               Text(
                 'Warranty details',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
               ),
             ],
           ),
@@ -243,7 +240,7 @@ class WarrantyDetailsCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           line.label,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],
@@ -258,8 +255,10 @@ class WarrantyDetailsCard extends StatelessWidget {
                       if (line.warrantyValidUntil != null)
                         'Until ${formatDate(line.warrantyValidUntil!)}',
                     ].join(' · '),
-                    style:
-                        const TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -289,99 +288,67 @@ class _InvoiceTable extends StatelessWidget {
     }
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          child: Row(
-            children: [
-              const Expanded(
-                flex: 4,
-                child: Text('ITEM', style: _head),
-              ),
-              const Expanded(
-                child: Text('QTY', textAlign: TextAlign.right, style: _head),
-              ),
-              const Expanded(
-                flex: 2,
-                child: Text('RATE', textAlign: TextAlign.right, style: _head),
-              ),
-              if (showTax)
-                const Expanded(
-                  flex: 2,
-                  child: Text('TAX', textAlign: TextAlign.right, style: _head),
-                ),
-              const Expanded(
-                flex: 2,
-                child: Text('TOTAL', textAlign: TextAlign.right, style: _head),
-              ),
-            ],
-          ),
-        ),
-        for (final line in lines)
+        for (final (index, line) in lines.indexed) ...[
+          if (index > 0) const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Column(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      line.kind == ChargeKind.part
-                          ? Icons.memory_outlined
-                          : Icons.build_outlined,
-                      size: 16,
-                      color: AppColors.muted,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        line.label,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
+                NexIconBadge(
+                  line.kind == ChargeKind.part
+                      ? NexIcons.memoryOutlined
+                      : NexIcons.build,
+                  tone: line.kind == ChargeKind.part
+                      ? NexTone.blue
+                      : NexTone.pink,
+                  size: 38,
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Qty ${line.qty}',
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        line.label,
                         style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          height: 1.25,
                         ),
                       ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        money(line.unitPrice),
-                        textAlign: TextAlign.right,
+                      const SizedBox(height: 3),
+                      Text(
+                        '${line.qty} × ${money(line.unitPrice)}',
+                        style: _detail,
                       ),
-                    ),
-                    if (showTax)
-                      Expanded(
-                        child: Text(
-                          line.taxableAmount > 0.0001
-                              ? '${(line.taxAmount / line.taxableAmount * 100).toStringAsFixed(2).replaceFirst(RegExp(r'\.00$'), '')}% · ${money(line.taxAmount)}'
-                              : money(line.taxAmount),
-                          textAlign: TextAlign.right,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    Expanded(
-                      child: Text(
-                        money(line.amount),
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ],
+                      if (showTax) Text('Tax ${_tax(line)}', style: _detail),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  money(line.amount),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    height: 1.25,
+                  ),
                 ),
               ],
             ),
           ),
+        ],
       ],
     );
+  }
+
+  static String _tax(BillLine line) {
+    if (line.taxableAmount <= 0.0001) return money(line.taxAmount);
+    final rate = (line.taxAmount / line.taxableAmount * 100)
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.00$'), '');
+    return '$rate% · ${money(line.taxAmount)}';
   }
 }
 
@@ -403,14 +370,14 @@ class _AmountRow extends StatelessWidget {
               label,
               style: TextStyle(
                 color: strong ? AppColors.ink : AppColors.muted,
-                fontWeight: strong ? FontWeight.w800 : FontWeight.w500,
+                fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w700,
+              fontWeight: strong ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
         ],
@@ -419,9 +386,4 @@ class _AmountRow extends StatelessWidget {
   }
 }
 
-const _head = TextStyle(
-  fontSize: 11,
-  fontWeight: FontWeight.w700,
-  color: AppColors.muted,
-  letterSpacing: 0.3,
-);
+const _detail = TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4);
