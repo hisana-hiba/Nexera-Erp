@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
@@ -11,6 +13,7 @@ import '../core/util/format.dart';
 import '../core/session/session_view_model.dart';
 import '../features/auth/model/login_state.dart';
 import '../core/theme/app_theme.dart';
+import 'art.dart';
 import 'booking_pages.dart';
 import 'cash_pages.dart';
 import 'job_pages.dart';
@@ -64,93 +67,63 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<SessionViewModel>().user;
+    final hero = _HomeHero(
+      name: _firstName(user?.name ?? ''),
+      unread: _unread,
+      branch: _branch.isEmpty ? 'All branches' : _branch,
+      branchFilter: _branch,
+      onNotifications: () => nexOpen(context, const NotificationsPage()),
+      onMenu: () => ShellScope.of(context).select(3),
+      onProfile: () => nexOpenFull(context, const ProfilePage()),
+      onBranch: () => nexPick(
+        context,
+        title: 'Branch',
+        options: _branches.isEmpty
+            ? const ['No branches']
+            : ['All branches', ..._branches],
+        onPick: (value) =>
+            setState(() => _branch = value == 'All branches' ? '' : value),
+      ),
+      onNew: _newEntry,
+      onScan: () => openDeviceScan(context),
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
-        body: Column(
-          children: [
-            _HomeHeader(
-              branch: _branch.isEmpty ? 'All branches' : _branch,
-              unread: _unread,
-              name: _firstName(
-                context.watch<SessionViewModel>().user?.name ?? '',
-              ),
-              onBranch: () => nexPick(
-                context,
-                title: 'Branch',
-                options: _branches.isEmpty
-                    ? const ['No branches']
-                    : ['All branches', ..._branches],
-                onPick: (value) => setState(
-                  () => _branch = value == 'All branches' ? '' : value,
-                ),
-              ),
-              onNotifications: () =>
-                  nexOpen(context, const NotificationsPage()),
-              onProfile: () => nexOpenFull(context, const ProfilePage()),
-            ),
-            Expanded(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    top: -8,
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(32),
-                      ),
-                      child: ColoredBox(
-                        color: Colors.white,
-                        child: NexResponsiveBody(
-                          child: _HomeBody(
-                            branch: _branch,
-                            loading: _loading,
-                            onRefresh: _load,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: -28,
-                    left: NexLayout.gutter(context),
-                    right: NexLayout.gutter(context),
-                    child: _ActionRow(
-                      onNew: () {
-                        final canCreate =
-                            context.read<SessionViewModel>().user?.can(
-                                      Perm.entryCreate,
-                                    ) ??
-                                false;
-                        if (!canCreate) {
-                          nexToast(
-                            context,
-                            'You do not have permission to create a service entry.',
-                          );
-                          return;
-                        }
-                        nexOpenFull(context, const NewEntryPage());
-                      },
-                      onScan: () => openDeviceScan(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        backgroundColor: AppColors.bg,
+        body: _HomeBody(
+          hero: hero,
+          tools: _serviceTools(context),
+          branch: _branch,
+          loading: _loading,
+          onRefresh: _load,
         ),
       ),
     );
+  }
+
+  void _newEntry() {
+    final canCreate =
+        context.read<SessionViewModel>().user?.can(Perm.entryCreate) ?? false;
+    if (!canCreate) {
+      nexToast(
+        context,
+        'You do not have permission to create a service entry.',
+      );
+      return;
+    }
+    nexOpenFull(context, const NewEntryPage());
   }
 }
 
 TechJob? _dueJob(String branch) {
   for (final job in techJobs) {
     if (job.buckets.contains('Due today') &&
-        (branch.isEmpty || job.branch == branch)) return job;
+        (branch.isEmpty || job.branch == branch))
+      return job;
   }
   return null;
 }
@@ -163,77 +136,567 @@ String _firstName(String name) {
 
 class _HomeBody extends StatelessWidget {
   const _HomeBody({
+    required this.hero,
+    required this.tools,
     required this.branch,
     required this.loading,
     required this.onRefresh,
   });
 
+  final Widget hero;
+  final List<_Item> tools;
   final String branch;
   final bool loading;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
+    final side = NexLayout.gutter(context);
+    final due = _dueJob(branch);
+    Widget section(Widget child) => NexResponsiveBody(
+      expand: false,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: side),
+        child: child,
+      ),
+    );
     return NexRefresh(
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          NexLayout.gutter(context),
-          58,
-          NexLayout.gutter(context),
-          24,
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + 12,
+          bottom: 24,
         ),
         children: [
-          const Text(
-            'My work',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-            ),
-          ),
+          section(hero),
           const SizedBox(height: 14),
-          _WorkGrid(branch: branch),
-          const SizedBox(height: 22),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Due next',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ),
-              InkWell(
+          section(_WorkCard(branch: branch)),
+          const SizedBox(height: 28),
+          section(
+            NexSectionTitle(
+              'Due next',
+              trailing: NexLink(
+                'View all',
                 onTap: () =>
                     nexOpen(context, const MyJobsPage(bucket: 'Due today')),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    'View all',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          section(
+            _DueCard(
+              loading: loading,
+              job: due,
+              onTap: due == null ? null : () => openTechJob(context, due),
+            ),
+          ),
+          if (tools.isNotEmpty) ...[
+            const SizedBox(height: 32),
+            section(const NexSectionTitle('Service tools')),
+            const SizedBox(height: 14),
+            section(_ToolGrid(tools)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _greeting() {
+  final hour = DateTime.now().hour;
+  if (hour < 12) return 'Good morning,';
+  if (hour < 17) return 'Good afternoon,';
+  return 'Good evening,';
+}
+
+/// Top bar, greeting, today's overview and the main actions.
+class _HomeHero extends StatelessWidget {
+  const _HomeHero({
+    required this.name,
+    required this.unread,
+    required this.branch,
+    required this.branchFilter,
+    required this.onMenu,
+    required this.onNotifications,
+    required this.onProfile,
+    required this.onBranch,
+    required this.onNew,
+    required this.onScan,
+  });
+
+  final String name;
+  final int unread;
+  final String branch;
+  final String branchFilter;
+  final VoidCallback onMenu;
+  final VoidCallback onNotifications;
+  final VoidCallback onProfile;
+  final VoidCallback onBranch;
+  final VoidCallback onNew;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _BarButton(
+              icon: NexIcons.formatListBulleted,
+              label: 'Menu',
+              onTap: onMenu,
+            ),
+            const SizedBox(width: 16),
+            const Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: NexLogo(size: 24),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Badge(
+              isLabelVisible: unread > 0,
+              backgroundColor: AppColors.primary,
+              offset: const Offset(4, -4),
+              label: Text(
+                unread > 9 ? '9+' : '$unread',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              child: _BarButton(
+                icon: NexIcons.notificationsNoneRounded,
+                label: 'Notifications',
+                onTap: onNotifications,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Semantics(
+              button: true,
+              label: 'Profile',
+              child: Material(
+                color: AppColors.primaryDark,
+                shape: const CircleBorder(
+                  side: BorderSide(color: AppColors.primaryLine, width: 2),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onProfile,
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: Center(
+                      child: Text(
+                        _initials(name),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 17,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Text(
+          _greeting(),
+          style: const TextStyle(color: AppColors.muted, fontSize: 16),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 28,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.8,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 180),
+              child: _BranchChip(label: branch, onTap: onBranch),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _OverviewCard(branch: branchFilter),
+        const SizedBox(height: 14),
+        _EntryCard(onNew: onNew, onScan: onScan),
+      ],
+    );
+  }
+}
+
+/// White rounded square button in the top bar.
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: NexCard(
+        compact: true,
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: SizedBox(width: 24, height: 28, child: Icon(icon, size: 22)),
+      ),
+    );
+  }
+}
+
+class _BranchChip extends StatelessWidget {
+  const _BranchChip({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.soft,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                NexIcons.locationOn,
+                color: AppColors.primary,
+                size: 16,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                NexIcons.keyboardArrowDownRounded,
+                color: AppColors.primary,
+                size: 14,
+              ),
             ],
           ),
-          const SizedBox(height: 12),
-          _DueCard(
-            loading: loading,
-            job: _dueJob(branch),
-            onTap: () {
-              final due = _dueJob(branch);
-              if (due == null) return;
-              openTechJob(context, due);
-            },
+        ),
+      ),
+    );
+  }
+}
+
+int _percentDone(String branch) {
+  final completed = techCount('Completed', branch);
+  final total = completed + techCount('Active', branch);
+  return total == 0 ? 0 : (completed * 100 / total).round();
+}
+
+/// Dark summary: active jobs, three key figures and the completed share.
+class _OverviewCard extends StatelessWidget {
+  const _OverviewCard({required this.branch});
+
+  final String branch;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = NexLayout.widthOf(context) < 400;
+    void open(String bucket) =>
+        nexOpen(context, MyWorkPage(bucket: bucket, branch: branch));
+    final completed = techCount('Completed', branch);
+    final total = completed + techCount('Active', branch);
+    final percent = _percentDone(branch);
+    const radius = BorderRadius.all(Radius.circular(28));
+    const rule = SizedBox(
+      height: 38,
+      child: VerticalDivider(width: 1, color: Color(0x33FFFFFF)),
+    );
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: radius,
+        boxShadow: AppShadows.raised,
+      ),
+      child: Material(
+        color: AppColors.deep,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF3A0A17), Color(0xFF6D1D32), Color(0xFFB23C59)],
+            ),
+          ),
+          child: InkWell(
+            onTap: () => open('Active'),
+            child: Stack(
+              children: [
+                // On narrow phones the drawing sits below the title.
+                Positioned(
+                  right: 6,
+                  top: compact ? 52 : 8,
+                  width: compact ? 116 : 156,
+                  height: compact ? 116 : 156,
+                  child: const ServiceScene(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: const Color(0x26FFFFFF),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: const Icon(
+                              NexIcons.build,
+                              size: 17,
+                              color: AppColors.accent,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              "Today's overview",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        '${techCount('Active', branch)}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 44,
+                          height: 1.1,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -1.6,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Active jobs',
+                        style: TextStyle(
+                          color: Color(0xCCFFFFFF),
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          _OverviewStat(
+                            '${techCount('Due today', branch)}',
+                            'Due today',
+                            () => open('Due today'),
+                          ),
+                          rule,
+                          _OverviewStat(
+                            '${techCount('Overdue', branch)}',
+                            'Overdue',
+                            () => open('Overdue'),
+                          ),
+                          rule,
+                          _OverviewStat(
+                            '$percent%',
+                            'Done',
+                            () => open('Completed'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(end: percent / 100),
+                          duration: const Duration(milliseconds: 800),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, value, _) =>
+                              LinearProgressIndicator(
+                                value: value,
+                                minHeight: 7,
+                                color: AppColors.accent,
+                                backgroundColor: const Color(0x33FFFFFF),
+                              ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '$completed of $total jobs completed',
+                        style: const TextStyle(
+                          color: Color(0xB3FFFFFF),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OverviewStat extends StatelessWidget {
+  const _OverviewStat(this.value, this.label, this.onTap);
+
+  final String value;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  height: 1.2,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Icon tile, small label and headline shared by the white home cards.
+class _CardHead extends StatelessWidget {
+  const _CardHead({
+    required this.icon,
+    required this.tone,
+    required this.label,
+    required this.title,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final NexTone tone;
+  final String label;
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        NexIconBadge(icon, tone: tone, size: 54),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(color: AppColors.muted, fontSize: 15),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 19,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+      ],
+    );
+  }
+}
+
+class _EntryCard extends StatelessWidget {
+  const _EntryCard({required this.onNew, required this.onScan});
+
+  final VoidCallback onNew;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    return NexCard(
+      padding: const EdgeInsets.all(18),
+      borderColor: AppColors.line,
+      child: Column(
+        children: [
+          const _CardHead(
+            icon: NexIcons.assignmentOutlined,
+            tone: NexTone.amber,
+            label: 'Service entry',
+            title: 'Receive a device',
+          ),
+          const SizedBox(height: 16),
+          NexButton('New entry', icon: NexIcons.add, onPressed: onNew),
+          const SizedBox(height: 10),
+          NexButton(
+            'Scan device',
+            icon: NexIcons.qrCodeScannerRounded,
+            outline: true,
+            onPressed: onScan,
           ),
         ],
       ),
@@ -241,112 +704,231 @@ class _HomeBody extends StatelessWidget {
   }
 }
 
-class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({
-    required this.branch,
-    required this.name,
-    required this.unread,
-    required this.onBranch,
-    required this.onNotifications,
-    required this.onProfile,
-  });
+/// Completed share, the remaining queues and a way into the job list.
+class _WorkCard extends StatelessWidget {
+  const _WorkCard({required this.branch});
 
   final String branch;
-  final String name;
-  final int unread;
-  final VoidCallback onBranch;
-  final VoidCallback onNotifications;
-  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.primary,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            NexLayout.gutter(context) + 4,
-            8,
-            NexLayout.gutter(context),
-            48,
+    final completed = techCount('Completed', branch);
+    final total = completed + techCount('Active', branch);
+    Widget box(String bucket, String label, NexTone tone) => Expanded(
+      child: _QueueBox(
+        count: techCount(bucket, branch),
+        label: label,
+        tone: tone,
+        onTap: () =>
+            nexOpen(context, MyWorkPage(bucket: bucket, branch: branch)),
+      ),
+    );
+    return NexCard(
+      padding: const EdgeInsets.all(18),
+      borderColor: AppColors.line,
+      child: Column(
+        children: [
+          _CardHead(
+            icon: NexIcons.build,
+            tone: NexTone.pink,
+            label: 'My work',
+            title: total == 0 ? 'No jobs assigned' : 'Job progress',
+            trailing: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '$completed/$total',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    height: 1.2,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                Text(
+                  '${_percentDone(branch)}% done',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              box('Incoming', 'Incoming', NexTone.blue),
+              const SizedBox(width: 10),
+              box('Waiting for spare', 'Spares', NexTone.amber),
+              const SizedBox(width: 10),
+              box('Completed', 'Completed', NexTone.green),
+            ],
+          ),
+          const SizedBox(height: 16),
+          NexButton(
+            'Open my jobs',
+            icon: NexIcons.assignmentOutlined,
+            outline: true,
+            onPressed: () => nexOpen(context, const MyJobsPage()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QueueBox extends StatelessWidget {
+  const _QueueBox({
+    required this.count,
+    required this.label,
+    required this.tone,
+    required this.onTap,
+  });
+
+  final int count;
+  final String label;
+  final NexTone tone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = NexToneColors.of(tone);
+    return Material(
+      color: colors.bg,
+      borderRadius: BorderRadius.circular(AppRadius.control),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
           child: Column(
             children: [
-              Row(
-                children: [
-                  const NexLogo(size: 22, color: Colors.white),
-                  const Spacer(),
-                  _NotifyButton(onTap: onNotifications, count: unread),
-                  const SizedBox(width: 10),
-                  InkWell(
-                    onTap: onProfile,
-                    customBorder: const CircleBorder(),
-                    child: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: const Color(0xFFFFE8EF),
-                      child: Text(
-                        _initials(name),
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              Text(
+                '$count',
+                style: TextStyle(
+                  color: colors.fg,
+                  fontSize: 20,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              const SizedBox(height: 8),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final compact = constraints.maxWidth < 340;
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Good morning,',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                height: 1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: compact ? 26 : 32,
-                                fontWeight: FontWeight.w800,
-                                height: 1.05,
-                                letterSpacing: -0.6,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: constraints.maxWidth * 0.46,
-                        ),
-                        child: _BranchChip(label: branch, onTap: onBranch),
-                      ),
-                    ],
-                  );
-                },
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: colors.fg,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shortcuts to the service tools the person may use.
+class _ToolGrid extends StatelessWidget {
+  const _ToolGrid(this.items);
+
+  final List<_Item> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    return NexCard(
+      padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = NexLayout.columnsFor(
+            constraints.maxWidth,
+            minTile: 104,
+            min: 3,
+            max: 6,
+          );
+          return Wrap(
+            children: [
+              for (final item in items)
+                SizedBox(
+                  width: (constraints.maxWidth / columns).floorToDouble(),
+                  child: InkWell(
+                    onTap: item.onTap,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 8,
+                      ),
+                      child: Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 26,
+                            backgroundColor: AppColors.fill,
+                            child: Icon(
+                              item.icon,
+                              size: 23,
+                              color: AppColors.primaryDark,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: scaler.scale(34),
+                            child: Text(
+                              item.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DueCard extends StatelessWidget {
+  const _DueCard({
+    required this.onTap,
+    required this.job,
+    required this.loading,
+  });
+
+  final VoidCallback? onTap;
+  final TechJob? job;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final job = this.job;
+    if (job != null) return TechJobCard(job: job, onTap: onTap);
+    return NexCard(
+      child: Row(
+        children: [
+          const NexIconBadge(NexIcons.eventAvailableOutlined, size: 48),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              loading ? 'Loading jobs' : 'Nothing due today',
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -362,485 +944,6 @@ String _initials(String name) {
   if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
   return '${parts.first.substring(0, 1)}${parts[1].substring(0, 1)}'
       .toUpperCase();
-}
-
-class _NotifyButton extends StatelessWidget {
-  const _NotifyButton({required this.onTap, required this.count});
-
-  final VoidCallback onTap;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: SizedBox(
-        width: 40,
-        height: 40,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            const Icon(
-              Icons.notifications_none_rounded,
-              color: Colors.white,
-              size: 26,
-            ),
-            if (count > 0)
-              Positioned(
-                top: 4,
-                right: 2,
-                child: Container(
-                  width: 16,
-                  height: 16,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    count > 9 ? '9+' : '$count',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      height: 1,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BranchChip extends StatelessWidget {
-  const _BranchChip({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.18),
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 2),
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionRow extends StatelessWidget {
-  const _ActionRow({required this.onNew, required this.onScan});
-
-  final VoidCallback onNew;
-  final VoidCallback onScan;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _DashButton(
-            label: 'New entry',
-            icon: Icons.add,
-            filled: true,
-            onPressed: onNew,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _DashButton(
-            label: 'Scan device',
-            icon: Icons.qr_code_scanner_rounded,
-            filled: false,
-            onPressed: onScan,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DashButton extends StatelessWidget {
-  const _DashButton({
-    required this.label,
-    required this.icon,
-    required this.filled,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool filled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = AppColors.primary;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: filled ? 0.16 : 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Material(
-        color: filled ? Colors.white : const Color(0xFFFFF7F9),
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            height: 54,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: filled
-                  ? null
-                  : Border.all(color: const Color(0xFFF4B8C8), width: 1.4),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, color: foreground, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: foreground,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WorkGrid extends StatelessWidget {
-  const _WorkGrid({required this.branch});
-
-  final String branch;
-
-  @override
-  Widget build(BuildContext context) {
-    String count(String bucket) => '${techCount(bucket, branch)}';
-    void open(String bucket) =>
-        nexOpen(context, MyWorkPage(bucket: bucket, branch: branch));
-    Widget row(_Stat left, _Stat right) {
-      return SizedBox(
-        height: 76,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: left),
-            const SizedBox(width: 12),
-            Expanded(child: right),
-          ],
-        ),
-      );
-    }
-
-    return Column(
-      children: [
-        row(
-          _Stat(
-            count('Incoming'),
-            'Incoming',
-            Icons.inbox_outlined,
-            const Color(0xFF3B82F6),
-            const Color(0xFFE8F1FF),
-            () => open('Incoming'),
-          ),
-          _Stat(
-            count('Active'),
-            'Active',
-            Icons.build_outlined,
-            const Color(0xFF16A34A),
-            const Color(0xFFE7F8EE),
-            () => open('Active'),
-          ),
-        ),
-        const SizedBox(height: 12),
-        row(
-          _Stat(
-            count('Due today'),
-            'Due today',
-            Icons.calendar_today_outlined,
-            const Color(0xFFD97706),
-            const Color(0xFFFFF4DE),
-            () => open('Due today'),
-          ),
-          _Stat(
-            count('Waiting for spare'),
-            'Waiting for spares',
-            Icons.inventory_2_outlined,
-            const Color(0xFF0284C7),
-            const Color(0xFFE0F4FE),
-            () => open('Waiting for spare'),
-          ),
-        ),
-        const SizedBox(height: 12),
-        row(
-          _Stat(
-            count('Overdue'),
-            'Overdue',
-            Icons.warning_amber_outlined,
-            const Color(0xFFE11D48),
-            const Color(0xFFFFE8EE),
-            () => open('Overdue'),
-          ),
-          _Stat(
-            count('Completed'),
-            'Completed',
-            Icons.check_circle_outline,
-            const Color(0xFF16A34A),
-            const Color(0xFFE7F8EE),
-            () => open('Completed'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat(
-    this.count,
-    this.label,
-    this.icon,
-    this.foreground,
-    this.background,
-    this.onTap,
-  );
-
-  final String count;
-  final String label;
-  final IconData icon;
-  final Color foreground;
-  final Color background;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final tight = constraints.maxWidth < 150;
-        return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6E8EE)),
-      ),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: tight ? 8 : 12,
-              vertical: 10,
-            ),
-            child: Row(
-              children: [
-                Icon(icon, size: tight ? 18 : 22, color: AppColors.ink),
-                SizedBox(width: tight ? 6 : 10),
-                Container(width: 1, height: 36, color: const Color(0xFFE6E8EE)),
-                SizedBox(width: tight ? 6 : 10),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        count,
-                        style: const TextStyle(
-                          color: AppColors.ink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          height: 1,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: background,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: foreground,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                            height: 1.1,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-        );
-      },
-    );
-  }
-}
-
-class _DueCard extends StatelessWidget {
-  const _DueCard({
-    required this.onTap,
-    required this.job,
-    required this.loading,
-  });
-
-  final VoidCallback onTap;
-  final TechJob? job;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF0F1F5)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF171A21).withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1C1F26),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        loading ? '…' : (job == null ? '—' : 'Due'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                          height: 1,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        loading
-                            ? 'Loading jobs'
-                            : (job?.device ?? 'Nothing due today'),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        job == null ? '' : '${job!.code} · ${job!.customer}',
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                        ),
-                      ),
-                      Text(
-                        job?.complaint ?? '',
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (job != null)
-                  Flexible(child: NexPill(job!.stage, tone: NexTone.blue)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class MyWorkPage extends StatefulWidget {
@@ -880,12 +983,12 @@ class _MyWorkPageState extends State<MyWorkPage> {
   }
 
   static const _buckets = [
-    ('Incoming', NexTone.blue, Icons.download_outlined),
-    ('Active', NexTone.green, Icons.build_outlined),
-    ('Due today', NexTone.amber, Icons.calendar_today_outlined),
-    ('Overdue', NexTone.red, Icons.error_outline),
-    ('Waiting for spare', NexTone.blue, Icons.inventory_2_outlined),
-    ('Completed', NexTone.green, Icons.check_circle_outline),
+    ('Incoming', NexTone.blue, NexIcons.inboxOutlined),
+    ('Active', NexTone.pink, NexIcons.build),
+    ('Due today', NexTone.amber, NexIcons.eventOutlined),
+    ('Overdue', NexTone.red, NexIcons.warningAmberOutlined),
+    ('Waiting for spare', NexTone.violet, NexIcons.inventory2Outlined),
+    ('Completed', NexTone.green, NexIcons.checkCircle),
   ];
 
   void _open(TechJob job) => openTechJob(context, job);
@@ -902,187 +1005,105 @@ class _MyWorkPageState extends State<MyWorkPage> {
     return NexScaffold(
       title: 'My work',
       onRefresh: _load,
-      actions: const [
-        Padding(padding: EdgeInsets.only(right: 12), child: NexLogo(size: 16)),
+      actions: [
+        IconButton(
+          tooltip: 'Notifications',
+          onPressed: () => nexOpen(context, const NotificationsPage()),
+          icon: const Icon(NexIcons.notificationsNone),
+        ),
+        const SizedBox(width: 6),
       ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final stacked = constraints.maxWidth < 360;
-              final greeting = Text(
-                'Hi, ${_firstName(context.watch<SessionViewModel>().user?.name ?? '')}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: stacked ? 22 : 26,
-                  fontWeight: FontWeight.w800,
-                ),
-              );
-              final branchSelect = NexSelect(
-                value: _branch.isEmpty ? 'All branches' : _branch,
-                icon: Icons.location_on_outlined,
-                onTap: () => nexPick(
-                  context,
-                  title: 'Branch',
-                  options: _branches.isEmpty
-                      ? const ['All branches']
-                      : ['All branches', ..._branches],
-                  onPick: (value) => setState(
-                    () => _branch = value == 'All branches' ? '' : value,
-                  ),
-                ),
-              );
-              if (stacked) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: greeting),
-                        IconButton(
-                          onPressed: () =>
-                              nexOpen(context, const NotificationsPage()),
-                          icon: const Icon(Icons.notifications_none),
-                        ),
-                      ],
-                    ),
-                    branchSelect,
-                  ],
-                );
-              }
-              return Row(
+          NexSelect(
+            value: _branch.isEmpty ? 'All branches' : _branch,
+            icon: NexIcons.storefrontOutlined,
+            onTap: () => nexPick(
+              context,
+              title: 'Branch',
+              options: _branches.isEmpty
+                  ? const ['All branches']
+                  : ['All branches', ..._branches],
+              onPick: (value) => setState(
+                () => _branch = value == 'All branches' ? '' : value,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var row = 0; row < 2; row++) ...[
+            SizedBox(
+              height: 62 + MediaQuery.textScalerOf(context).scale(36),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: greeting),
-                  IconButton(
-                    onPressed: () =>
-                        nexOpen(context, const NotificationsPage()),
-                    icon: const Icon(Icons.notifications_none),
-                  ),
-                  SizedBox(
-                    width: constraints.maxWidth < 420 ? 132 : 150,
-                    child: branchSelect,
-                  ),
+                  for (var i = row * 3; i < row * 3 + 3; i++) ...[
+                    if (i > row * 3) const SizedBox(width: 10),
+                    Expanded(
+                      child: _QueueTile(
+                        label: _buckets[i].$1 == 'Waiting for spare'
+                            ? 'Waiting for spares'
+                            : _buckets[i].$1,
+                        count: techCount(_buckets[i].$1, _branch),
+                        tone: _buckets[i].$2,
+                        icon: _buckets[i].$3,
+                        selected: _bucket == _buckets[i].$1,
+                        onTap: () => setState(() => _bucket = _buckets[i].$1),
+                      ),
+                    ),
+                  ],
                 ],
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final item in _buckets)
-                _Mini(
-                  item.$1 == 'Waiting for spare'
-                      ? 'Waiting for spares'
-                      : item.$1,
-                  '${techCount(item.$1, _branch)}',
-                  item.$2,
-                  item.$3,
-                  selected: _bucket == item.$1,
-                  onTap: () => setState(() => _bucket = item.$1),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
+              ),
+            ),
+            SizedBox(height: row == 0 ? 10 : 16),
+          ],
           NexSearch(
             hint: 'Find an assigned device',
             onChanged: (value) => setState(() => _query = value),
             trailing: IconButton(
+              tooltip: 'Scan device',
               onPressed: () => openDeviceScan(context),
-              icon: const Icon(Icons.qr_code_scanner, size: 20),
+              icon: const Icon(NexIcons.qrCodeScanner, size: 20),
             ),
           ),
-          const SizedBox(height: 16),
-          NexSectionTitle(_bucket),
-          const SizedBox(height: 8),
-                    if (jobs.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: Text(
-                'No devices in this queue.',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
-                ),
+          const SizedBox(height: 22),
+          NexSectionTitle(
+            _bucket == 'Waiting for spare' ? 'Waiting for spares' : _bucket,
+            trailing: Text(
+              jobs.length == 1 ? '1 device' : '${jobs.length} devices',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w500,
               ),
             ),
-          for (final job in jobs) ...[
-            NexCard(
-              onTap: () => _open(job),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.devices_outlined),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${job.code} · ${job.device}',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      Flexible(
-                        child: NexPill(
-                          job.stage,
-                          tone: job.waiting
-                              ? NexTone.amber
-                              : job.stage == 'Delivered'
-                                  ? NexTone.green
-                                  : NexTone.blue,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 32, top: 4),
-                    child: Text(
-                      '${job.customer} · ${job.complaint}',
-                      style: const TextStyle(color: AppColors.muted),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 32, top: 2, bottom: 8),
-                    child: Text(
-                      job.ready,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    job.incoming ? 'Review assignment  ›' : 'Open device  ›',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
+          ),
+          const SizedBox(height: 12),
+          if (jobs.isEmpty)
+            const NexEmpty('No devices in this queue.')
+          else
+            for (final job in jobs) ...[
+              TechJobCard(job: job, onTap: () => _open(job)),
+              const SizedBox(height: 10),
+            ],
         ],
       ),
     );
   }
 }
 
-class _Mini extends StatelessWidget {
-  const _Mini(
-    this.label,
-    this.count,
-    this.tone,
-    this.icon, {
+/// Queue filter with its icon, count and name. The chosen queue turns dark.
+class _QueueTile extends StatelessWidget {
+  const _QueueTile({
+    required this.label,
+    required this.count,
+    required this.tone,
+    required this.icon,
     required this.selected,
     required this.onTap,
   });
+
   final String label;
-  final String count;
+  final int count;
   final NexTone tone;
   final IconData icon;
   final bool selected;
@@ -1090,36 +1111,53 @@ class _Mini extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
-        return SizedBox(
-      width: (width - 8) / 2,
+    return Semantics(
+      button: true,
+      selected: selected,
       child: NexCard(
         onTap: onTap,
-        borderColor: selected ? AppColors.primary : null,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
+        color: selected ? AppColors.deep : Colors.white,
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
+            Row(
+              children: [
+                NexIconBadge(icon, tone: tone, size: 34),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '$count',
+                      style: TextStyle(
+                        color: selected ? Colors.white : AppColors.ink,
+                        fontSize: 24,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                  ),
                 ),
+              ],
+            ),
+            const Spacer(),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected ? AppColors.accent : AppColors.inkSoft,
+                fontWeight: FontWeight.w600,
+                fontSize: NexLayout.isCompact(context) ? 12 : 13,
+                height: 1.15,
               ),
             ),
-            NexPill(count, tone: tone),
           ],
         ),
       ),
-        );
-      },
     );
   }
 }
@@ -1185,7 +1223,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
         TextButton(
           onPressed: _markAll,
           child: Text(
-            MediaQuery.sizeOf(context).width < 380 ? 'Mark all' : 'Mark all read',
+            MediaQuery.sizeOf(context).width < 380
+                ? 'Mark all'
+                : 'Mark all read',
           ),
         ),
       ],
@@ -1208,8 +1248,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Text(
               _error!,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
               ),
             )
           else if (_visible.isEmpty)
@@ -1217,13 +1257,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
               'No notifications.',
               style: TextStyle(
                 color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             )
           else
             for (final item in _visible)
               _Note(
-                Icons.notifications_none,
+                NexIcons.notificationsNone,
                 item.title,
                 item.message,
                 timeAgo(item.createdAt),
@@ -1266,7 +1306,6 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = NexToneColors.of(tone);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: NexCard(
@@ -1284,10 +1323,7 @@ class _Note extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-            CircleAvatar(
-              backgroundColor: colors.bg,
-              child: Icon(icon, color: colors.fg, size: 18),
-            ),
+            NexIconBadge(icon, tone: tone, size: 38),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -1295,7 +1331,7 @@ class _Note extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
                     subtitle,
@@ -1307,21 +1343,21 @@ class _Note extends StatelessWidget {
                 ],
               ),
             ),
-            Flexible(
-              child: Text(
-                time,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
-              ),
+            const SizedBox(width: 8),
+            Text(
+              time,
+              maxLines: 1,
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
             ),
             const SizedBox(width: 4),
             IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: unread ? onRead : onOpen,
               icon: Icon(
-                unread ? Icons.mark_email_unread_outlined : Icons.chevron_right,
-                size: 18,
+                unread
+                    ? NexIcons.markEmailUnreadOutlined
+                    : NexIcons.chevronRight,
+                size: 16,
                 color: AppColors.muted,
               ),
             ),
@@ -1354,7 +1390,7 @@ class _ProfilePageState extends State<ProfilePage> {
       onRefresh: _refresh,
       footer: NexButton(
         'Sign out',
-        icon: Icons.logout,
+        icon: NexIcons.logout,
         outline: true,
         onPressed: () => context.read<SessionViewModel>().signOut(),
       ),
@@ -1365,8 +1401,12 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 const CircleAvatar(
                   radius: 28,
-                  backgroundColor: Color(0xFF1F2937),
-                  child: Icon(Icons.person, color: Colors.white, size: 32),
+                  backgroundColor: AppColors.soft,
+                  child: Icon(
+                    NexIcons.personRounded,
+                    color: AppColors.primary,
+                    size: 30,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1374,12 +1414,13 @@ class _ProfilePageState extends State<ProfilePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.watch<SessionViewModel>().user?.name ?? 'Account',
+                        context.watch<SessionViewModel>().user?.name ??
+                            'Account',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
@@ -1401,25 +1442,30 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 const Text(
                   'Account details',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontFamily: AppTheme.displayFont,
+                    fontFeatures: AppTheme.lining,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 _Pair(
-                  Icons.location_on_outlined,
+                  NexIcons.locationOnOutlined,
                   'Workspace',
                   workspaceLabel(context.watch<SessionViewModel>().domain),
                 ),
                 _Pair(
-                  Icons.badge_outlined,
+                  NexIcons.badgeOutlined,
                   'Staff ID',
                   context.watch<SessionViewModel>().user?.employeeCode ?? '',
                 ),
                 _Pair(
-                  Icons.mail_outline,
+                  NexIcons.mailOutline,
                   'Email',
                   context.watch<SessionViewModel>().user?.email ?? '',
                 ),
                 _Pair(
-                  Icons.phone_outlined,
+                  NexIcons.phoneOutlined,
                   'Mobile',
                   context.watch<SessionViewModel>().user?.phone ?? '',
                 ),
@@ -1435,20 +1481,25 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 const Text(
                   'Access',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontFamily: AppTheme.displayFont,
+                    fontFeatures: AppTheme.lining,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 NexMenuTile(
-                  icon: Icons.assignment_outlined,
+                  icon: NexIcons.assignmentOutlined,
                   title: 'Assigned jobs',
                   onTap: () => nexOpen(context, const MyJobsPage()),
                 ),
                 NexMenuTile(
-                  icon: Icons.notes_outlined,
+                  icon: NexIcons.notesOutlined,
                   title: 'Repair notes',
                   onTap: () => nexOpen(context, const RepairNotesPage()),
                 ),
                 NexMenuTile(
-                  icon: Icons.inventory_2_outlined,
+                  icon: NexIcons.inventory2Outlined,
                   title: 'Spare requests',
                   showDivider: false,
                   onTap: () => nexOpen(context, const RequestsPage()),
@@ -1481,10 +1532,11 @@ class _Pair extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
-          Flexible(
+          Expanded(
+            flex: 2,
             child: Text(
               value,
               textAlign: TextAlign.right,
@@ -1532,7 +1584,12 @@ class _BranchesState extends State<_Branches> {
         children: [
           const Text(
             'Accessible branches',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontFamily: AppTheme.displayFont,
+              fontFeatures: AppTheme.lining,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 8),
           if (_branches.isEmpty)
@@ -1545,12 +1602,12 @@ class _BranchesState extends State<_Branches> {
               if (index > 0) const Divider(height: 20),
               Row(
                 children: [
-                  const Icon(Icons.storefront_outlined, size: 18),
+                  const Icon(NexIcons.storefrontOutlined, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _branches[index].name,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                   if (active == _branches[index].id ||
@@ -1558,15 +1615,15 @@ class _BranchesState extends State<_Branches> {
                     const NexPill(
                       'Active',
                       tone: NexTone.green,
-                      icon: Icons.check,
+                      icon: NexIcons.check,
                     )
                   else
                     NexLink(
                       'Switch',
                       onTap: () {
                         context.read<SessionViewModel>().setBranch(
-                              _branches[index].id,
-                            );
+                          _branches[index].id,
+                        );
                         nexToast(
                           context,
                           'Switched to ${_branches[index].name}.',
@@ -1582,6 +1639,74 @@ class _BranchesState extends State<_Branches> {
   }
 }
 
+/// Service pages open to the signed-in person, shown on Home and More.
+List<_Item> _serviceTools(BuildContext context) {
+  final user = context.watch<SessionViewModel>().user;
+  bool can(String permission) => user?.can(permission) ?? false;
+  bool canAny(List<String> permissions) => user?.canAny(permissions) ?? false;
+  return [
+    if (canAny(const [Perm.jobRead, Perm.repair, Perm.entryRead]))
+      _Item(
+        NexIcons.assignmentOutlined,
+        'My jobs',
+        () => nexOpen(context, const MyJobsPage()),
+      ),
+    if (can(Perm.customerRead))
+      _Item(
+        NexIcons.groupsOutlined,
+        'Customers',
+        () => nexOpenFull(context, const SelectCustomerPage()),
+      ),
+    if (canAny(const [
+      Perm.spareRead,
+      Perm.complaintRead,
+      Perm.spareReview,
+      Perm.complaintReview,
+    ]))
+      _Item(
+        NexIcons.descriptionOutlined,
+        'Requests',
+        () => nexOpen(context, const RequestsPage()),
+      ),
+    if (can(Perm.qcRead))
+      _Item(
+        NexIcons.verifiedUserOutlined,
+        'Quality check',
+        () => nexOpen(context, const QualityCheckPage()),
+      ),
+    if (canAny(const [Perm.rackUpdate, Perm.jobRead]))
+      _Item(
+        NexIcons.gridViewRounded,
+        'Ready / Rack',
+        () => nexOpen(context, const ReadyRackPage()),
+      ),
+    if (canAny(const [Perm.returnRead, Perm.returns]))
+      _Item(
+        NexIcons.undo,
+        'Service returns',
+        () => nexOpen(context, const ServiceReturnsPage()),
+      ),
+    if (can(Perm.bookingRead))
+      _Item(
+        NexIcons.eventAvailableOutlined,
+        'Service bookings',
+        () => nexOpen(context, const ServiceBookingsPage()),
+      ),
+    if (canAny(const [Perm.config, Perm.entryRead, Perm.jobRead]))
+      _Item(
+        NexIcons.accountTreeOutlined,
+        'Workflow',
+        () => nexOpen(context, const DefaultWorkflowPage()),
+      ),
+    if (can(Perm.deviceModelRead))
+      _Item(
+        NexIcons.laptopMacOutlined,
+        'Device models',
+        () => nexOpen(context, const DeviceModelsPage()),
+      ),
+  ];
+}
+
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
 
@@ -1591,145 +1716,87 @@ class MorePage extends StatelessWidget {
     bool can(String permission) => user?.can(permission) ?? false;
     bool canAny(List<String> permissions) => user?.canAny(permissions) ?? false;
     return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: NexResponsiveBody(
-        child: NexRefresh(
-        onRefresh: () => context.read<SessionViewModel>().refreshUser(),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            NexLayout.gutter(context),
-            12,
-            NexLayout.gutter(context),
-            24,
-          ),
-          children: [
-            const Text(
-              'More',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 12),
-            NexCard(
-              onTap: () => nexOpenFull(context, const ProfilePage()),
-              child: Row(
-                children: [
-                  NexAvatar(_initials(user?.name ?? '')),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user?.name ?? 'Account',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
+      backgroundColor: AppColors.header,
+      appBar: NexHeaderBar(
+        automaticallyImplyLeading: false,
+        titleSpacing: NexLayout.gutter(context) + 4,
+        title: const Text('More', style: TextStyle(fontSize: 28)),
+      ),
+      body: NexSheet(
+        child: NexResponsiveBody(
+          child: NexRefresh(
+            onRefresh: () => context.read<SessionViewModel>().refreshUser(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                NexLayout.gutter(context),
+                20,
+                NexLayout.gutter(context),
+                24,
+              ),
+              children: [
+                NexCard(
+                  onTap: () => nexOpenFull(context, const ProfilePage()),
+                  child: Row(
+                    children: [
+                      NexAvatar(_initials(user?.name ?? ''), radius: 26),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user?.name ?? 'Account',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(
+                              user?.role ?? '',
+                              style: const TextStyle(color: AppColors.muted),
+                            ),
+                          ],
                         ),
-                        Text(
-                          user?.role ?? '',
-                          style: const TextStyle(color: AppColors.muted),
-                        ),
-                      ],
-                    ),
+                      ),
+                      Icon(NexIcons.chevronRight, color: AppColors.muted, size: 16),
+                    ],
                   ),
-                  Icon(Icons.chevron_right, color: AppColors.muted),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                _Group('Service tools', _serviceTools(context)),
+                const SizedBox(height: 12),
+                _Group('Billing', [
+                  if (can(Perm.billRead))
+                    _Item(
+                      NexIcons.receiptLongOutlined,
+                      'Service bills',
+                      () => ShellScope.of(context).select(2),
+                    ),
+                  if (canAny(const [Perm.cashCollect, Perm.cashRead]))
+                    _Item(
+                      NexIcons.paymentsOutlined,
+                      'Cash collection',
+                      () => nexOpen(context, const CashCollectionPage()),
+                    ),
+                ]),
+                const SizedBox(height: 12),
+                _Group('Settings', [
+                  if (canAny(Perm.configMenu))
+                    _Item(
+                      NexIcons.settingsOutlined,
+                      'Service configuration',
+                      () => nexOpen(context, const ServiceConfigPage()),
+                    ),
+                  _Item(
+                    NexIcons.personOutline,
+                    'My profile',
+                    () => nexOpenFull(context, const ProfilePage()),
+                  ),
+                ]),
+              ],
             ),
-            const SizedBox(height: 12),
-            _Group('Service tools', [
-              if (canAny(const [Perm.jobRead, Perm.repair, Perm.entryRead]))
-                _Item(
-                  Icons.assignment_outlined,
-                  'My jobs',
-                  () => nexOpen(context, const MyJobsPage()),
-                ),
-              if (can(Perm.customerRead))
-                _Item(
-                  Icons.groups_outlined,
-                  'Customers',
-                  () => nexOpenFull(context, const SelectCustomerPage()),
-                ),
-              if (canAny(const [
-                Perm.spareRead,
-                Perm.complaintRead,
-                Perm.spareReview,
-                Perm.complaintReview,
-              ]))
-                _Item(
-                  Icons.description_outlined,
-                  'Requests',
-                  () => nexOpen(context, const RequestsPage()),
-                ),
-              if (can(Perm.qcRead))
-                _Item(
-                  Icons.verified_user_outlined,
-                  'Quality check',
-                  () => nexOpen(context, const QualityCheckPage()),
-                ),
-              if (canAny(const [Perm.rackUpdate, Perm.jobRead]))
-                _Item(
-                  Icons.grid_view_rounded,
-                  'Ready / Rack',
-                  () => nexOpen(context, const ReadyRackPage()),
-                ),
-              if (canAny(const [Perm.returnRead, Perm.returns]))
-                _Item(
-                  Icons.undo,
-                  'Service returns',
-                  () => nexOpen(context, const ServiceReturnsPage()),
-                ),
-              if (can(Perm.bookingRead))
-                _Item(
-                  Icons.event_available_outlined,
-                  'Service bookings',
-                  () => nexOpen(context, const ServiceBookingsPage()),
-                ),
-              if (canAny(const [Perm.config, Perm.entryRead, Perm.jobRead]))
-                _Item(
-                  Icons.account_tree_outlined,
-                  'Workflow',
-                  () => nexOpen(context, const DefaultWorkflowPage()),
-                ),
-              if (can(Perm.deviceModelRead))
-                _Item(
-                  Icons.laptop_mac_outlined,
-                  'Device models',
-                  () => nexOpen(context, const DeviceModelsPage()),
-                ),
-            ]),
-            const SizedBox(height: 12),
-            _Group('Billing', [
-              if (can(Perm.billRead))
-                _Item(
-                  Icons.receipt_long_outlined,
-                  'Service bills',
-                  () => ShellScope.of(context).select(2),
-                ),
-              if (canAny(const [Perm.cashCollect, Perm.cashRead]))
-                _Item(
-                  Icons.payments_outlined,
-                  'Cash collection',
-                  () => nexOpen(context, const CashCollectionPage()),
-                ),
-            ]),
-            const SizedBox(height: 12),
-            _Group('Settings', [
-              if (canAny(Perm.configMenu))
-                _Item(
-                  Icons.settings_outlined,
-                  'Service configuration',
-                  () => nexOpen(context, const ServiceConfigPage()),
-                ),
-              _Item(
-                Icons.person_outline,
-                'My profile',
-                () => nexOpenFull(context, const ProfilePage()),
-              ),
-            ]),
-          ],
-        ),
+          ),
         ),
       ),
     );
@@ -1744,17 +1811,24 @@ class _Group extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NexCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            style: const TextStyle(
+              fontFamily: AppTheme.displayFont,
+              fontFeatures: AppTheme.lining,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
           ),
+          const SizedBox(height: 4),
           for (var i = 0; i < items.length; i++)
             NexMenuTile(
               icon: items[i].icon,
+              tone: NexIconBadge.cycle[i % NexIconBadge.cycle.length],
               title: items[i].title,
               onTap: items[i].onTap,
               showDivider: i != items.length - 1,
@@ -1771,11 +1845,13 @@ class _Group extends StatelessWidget {
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                        const Icon(Icons.chevron_right, color: AppColors.muted),
+                        const Icon(
+                          NexIcons.chevronRight,
+                          color: AppColors.muted, size: 16),
                       ],
                     ),
             ),

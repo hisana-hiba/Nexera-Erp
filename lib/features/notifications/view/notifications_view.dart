@@ -94,7 +94,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                                       Row(
                                         children: [
                                           Expanded(
-                                            child: Text(note.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                                            child: Text(note.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                                           ),
                                           Text(timeAgo(note.createdAt), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                                         ],

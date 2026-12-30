@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../ui/app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/layout/responsive.dart';
@@ -33,7 +35,7 @@ class MoreView extends StatelessWidget {
       child: ListView(
         padding: NexLayout.pagePadding(context, top: 8, bottom: 28),
         children: [
-          const Text('MORE', style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w800, color: AppColors.muted)),
+          const Text('MORE', style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted)),
           const SizedBox(height: 4),
           Text(
             user.name,
@@ -41,7 +43,7 @@ class MoreView extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: NexLayout.isCompact(context) ? 26 : 32,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.8,
               height: 1.05,
             ),
@@ -71,20 +73,20 @@ class MoreView extends StatelessWidget {
                             width: 28,
                             child: Text(
                               '${i + 1}'.padLeft(2, '0'),
-                              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
+                              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
                             ),
                           ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(items[i].title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                                Text(items[i].title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                                 const SizedBox(height: 2),
                                 Text(items[i].subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                               ],
                             ),
                           ),
-                          const Icon(Icons.arrow_outward, size: 18, color: AppColors.ink),
+                          const Icon(NexIcons.arrowOutward, size: 18, color: AppColors.ink),
                         ],
                       ),
                     ),
@@ -97,7 +99,7 @@ class MoreView extends StatelessWidget {
           const SizedBox(height: 18),
           SecondaryButton(
             label: 'Log out',
-            icon: Icons.logout,
+            icon: NexIcons.logout,
             onPressed: () => context.read<SessionViewModel>().signOut(),
           ),
         ],

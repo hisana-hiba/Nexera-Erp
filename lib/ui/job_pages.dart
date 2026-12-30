@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../core/model/entities.dart';
@@ -7,6 +9,7 @@ import '../core/session/session_view_model.dart';
 import '../core/theme/app_theme.dart';
 import '../core/util/format.dart';
 import 'kit.dart';
+import 'photos.dart';
 import 'qc_pages.dart';
 import 'repair_pages.dart';
 import 'request_pages.dart';
@@ -95,10 +98,9 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
         : _technicians[_tech.clamp(0, _technicians.length - 1)];
     final tech = selected == null ? '' : selected.name.split(' ').first;
     return NexScaffold(
-      background: const Color(0xFFF4F6FA),
       title: widget.rejected ? 'Reassign technician' : 'Assign technician',
       onRefresh: _load,
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+      padding: const EdgeInsets.fromLTRB(14, 20, 14, 12),
       footer: SizedBox(
         height: 38,
         width: double.infinity,
@@ -129,16 +131,14 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
                   if (widget.rejected && widget.closeParent) nav.pop();
                 },
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.deep,
             foregroundColor: Colors.white,
             elevation: 0,
             minimumSize: const Size(0, 38),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            textStyle: const TextStyle(
-              fontWeight: FontWeight.w700,
+            shape: AppTheme.buttonShape,
+            textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
+              fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
           ),
@@ -152,7 +152,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
             const NexInfo(
               'Rejected. The device is back at Service Entry and the entry stays open.',
               tone: NexTone.amber,
-              icon: Icons.assignment_return_outlined,
+              icon: NexIcons.assignmentReturnOutlined,
             ),
             if (widget.reason.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -160,9 +160,9 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE6EAF1)),
+                  color: AppColors.field,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.field),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,7 +170,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
                     const Text(
                       'Rejection reason',
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),
@@ -186,18 +186,18 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE6EAF1)),
+              color: AppColors.field,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.field),
             ),
             child: const Row(
               children: [
-                Icon(Icons.laptop_mac, color: AppColors.primary, size: 16),
+                Icon(NexIcons.laptopMac, color: AppColors.primary, size: 16),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Select an eligible technician',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                 ),
               ],
@@ -206,7 +206,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
           const SizedBox(height: 12),
           const Text(
             'Device',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           if (widget.devices.isEmpty)
@@ -214,7 +214,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
               'No devices are ready to assign.',
               style: TextStyle(
                 color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 fontSize: 12,
               ),
             )
@@ -236,16 +236,16 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
           const SizedBox(height: 6),
           const Text(
             'Eligible technicians',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           const TextField(
             decoration: InputDecoration(
               hintText: 'Find technician',
-              prefixIcon: Icon(Icons.search, size: 18, color: AppColors.muted),
+              prefixIcon: Icon(NexIcons.search, size: 18, color: AppColors.muted),
               isDense: true,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppColors.field,
               contentPadding: EdgeInsets.symmetric(vertical: 8),
             ),
           ),
@@ -260,7 +260,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
               'No eligible technicians.',
               style: TextStyle(
                 color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 fontSize: 12,
               ),
             )
@@ -279,7 +279,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
                 ? 'Choose a technician.'
                 : '$tech will receive this device in Incoming.',
             tone: NexTone.green,
-            icon: Icons.check_circle_outline,
+            icon: NexIcons.checkCircleOutline,
           ),
         ],
       ),
@@ -306,17 +306,17 @@ class _PickRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: selected ? const Color(0xFFFFF5F8) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: selected ? AppColors.soft : Colors.white,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? AppColors.primary : const Color(0xFFE6EAF1),
+                color: selected ? AppColors.primary : AppColors.line,
               ),
             ),
             child: Row(
@@ -324,13 +324,13 @@ class _PickRow extends StatelessWidget {
                 Text(
                   index,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.muted,
                     fontSize: 11,
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(Icons.laptop_mac_outlined, size: 15),
+                const Icon(NexIcons.laptopMacOutlined, size: 15),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Column(
@@ -339,7 +339,7 @@ class _PickRow extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
@@ -357,8 +357,8 @@ class _PickRow extends StatelessWidget {
                 ),
                 Icon(
                   selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
+                      ? NexIcons.radioButtonChecked
+                      : NexIcons.radioButtonOff,
                   size: 16,
                   color: selected ? AppColors.primary : AppColors.muted,
                 ),
@@ -390,17 +390,17 @@ class _TechRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: selected ? const Color(0xFFFFF5F8) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: selected ? AppColors.soft : Colors.white,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? AppColors.primary : const Color(0xFFE6EAF1),
+                color: selected ? AppColors.primary : AppColors.line,
               ),
             ),
             child: Row(
@@ -409,12 +409,12 @@ class _TechRow extends StatelessWidget {
                   radius: 13,
                   backgroundColor: selected
                       ? AppColors.soft
-                      : const Color(0xFFEEF2FF),
+                      : AppColors.soft,
                   child: Text(
                     initials,
                     style: TextStyle(
-                      color: selected ? AppColors.primary : const Color(0xFF2563EB),
-                      fontWeight: FontWeight.w800,
+                      color: selected ? AppColors.primary : AppColors.info,
+                      fontWeight: FontWeight.w700,
                       fontSize: 11,
                     ),
                   ),
@@ -427,7 +427,7 @@ class _TechRow extends StatelessWidget {
                       Text(
                         name,
                         style: const TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
@@ -443,8 +443,8 @@ class _TechRow extends StatelessWidget {
                 ),
                 Icon(
                   selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
+                      ? NexIcons.radioButtonChecked
+                      : NexIcons.radioButtonOff,
                   size: 16,
                   color: selected ? AppColors.primary : AppColors.muted,
                 ),
@@ -566,17 +566,6 @@ void openTechJobFlow(BuildContext context, TechJob? job) {
   );
 }
 
-_JobThumb _thumbFor(String device) {
-  final name = device.toLowerCase();
-  if (name.contains('hp')) return _JobThumb.hp;
-  if (name.contains('samsung') ||
-      name.contains('iphone') ||
-      name.contains('ipad') ||
-      name.contains('oneplus'))
-    return _JobThumb.samsung;
-  return _JobThumb.dell;
-}
-
 NexTone _toneFor(String stage) {
   if (stage == 'Waiting for spare') return NexTone.amber;
   if (stage == 'Delivered') return NexTone.green;
@@ -666,19 +655,9 @@ class _MyJobsPageState extends State<MyJobsPage> {
     final jobs = [
       for (final job in techJobs)
         if (_visible(job))
-          _JobCard(
-            code: job.code,
-            stage: job.stage,
-            tone: _toneFor(job.stage),
-            device: job.device,
-            customer: job.customer,
-            issue: job.complaint,
-            due: job.ready,
-            dueColor: job.buckets.contains('Overdue')
-                ? AppColors.primary
-                : const Color(0xFF6B7280),
-            thumb: _thumbFor(job.device),
-            onTap: () => _open(job),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: TechJobCard(job: job, onTap: () => _open(job)),
           ),
     ];
     final moreOn =
@@ -710,16 +689,16 @@ class _MyJobsPageState extends State<MyJobsPage> {
             }),
           ),
           icon: Icon(
-            Icons.tune,
-            color: _filter == 'All' ? AppColors.ink : AppColors.primary,
+            NexIcons.tune,
+            color: _filter == 'All' ? Colors.white : AppColors.sage,
           ),
         ),
       ],
       body: Column(
         children: [
-          _JobSelect(
-            _branch.isEmpty ? 'All branches' : _branch,
-            icon: Icons.storefront_outlined,
+          NexSelect(
+            value: _branch.isEmpty ? 'All branches' : _branch,
+            icon: NexIcons.storefrontOutlined,
             onTap: () => nexPick(
               context,
               title: 'Branch',
@@ -731,12 +710,13 @@ class _MyJobsPageState extends State<MyJobsPage> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          _JobSearch(
+          const SizedBox(height: 10),
+          NexSearch(
+            hint: 'Service no., customer or device',
             controller: _search,
             onChanged: (value) => setState(() => _query = value),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           _JobTabs(
             index: moreOn ? 3 : _tab,
             labels: [
@@ -768,126 +748,15 @@ class _MyJobsPageState extends State<MyJobsPage> {
               child: Text(
                 _error!,
                 style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             )
           else if (jobs.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 28),
-              child: Text(
-                'No jobs match.',
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            )
+            const NexEmpty('No jobs match.')
           else
             ...jobs,
-        ],
-      ),
-    );
-  }
-}
-
-class _JobSelect extends StatelessWidget {
-  const _JobSelect(this.value, {required this.icon, required this.onTap});
-  final String value;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE3E5EB)),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.ink),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 20,
-                color: AppColors.ink,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _JobSearch extends StatelessWidget {
-  const _JobSearch({required this.controller, required this.onChanged});
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE3E5EB)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.search, size: 18, color: Color(0xFF9AA1AE)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.ink,
-              ),
-              cursorColor: AppColors.primary,
-              decoration: const InputDecoration(
-                isCollapsed: true,
-                isDense: true,
-                filled: false,
-                hintText: 'Service no., customer or device',
-                hintStyle: TextStyle(
-                  color: Color(0xFF9AA1AE),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -910,326 +779,135 @@ class _JobTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final moreOn = index == 3;
-    return Row(
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(
-            child: InkWell(
-              onTap: () => onChanged(i),
-              child: Column(
-                children: [
-                  Text(
-                    labels[i],
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: i == index ? AppColors.primary : AppColors.muted,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 3,
-                    width: 48,
-                    decoration: BoxDecoration(
-                      color: i == index
-                          ? AppColors.primary
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        Expanded(
-          child: InkWell(
-            onTap: onMore,
-            child: Column(
+    return NexTabs(
+      tabs: [...labels, moreLabel],
+      index: index,
+      menuIndex: labels.length,
+      onChanged: (value) =>
+          value == labels.length ? onMore() : onChanged(value),
+    );
+  }
+}
+
+/// One assigned device, used by every job list.
+class TechJobCard extends StatelessWidget {
+  const TechJobCard({super.key, required this.job, this.onTap});
+
+  final TechJob job;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final overdue = job.buckets.contains('Overdue');
+    final dueColor = overdue ? AppColors.danger : AppColors.inkSoft;
+    return NexCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        moreLabel,
+                DeviceImage(job.device, width: 64, height: 72),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              job.code,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          NexPill(job.stage, tone: _toneFor(job.stage)),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        job.device,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: moreOn ? AppColors.primary : AppColors.muted,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
                         ),
                       ),
-                    ),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 16,
-                      color: moreOn ? AppColors.primary : AppColors.muted,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  height: 3,
-                  width: 48,
-                  decoration: BoxDecoration(
-                    color: moreOn ? AppColors.primary : Colors.transparent,
-                    borderRadius: BorderRadius.circular(99),
+                      const SizedBox(height: 3),
+                      Text(
+                        [
+                          job.customer,
+                          job.complaint,
+                        ].where((part) => part.isNotEmpty).join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _JobCard extends StatelessWidget {
-  const _JobCard({
-    required this.code,
-    required this.stage,
-    required this.tone,
-    required this.device,
-    required this.customer,
-    required this.issue,
-    required this.due,
-    required this.dueColor,
-    required this.thumb,
-    required this.onTap,
-  });
-  final String code;
-  final String stage;
-  final NexTone tone;
-  final String device;
-  final String customer;
-  final String issue;
-  final String due;
-  final Color dueColor;
-  final _JobThumb thumb;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: NexCard(
-        onTap: onTap,
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-        child: Row(
-          children: [
-            _JobArt(thumb),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        code,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      _JobPill(stage, tone),
-                    ],
-                  ),
-                  Text(
-                    device,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
+          Container(
+            color: overdue
+                ? AppColors.dangerSoft.withValues(alpha: 0.55)
+                : AppColors.fill.withValues(alpha: 0.7),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Icon(NexIcons.schedule, size: 16, color: dueColor),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    job.ready,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: dueColor,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  _JobMeta(
-                    Icons.person_outline,
-                    customer,
-                    const Color(0xFF4B5160),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  job.incoming ? 'Review assignment' : 'Open device',
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
-                  _JobMeta(
-                    Icons.build_outlined,
-                    issue,
-                    const Color(0xFF4B5160),
-                  ),
-                  _JobMeta(
-                    Icons.schedule,
-                    due,
-                    dueColor,
-                    strong: dueColor == AppColors.primary,
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, size: 18, color: Color(0xFFC5CAD3)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _JobMeta extends StatelessWidget {
-  const _JobMeta(this.icon, this.label, this.color, {this.strong = false});
-  final IconData icon;
-  final String label;
-  final Color color;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 13, color: strong ? color : const Color(0xFF9AA1AE)),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.35,
-              fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
-              color: color,
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  NexIcons.arrowForward,
+                  size: 14,
+                  color: AppColors.primary,
+                ),
+              ],
             ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _JobPill extends StatelessWidget {
-  const _JobPill(this.label, this.tone);
-  final String label;
-  final NexTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = NexToneColors.of(tone);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: colors.bg,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: colors.fg,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          height: 1.2,
-        ),
+        ],
       ),
     );
   }
-}
-
-enum _JobThumb { dell, samsung, hp }
-
-class _JobArt extends StatelessWidget {
-  const _JobArt(this.kind);
-  final _JobThumb kind;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 48,
-      height: 44,
-      child: CustomPaint(painter: _JobArtPainter(kind)),
-    );
-  }
-}
-
-class _JobArtPainter extends CustomPainter {
-  const _JobArtPainter(this.kind);
-  final _JobThumb kind;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (kind == _JobThumb.samsung) {
-      _phone(canvas, size);
-    } else {
-      _laptop(canvas, size, hp: kind == _JobThumb.hp);
-    }
-  }
-
-  void _laptop(Canvas canvas, Size size, {required bool hp}) {
-    final body = RRect.fromRectAndRadius(
-      Rect.fromLTWH(4, 6, size.width - 8, size.height - 18),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(body, Paint()..color = const Color(0xFFD5D8DE));
-    final screen = RRect.fromRectAndRadius(
-      Rect.fromLTWH(8, 9, size.width - 16, size.height - 26),
-      const Radius.circular(2),
-    );
-    canvas.drawRRect(
-      screen,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF7EB6FF), Color(0xFF2F6FE4)],
-        ).createShader(screen.outerRect),
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, size.height - 14, size.width, 8),
-        const Radius.circular(2),
-      ),
-      Paint()..color = const Color(0xFFC5C9D1),
-    );
-    final label = hp ? 'hp' : '';
-    if (label.isNotEmpty) {
-      final builder = TextPainter(
-        text: const TextSpan(
-          text: 'hp',
-          style: TextStyle(
-            color: Color(0xFF123A8C),
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      builder.paint(canvas, Offset((size.width - builder.width) / 2, 22));
-    }
-  }
-
-  void _phone(Canvas canvas, Size size) {
-    final body = RRect.fromRectAndRadius(
-      Rect.fromLTWH(size.width * 0.28, 2, size.width * 0.44, size.height - 4),
-      const Radius.circular(6),
-    );
-    canvas.drawRRect(body, Paint()..color = const Color(0xFF2C313A));
-    final screen = RRect.fromRectAndRadius(
-      Rect.fromLTWH(size.width * 0.31, 6, size.width * 0.38, size.height - 12),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(
-      screen,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xFFE9D5FF), Color(0xFF7C3AED)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ).createShader(screen.outerRect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _JobArtPainter oldDelegate) =>
-      oldDelegate.kind != kind;
 }
 
 class IncomingAssignmentPage extends StatefulWidget {
@@ -1380,7 +1058,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
         const NexPill(
           'Awaiting acceptance',
           tone: NexTone.amber,
-          icon: Icons.schedule,
+          icon: NexIcons.schedule,
         ),
         const SizedBox(height: 10),
         NexCard(
@@ -1391,7 +1069,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                 job?.code ?? 'Job',
                 style: const TextStyle(
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
@@ -1401,11 +1079,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(
-                    Icons.laptop_mac,
-                    size: 64,
-                    color: Color(0xFF3B82F6),
-                  ),
+                  DeviceImage(job?.device ?? '', width: 64, height: 64),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -1414,7 +1088,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                         Text(
                           job?.device ?? 'Device',
                           style: const TextStyle(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             fontSize: 16,
                           ),
                         ),
@@ -1435,7 +1109,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
               const Text(
                 'Reported issue',
                 style: TextStyle(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
               ),
@@ -1472,7 +1146,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                     child: Text(
                       job?.code ?? 'Job',
                       style: const TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 18,
                       ),
                     ),
@@ -1483,14 +1157,14 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.laptop_mac, color: Color(0xFF3B82F6)),
+                  const Icon(NexIcons.laptopMac, color: AppColors.info),
                   const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         job?.device ?? 'Device',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(
                         job?.customer ?? 'Customer',
@@ -1527,7 +1201,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
             children: [
               const Text(
                 'Complaint',
-                style: TextStyle(fontWeight: FontWeight.w800),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
               Text(
                 job?.complaint.isNotEmpty == true
@@ -1547,7 +1221,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                   children: [
                     const Text(
                       'Collected items',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text(job?.device ?? 'Device'),
                   ],
@@ -1567,7 +1241,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
             children: [
               const Text(
                 'Rejection reason',
-                style: TextStyle(fontWeight: FontWeight.w800),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               TextField(controller: _reason, maxLines: 2),
@@ -1631,12 +1305,12 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
             context,
             TransferDevicePage(deviceId: job?.id ?? '', title: _jobLabel),
           ),
-          icon: const Icon(Icons.more_horiz),
+          icon: const Icon(NexIcons.moreHoriz),
         ),
       ],
       footer: NexButton(
         'Update status',
-        icon: Icons.keyboard_arrow_down,
+        icon: NexIcons.keyboardArrowDown,
         onPressed: () => nexPick(
           context,
           title: 'Update status',
@@ -1677,7 +1351,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                   children: [
                     Text(
                       job?.code ?? 'Job',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const Spacer(),
                     NexPill(
@@ -1687,18 +1361,14 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                       tone: widget.waiting || _tab == 2
                           ? NexTone.amber
                           : NexTone.blue,
-                      icon: Icons.circle,
+                      icon: NexIcons.circle,
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.laptop_mac,
-                      size: 56,
-                      color: Color(0xFF3B82F6),
-                    ),
+                    DeviceImage(job?.device ?? '', width: 64, height: 64),
                     const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1706,7 +1376,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                         Text(
                           job?.device ?? 'Device',
                           style: const TextStyle(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             fontSize: 16,
                           ),
                         ),
@@ -1721,12 +1391,12 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                 const Divider(),
                 Row(
                   children: [
-                    const Icon(Icons.person_outline),
+                    const Icon(NexIcons.personOutline),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         job?.customer ?? 'Customer',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     CircleAvatar(
@@ -1736,7 +1406,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                           context,
                           'No phone number is on this job.',
                         ),
-                        icon: const Icon(Icons.phone, color: AppColors.primary),
+                        icon: const Icon(NexIcons.phone, color: AppColors.primary),
                       ),
                     ),
                   ],
@@ -1744,7 +1414,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                 const SizedBox(height: 8),
                 const Text(
                   'Reported issue',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 Text(
                   job?.complaint.isNotEmpty == true
@@ -1771,7 +1441,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                       const Expanded(
                         child: Text(
                           'Diagnosis',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                       IconButton(
@@ -1782,7 +1452,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                             title: _jobLabel,
                           ),
                         ),
-                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        icon: const Icon(NexIcons.editOutlined, size: 18),
                       ),
                     ],
                   ),
@@ -1795,7 +1465,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                   Row(
                     children: [
                       const Icon(
-                        Icons.schedule,
+                        NexIcons.schedule,
                         size: 16,
                         color: AppColors.muted,
                       ),
@@ -1831,18 +1501,18 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.inventory_2_outlined, color: AppColors.primary),
+                  Icon(NexIcons.inventory2Outlined, color: AppColors.primary),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Check spare parts',
                       style: TextStyle(
                         color: AppColors.primary,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  Icon(Icons.chevron_right, color: AppColors.primary),
+                  Icon(NexIcons.chevronRight, color: AppColors.primary, size: 16),
                 ],
               ),
             ),
@@ -1855,13 +1525,13 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
               ),
               child: const ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.inventory_2_outlined),
+                leading: Icon(NexIcons.inventory2Outlined),
                 title: Text(
                   'Spare requests',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text('Open the spare list for this device'),
-                trailing: Icon(Icons.chevron_right),
+                trailing: Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
               ),
             ),
           if (_tab == 2)
@@ -1871,7 +1541,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                 children: [
                   const Text(
                     'Job timeline',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -1911,7 +1581,7 @@ class _Time extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Icon(
-              active ? Icons.circle : Icons.circle_outlined,
+              active ? NexIcons.circle : NexIcons.circleOutlined,
               size: 12,
               color: active ? AppColors.primary : AppColors.muted,
             ),
@@ -1923,7 +1593,7 @@ class _Time extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 if (subtitle.isNotEmpty)
                   Text(
@@ -1962,14 +1632,14 @@ class ServiceWorkflowPage extends StatelessWidget {
           const NexCard(
             child: Row(
               children: [
-                Icon(Icons.smartphone_outlined),
+                NexIconBadge(NexIcons.smartphoneOutlined),
                 SizedBox(width: 10),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'No job selected',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text('Open a job to see its stage'),
                   ],
@@ -2020,18 +1690,18 @@ class ServiceWorkflowPage extends StatelessWidget {
             onTap: () => nexOpenFull(context, const JobDetailsPage()),
             child: const Row(
               children: [
-                Icon(Icons.receipt_long_outlined, color: AppColors.primary),
+                Icon(NexIcons.receiptLongOutlined, color: AppColors.primary),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'View activity log',
                     style: TextStyle(
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right),
+                Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
               ],
             ),
           ),
@@ -2062,7 +1732,7 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = done
-        ? const Color(0xFF16A34A)
+        ? AppColors.success
         : current
         ? AppColors.primary
         : AppColors.muted;
@@ -2075,15 +1745,15 @@ class _Step extends StatelessWidget {
             CircleAvatar(
               radius: 14,
               backgroundColor: done
-                  ? const Color(0xFF16A34A)
+                  ? AppColors.success
                   : current
                   ? AppColors.primary
-                  : const Color(0xFFE5E7EB),
+                  : AppColors.line,
               child: Text(
                 n,
                 style: TextStyle(
                   color: done || current ? Colors.white : AppColors.muted,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 12,
                 ),
               ),
@@ -2095,7 +1765,7 @@ class _Step extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   if (subtitle.isNotEmpty)
                     Text(
@@ -2112,7 +1782,7 @@ class _Step extends StatelessWidget {
             if (current)
               Text(
                 trailing,
-                style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                style: TextStyle(color: color, fontWeight: FontWeight.w700),
               ),
           ],
         ),
@@ -2142,7 +1812,7 @@ class _RadioChoice extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
+              selected ? NexIcons.radioButtonChecked : NexIcons.radioButtonOff,
               color: selected ? AppColors.primary : AppColors.muted,
             ),
             const SizedBox(width: 10),
@@ -2152,7 +1822,7 @@ class _RadioChoice extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
                     subtitle,
@@ -2271,12 +1941,12 @@ class _TransferDevicePageState extends State<TransferDevicePage> {
           NexCard(
             child: Row(
               children: [
-                const Icon(Icons.laptop_mac_outlined),
-                const SizedBox(width: 8),
+                DeviceImage(widget.title, width: 48, height: 48, radius: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     widget.title.isEmpty ? 'Device' : widget.title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -2289,7 +1959,7 @@ class _TransferDevicePageState extends State<TransferDevicePage> {
               children: [
                 const Text(
                   'Transfer type',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 _RadioChoice(
                   title: 'Reassign',
@@ -2327,7 +1997,7 @@ class _TransferDevicePageState extends State<TransferDevicePage> {
                       widget.technician.isEmpty
                           ? 'Not assigned'
                           : widget.technician,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -2341,12 +2011,12 @@ class _TransferDevicePageState extends State<TransferDevicePage> {
               children: [
                 const Text(
                   'Next technician',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 NexSelect(
                   value: _next.isEmpty ? 'Select technician' : _next,
-                  icon: Icons.search,
+                  icon: NexIcons.search,
                   onTap: () => nexPick(
                     context,
                     title: 'Technician',
@@ -2376,7 +2046,7 @@ class _TransferDevicePageState extends State<TransferDevicePage> {
               children: [
                 const Text(
                   'Handoff notes',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 TextField(

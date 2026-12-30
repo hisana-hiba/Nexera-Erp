@@ -82,7 +82,7 @@ class _ReturnFormViewState extends State<ReturnFormView> {
                       Material(
                         color: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(20),
                           side: const BorderSide(color: AppColors.line),
                         ),
                         child: Padding(
@@ -145,7 +145,7 @@ class _ReturnFormViewState extends State<ReturnFormView> {
                                           color: AppColors.soft,
                                           borderRadius: BorderRadius.circular(999),
                                         ),
-                                        child: Text(item, style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w700, fontSize: 12)),
+                                        child: Text(item, style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w600, fontSize: 12)),
                                       ),
                                   ],
                                 ),
@@ -155,12 +155,12 @@ class _ReturnFormViewState extends State<ReturnFormView> {
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(16),
                                   border: Border.all(color: AppColors.line),
                                 ),
                                 child: SwitchListTile(
                                   contentPadding: EdgeInsets.zero,
-                                  title: const Text('Under warranty', style: TextStyle(fontWeight: FontWeight.w700)),
+                                  title: const Text('Under warranty', style: TextStyle(fontWeight: FontWeight.w600)),
                                   value: _draft.underWarranty,
                                   activeThumbColor: AppColors.primary,
                                   onChanged: (value) => setState(() => _draft.underWarranty = value),
@@ -250,7 +250,7 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
         const SizedBox(height: 6),
         child,
       ],

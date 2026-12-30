@@ -23,11 +23,11 @@ class NexLayout {
 
   static bool isWide(BuildContext context) => widthOf(context) >= wideWidth;
 
-  static double gutter(BuildContext context) => isCompact(context) ? 12 : 16;
+  static double gutter(BuildContext context) => isCompact(context) ? 14 : 18;
 
   static EdgeInsets pagePadding(
     BuildContext context, {
-    double top = 4,
+    double top = 20,
     double bottom = 24,
   }) {
     final side = gutter(context);

@@ -26,7 +26,7 @@ class ServiceSticker extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.ink, width: 1.2),
       ),
       child: Column(
@@ -37,7 +37,7 @@ class ServiceSticker extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: const Text(
               'NEXERA  ·  SERVICE TAG',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 11),
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: 1.2, fontSize: 11),
             ),
           ),
           Padding(
@@ -50,10 +50,10 @@ class ServiceSticker extends StatelessWidget {
                     serviceNo,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.6),
                   ),
                 if (config.showCustomer)
-                  Text(customer, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(customer, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (config.showDevice) Text(device, maxLines: 2, overflow: TextOverflow.ellipsis),
                 if (config.showBranch)
                   Text(branch, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted)),

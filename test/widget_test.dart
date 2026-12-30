@@ -82,7 +82,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Good morning,'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Good (morning|afternoon|evening),$')), findsOneWidget);
     expect(find.text('Arun'), findsOneWidget);
     expect(find.text('My work'), findsOneWidget);
     expect(find.text('Incoming'), findsWidgets);
@@ -102,7 +102,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Good morning,'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Good (morning|afternoon|evening),$')), findsOneWidget);
     expect(find.text('Arun'), findsOneWidget);
     expect(store.token, 'token-1');
   });
@@ -117,7 +117,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Please sign in again'), findsOneWidget);
-    expect(find.text('Good morning,'), findsNothing);
+    expect(find.textContaining(RegExp(r'^Good (morning|afternoon|evening),$')), findsNothing);
     expect(store.token, isNull);
     expect(store.domain, 'nexcrest');
   });
@@ -136,7 +136,7 @@ void main() {
             return Scaffold(
               body: Center(
                 child: FilledButton(
-                  onPressed: () => showReturnUnusedSheet(context),
+                  onPressed: () => showReturnUnusedSheet(context, deviceId: ''),
                   child: const Text('Open sheet'),
                 ),
               ),

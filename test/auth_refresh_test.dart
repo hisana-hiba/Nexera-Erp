@@ -32,7 +32,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Good morning,'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Good (morning|afternoon|evening),$')), findsOneWidget);
     expect(find.text('Please sign in again'), findsNothing);
     expect(store.token, 'token-2');
     expect(store.refreshToken, 'refresh-2');
@@ -55,7 +55,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Good morning,'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Good (morning|afternoon|evening),$')), findsOneWidget);
     expect(store.token, 'token-2');
     expect(store.refreshToken, 'refresh-2');
     expect(client.refreshCalls, 1);

@@ -70,7 +70,7 @@ class _ApprovalsViewState extends State<ApprovalsView> {
               if (widget.embedded)
                 Padding(
                   padding: EdgeInsets.fromLTRB(NexLayout.gutter(context), 14, NexLayout.gutter(context), 0),
-                  child: const Text('Spare parts & requests', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                  child: const Text('Spare parts & requests', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
                 ),
               Padding(
                 padding: EdgeInsets.fromLTRB(NexLayout.gutter(context), 12, NexLayout.gutter(context), 0),
@@ -116,7 +116,7 @@ class _ApprovalsViewState extends State<ApprovalsView> {
                               chips[index],
                               style: TextStyle(
                                 color: selected ? Colors.white : AppColors.ink,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
                             ),
@@ -355,7 +355,7 @@ class _RequestCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
@@ -369,17 +369,17 @@ class _RequestCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(code, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: Text(code, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500)),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(color: status.background, borderRadius: BorderRadius.circular(999)),
-                    child: Text(status.label, style: TextStyle(color: status.color, fontSize: 12, fontWeight: FontWeight.w700)),
+                    child: Text(status.label, style: TextStyle(color: status.color, fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
               Text(subtitle, style: const TextStyle(color: AppColors.muted, height: 1.3)),
               if (remark.isNotEmpty) ...[
@@ -389,9 +389,9 @@ class _RequestCard extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: status.background,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Text(remark, style: TextStyle(color: status.color, height: 1.35, fontWeight: FontWeight.w600)),
+                  child: Text(remark, style: TextStyle(color: status.color, height: 1.35, fontWeight: FontWeight.w500)),
                 ),
               ],
               if (action != null) ...[
@@ -403,7 +403,7 @@ class _RequestCard extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 36),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
-                      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                      textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                     child: Text(action!),
                   ),

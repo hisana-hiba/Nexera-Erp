@@ -57,7 +57,7 @@ class _EntriesViewState extends State<EntriesView> {
                     const Expanded(
                       child: Text(
                         'Repairs',
-                        style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+                        style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.6),
                       ),
                     ),
                     if (canCreate)
@@ -66,7 +66,7 @@ class _EntriesViewState extends State<EntriesView> {
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           fixedSize: const Size(44, 44),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => const EntryCreateView()),
@@ -109,7 +109,7 @@ class _EntriesViewState extends State<EntriesView> {
                               item.$2,
                               style: TextStyle(
                                 color: _model.status == item.$1 ? Colors.white : AppColors.ink,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -156,7 +156,7 @@ class _EntriesViewState extends State<EntriesView> {
                                 children: [
                                   Row(
                                     children: [
-                                      Text(entry.serviceNo, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                                      Text(entry.serviceNo, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
                                       const Spacer(),
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -164,12 +164,12 @@ class _EntriesViewState extends State<EntriesView> {
                                           color: statusColor.withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(999),
                                         ),
-                                        child: Text(status, style: TextStyle(color: statusColor, fontWeight: FontWeight.w700, fontSize: 12)),
+                                        child: Text(status, style: TextStyle(color: statusColor, fontWeight: FontWeight.w600, fontSize: 12)),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(entry.customerName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                                  Text(entry.customerName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
                                   const SizedBox(height: 2),
                                   Text(entry.branchName, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                                   if (entry.isReturn)
@@ -177,7 +177,7 @@ class _EntriesViewState extends State<EntriesView> {
                                       padding: const EdgeInsets.only(top: 4),
                                       child: Text(
                                         'Returned from ${entry.returnOfServiceNo}',
-                                        style: const TextStyle(color: AppColors.violet, fontWeight: FontWeight.w700, fontSize: 13),
+                                        style: const TextStyle(color: AppColors.violet, fontWeight: FontWeight.w600, fontSize: 13),
                                       ),
                                     ),
                                   const SizedBox(height: 10),
@@ -186,7 +186,7 @@ class _EntriesViewState extends State<EntriesView> {
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: Row(
                                         children: [
-                                          Expanded(child: Text(device.label, style: const TextStyle(fontWeight: FontWeight.w700))),
+                                          Expanded(child: Text(device.label, style: const TextStyle(fontWeight: FontWeight.w600))),
                                           const SizedBox(width: 8),
                                           StagePill(stage: device.stage),
                                         ],

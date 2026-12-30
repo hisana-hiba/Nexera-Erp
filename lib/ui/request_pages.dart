@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../core/layout/responsive.dart';
@@ -40,22 +42,19 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
     final existingComplaint = widget.complaint.isEmpty
         ? 'No existing complaint'
         : widget.complaint;
-    const fieldFill = Color(0xFFF8F4EF);
-    const fieldBorder = Color(0xFFE7E0D8);
+    const fieldFill = AppColors.fill;
+    const fieldBorder = AppColors.line;
     final fieldShape = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       borderSide: const BorderSide(color: fieldBorder),
     );
     return NexScaffold(
-      background: const Color(0xFFF6F1EB),
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
       titleWidget: const Text(
         'Request complaint',
-        style: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.4,
-          color: AppColors.ink,
+        style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 22,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
         ),
       ),
       footer: NexButton('Submit for review', onPressed: () async {
@@ -81,7 +80,7 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
             decoration: BoxDecoration(
-              color: const Color(0xFF1C1917),
+              color: AppColors.deep,
               borderRadius: BorderRadius.circular(24),
               boxShadow: const [
                 BoxShadow(
@@ -101,10 +100,10 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                       height: 44,
                       decoration: BoxDecoration(
                         color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Icon(
-                        Icons.laptop_mac,
+                        NexIcons.laptopMac,
                         color: Colors.white,
                         size: 22,
                       ),
@@ -118,7 +117,7 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                             deviceTitle,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               fontSize: 16,
                             ),
                           ),
@@ -126,9 +125,9 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                           Text(
                             requester.isEmpty ? 'Technician' : requester,
                             style: const TextStyle(
-                              color: Color(0xFFD6D3D1),
+                              color: AppColors.line,
                               fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -141,8 +140,8 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A2624),
-                    borderRadius: BorderRadius.circular(16),
+                    color: AppColors.deep,
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,8 +149,8 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                       const Text(
                         'Existing complaint',
                         style: TextStyle(
-                          color: Color(0xFFA8A29E),
-                          fontWeight: FontWeight.w700,
+                          color: AppColors.hint,
+                          fontWeight: FontWeight.w600,
                           fontSize: 11,
                           letterSpacing: 0.2,
                         ),
@@ -160,9 +159,9 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                       Text(
                         existingComplaint,
                         style: const TextStyle(
-                          color: Color(0xFF86EFAC),
+                          color: Color(0xFFF7D6DC),
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           height: 1.35,
                         ),
                       ),
@@ -194,12 +193,11 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                 TextField(
                   controller: _fault,
                   decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search, color: AppColors.muted),
+                    prefixIcon: const Icon(NexIcons.search, color: AppColors.muted),
                     hintText: 'Fault',
                     suffixIcon: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.muted,
-                    ),
+                      NexIcons.keyboardArrowDownRounded,
+                      color: AppColors.muted, size: 16),
                     isDense: true,
                     filled: true,
                     fillColor: fieldFill,
@@ -210,7 +208,7 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                     border: fieldShape,
                     enabledBorder: fieldShape,
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(20),
                       borderSide: const BorderSide(
                         color: AppColors.primary,
                         width: 1.6,
@@ -232,7 +230,7 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                     border: fieldShape,
                     enabledBorder: fieldShape,
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(20),
                       borderSide: const BorderSide(
                         color: AppColors.primary,
                         width: 1.6,
@@ -249,8 +247,8 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE7E0D8)),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.line),
             ),
             child: Row(
               children: [
@@ -263,7 +261,7 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                         : requester.trim()[0].toUpperCase(),
                     style: const TextStyle(
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
                   ),
@@ -276,7 +274,7 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                       const Text(
                         'Requested by',
                         style: TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
@@ -287,14 +285,14 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
                         style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
                 ),
                 const Icon(
-                  Icons.verified_user_outlined,
+                  NexIcons.verifiedUserOutlined,
                   size: 18,
                   color: AppColors.muted,
                 ),
@@ -306,25 +304,25 @@ class _RequestComplaintPageState extends State<RequestComplaintPage> {
           //   width: double.infinity,
           //   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           //   decoration: BoxDecoration(
-          //     color: const Color(0xFFFFF4DE),
-          //     borderRadius: BorderRadius.circular(18),
+          //     color: AppColors.warningSoft,
+          //     borderRadius: BorderRadius.circular(20),
           //   ),
           //   child: const Row(
           //     crossAxisAlignment: CrossAxisAlignment.start,
           //     children: [
           //       Icon(
-          //         Icons.info_outline,
+          //         NexIcons.infoOutline,
           //         size: 18,
-          //         color: Color(0xFFB45309),
+          //         color: AppColors.warning,
           //       ),
           //       SizedBox(width: 8),
           //       Expanded(
           //         child: Text(
           //           'A reviewer must approve the new fault before it joins the repair checklist.',
           //           style: TextStyle(
-          //             color: Color(0xFFB45309),
+          //             color: AppColors.warning,
           //             height: 1.35,
-          //             fontWeight: FontWeight.w600,
+          //             fontWeight: FontWeight.w500,
           //           ),
           //         ),
           //       ),
@@ -672,7 +670,7 @@ class _RequestsPageState extends State<RequestsPage> {
     final complaints = <Widget>[
       for (final request in _complaints)
         _ComplaintTile(
-          Icons.build_outlined,
+          NexIcons.buildOutlined,
           request.title,
           _complaintStatusLabel(request.status),
           request.status == ComplaintRequestStatus.rejected
@@ -701,7 +699,7 @@ class _RequestsPageState extends State<RequestsPage> {
         children: [
           _ReqDrop(
             _branchName(),
-            icon: Icons.apartment_outlined,
+            icon: NexIcons.apartmentOutlined,
             onTap: () => _pickBranch(after: _load),
           ),
           const SizedBox(height: 4),
@@ -764,7 +762,7 @@ class _RequestsPageState extends State<RequestsPage> {
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _buySpares(_buyable),
                     style: _webButtonStyle(),
-                    icon: const Icon(Icons.shopping_cart_outlined, size: 16),
+                    icon: const Icon(NexIcons.shoppingCartOutlined, size: 16),
                     label: Text('Buy All (${_buyable.length})'),
                   ),
               ],
@@ -782,8 +780,8 @@ class _RequestsPageState extends State<RequestsPage> {
               child: Text(
                 _error!,
                 style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             )
@@ -794,7 +792,7 @@ class _RequestsPageState extends State<RequestsPage> {
                 'No requests for this status.',
                 style: TextStyle(
                   color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             )
@@ -851,8 +849,33 @@ class _RequestsPageState extends State<RequestsPage> {
     final canReviewComplaint = user?.can(Perm.complaintReview) == true ||
         user?.can(Perm.manageAll) == true;
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F5F7),
-      body: SafeArea(
+      backgroundColor: AppColors.header,
+      appBar: NexHeaderBar(
+        height: 88,
+        automaticallyImplyLeading: false,
+        titleSpacing: 12,
+        leading: Navigator.of(context).canPop() ? nexLeading(context) : null,
+        leadingWidth:
+            Navigator.of(context).canPop() ? nexLeadingWidth(context) : 0,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'SERVICE',
+              style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                color: AppColors.sage,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.1,
+              ),
+            ),
+            SizedBox(height: 2),
+            Text('Requests', style: TextStyle(fontSize: 28, height: 1.2)),
+          ],
+        ),
+      ),
+      body: NexSheet(
         child: NexResponsiveBody(
           child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -867,35 +890,6 @@ class _RequestsPageState extends State<RequestsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      if (Navigator.of(context).canPop())
-                        IconButton(
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon:
-                              const Icon(Icons.chevron_left_rounded, size: 28),
-                        ),
-                      const Text(
-                        'SERVICE',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Requests',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
                   const Text(
                     'Review and process spare and additional complaint requests.',
                     style: TextStyle(color: AppColors.muted, fontSize: 14),
@@ -928,7 +922,7 @@ class _RequestsPageState extends State<RequestsPage> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE6E8EE)),
+            const Divider(height: 1, color: AppColors.line),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(28, 16, 28, 20),
@@ -994,7 +988,7 @@ class _RequestsPageState extends State<RequestsPage> {
                 OutlinedButton.icon(
                   onPressed: _loading ? null : _load,
                   style: _webButtonStyle(outlined: true),
-                  icon: const Icon(Icons.refresh, size: 16),
+                  icon: const Icon(NexIcons.refresh, size: 16),
                   label: const Text('Refresh'),
                 ),
                 if (pending && canApprove && approveRows.isNotEmpty)
@@ -1009,7 +1003,7 @@ class _RequestsPageState extends State<RequestsPage> {
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _buySpares(buyRows),
                     style: _webButtonStyle(),
-                    icon: const Icon(Icons.shopping_cart_outlined, size: 16),
+                    icon: const Icon(NexIcons.shoppingCartOutlined, size: 16),
                     label: Text(
                       '${_selected.isEmpty ? 'Buy All' : 'Buy Selected'} (${buyRows.length})',
                     ),
@@ -1027,8 +1021,8 @@ class _RequestsPageState extends State<RequestsPage> {
                       child: Text(
                         _error!,
                         style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     )
@@ -1113,8 +1107,8 @@ class _RequestsPageState extends State<RequestsPage> {
                       child: Text(
                         _error!,
                         style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     )
@@ -1151,7 +1145,7 @@ class _StockBadge extends StatelessWidget {
         style: TextStyle(
           color: colors.fg,
           fontSize: 12,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -1160,17 +1154,15 @@ class _StockBadge extends StatelessWidget {
 
 ButtonStyle _webButtonStyle({bool outlined = false, bool compact = false}) {
   return (outlined ? OutlinedButton.styleFrom : FilledButton.styleFrom)(
-    minimumSize: Size(0, compact ? 32 : 36),
-    padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 12),
-    textStyle: TextStyle(
-      fontSize: compact ? 12 : 13,
-      fontWeight: FontWeight.w700,
+    minimumSize: Size(0, compact ? 40 : 44),
+    padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
+    textStyle: TextStyle(fontFamily: AppTheme.fontFamily,
+      fontSize: compact ? 13 : 14,
+      fontWeight: FontWeight.w600,
     ),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    visualDensity: VisualDensity.compact,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(compact ? 8 : 10),
-    ),
+    visualDensity: VisualDensity.standard,
+    shape: AppTheme.buttonShape,
   );
 }
 
@@ -1204,9 +1196,9 @@ class _WebTab extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color:
-                        selected ? AppColors.primary : const Color(0xFF6B7280),
+                        selected ? AppColors.primary : AppColors.muted,
                   ),
                 ),
                 if (count > 0) ...[
@@ -1223,7 +1215,7 @@ class _WebTab extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -1262,8 +1254,8 @@ class _StatusChips extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF0F4),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1273,10 +1265,10 @@ class _StatusChips extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 1),
               child: Material(
                 color: value == option.$1 ? Colors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
                 child: InkWell(
                   onTap: () => onChanged(option.$1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -1284,10 +1276,10 @@ class _StatusChips extends StatelessWidget {
                       option.$2,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: value == option.$1
                             ? AppColors.ink
-                            : const Color(0xFF6B7280),
+                            : AppColors.muted,
                       ),
                     ),
                   ),
@@ -1309,16 +1301,16 @@ class _BranchSelect extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE3E5EB)),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.line),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1331,11 +1323,11 @@ class _BranchSelect extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+              const Icon(NexIcons.keyboardArrowDownRounded, size: 16, color: AppColors.muted),
             ],
           ),
         ),
@@ -1379,7 +1371,7 @@ class _SpareTable extends StatelessWidget {
       return const Center(
         child: Text(
           'No requests for this status.',
-          style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
         ),
       );
     }
@@ -1387,9 +1379,9 @@ class _SpareTable extends StatelessWidget {
         rows.isNotEmpty && rows.every((row) => selected.contains(row.id));
     final table = DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE6E8EE)),
+        color: AppColors.field,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.field),
       ),
       child: Column(
         children: [
@@ -1398,12 +1390,12 @@ class _SpareTable extends StatelessWidget {
             allOn: allOn,
             onToggleAll: onToggleAll,
           ),
-          const Divider(height: 1, color: Color(0xFFE6E8EE)),
+          const Divider(height: 1, color: AppColors.line),
           Expanded(
             child: ListView.separated(
               itemCount: rows.length,
               separatorBuilder: (context, index) =>
-                  const Divider(height: 1, color: Color(0xFFF0F1F4)),
+                  const Divider(height: 1, color: AppColors.line),
               itemBuilder: (context, index) {
                 final row = rows[index];
                 return _SpareRow(
@@ -1456,9 +1448,9 @@ class _SpareHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const style = TextStyle(
-      color: Color(0xFF6B7280),
+      color: AppColors.muted,
       fontSize: 12,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
     );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -1542,7 +1534,7 @@ class _SpareRow extends StatelessWidget {
             flex: 3,
             child: Text(
               request.deviceLabel.isEmpty ? '—' : request.deviceLabel,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
           Expanded(
@@ -1551,7 +1543,7 @@ class _SpareRow extends StatelessWidget {
               request.serviceNo.isEmpty ? '—' : request.serviceNo,
               style: const TextStyle(
                 color: AppColors.primary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 fontSize: 12,
               ),
             ),
@@ -1560,7 +1552,7 @@ class _SpareRow extends StatelessWidget {
             flex: 3,
             child: Text(
               request.productName,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
           SizedBox(
@@ -1568,7 +1560,7 @@ class _SpareRow extends StatelessWidget {
             child: Text(
               '${request.qty <= 0 ? 1 : request.qty}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
           SizedBox(
@@ -1682,15 +1674,15 @@ class _ComplaintTable extends StatelessWidget {
       return Center(
         child: Text(
           pending ? 'No pending complaint requests' : 'No requests found',
-          style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+          style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
         ),
       );
     }
     final table = DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE6E8EE)),
+        color: AppColors.field,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.field),
       ),
       child: Column(
         children: [
@@ -1702,54 +1694,54 @@ class _ComplaintTable extends StatelessWidget {
                     flex: 3,
                     child: Text('Service / Device',
                         style: TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: AppColors.muted,
                             fontSize: 12,
-                            fontWeight: FontWeight.w700))),
+                            fontWeight: FontWeight.w600))),
                 Expanded(
                     flex: 2,
                     child: Text('Complaint',
                         style: TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: AppColors.muted,
                             fontSize: 12,
-                            fontWeight: FontWeight.w700))),
+                            fontWeight: FontWeight.w600))),
                 Expanded(
                     flex: 2,
                     child: Text('Requested by',
                         style: TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: AppColors.muted,
                             fontSize: 12,
-                            fontWeight: FontWeight.w700))),
+                            fontWeight: FontWeight.w600))),
                 Expanded(
                     flex: 2,
                     child: Text('Requested',
                         style: TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: AppColors.muted,
                             fontSize: 12,
-                            fontWeight: FontWeight.w700))),
+                            fontWeight: FontWeight.w600))),
                 SizedBox(
                     width: 108,
                     child: Text('Status',
                         style: TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: AppColors.muted,
                             fontSize: 12,
-                            fontWeight: FontWeight.w700))),
+                            fontWeight: FontWeight.w600))),
                 Expanded(
                     flex: 2,
                     child: Text('Note / decision',
                         style: TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: AppColors.muted,
                             fontSize: 12,
-                            fontWeight: FontWeight.w700))),
+                            fontWeight: FontWeight.w600))),
                 SizedBox(width: 176),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE6E8EE)),
+          const Divider(height: 1, color: AppColors.line),
           Expanded(
             child: ListView.separated(
               itemCount: rows.length,
               separatorBuilder: (context, index) =>
-                  const Divider(height: 1, color: Color(0xFFF0F1F4)),
+                  const Divider(height: 1, color: AppColors.line),
               itemBuilder: (context, index) {
                 final row = rows[index];
                 final note = (row.reviewerRemark ?? '').isNotEmpty
@@ -1771,7 +1763,7 @@ class _ComplaintTable extends StatelessWidget {
                                 if (row.serviceNo.isNotEmpty) row.serviceNo,
                               ].join(' · '),
                               style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
+                                  const TextStyle(fontWeight: FontWeight.w600),
                             ),
                             Text(
                               [
@@ -1791,7 +1783,7 @@ class _ComplaintTable extends StatelessWidget {
                           flex: 2,
                           child: Text(row.title,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w600))),
+                                  fontWeight: FontWeight.w500))),
                       Expanded(flex: 2, child: Text(row.requestedByName)),
                       Expanded(
                           flex: 2,
@@ -1899,10 +1891,7 @@ class _SpareTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                const CircleAvatar(
-                    backgroundColor: AppColors.soft,
-                    child: Icon(Icons.inventory_2_outlined,
-                        color: AppColors.primary)),
+                const NexIconBadge(NexIcons.inventory2Outlined, tone: NexTone.amber),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1914,7 +1903,7 @@ class _SpareTile extends StatelessWidget {
                           children: [
                             Text(title,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800)),
+                                    fontWeight: FontWeight.w700)),
                             NexPill(status, tone: tone)
                           ]),
                       Text(line,
@@ -1932,7 +1921,7 @@ class _SpareTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right),
+                const Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
               ],
             ),
             if (actions != null) ...[
@@ -1978,9 +1967,9 @@ class _ComplaintTile extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                      color: const Color(0xFFF3F4F6),
-                      borderRadius: BorderRadius.circular(10)),
-                  child: Icon(icon, size: 20, color: const Color(0xFF3A4150)),
+                      color: AppColors.fill,
+                      borderRadius: BorderRadius.circular(12)),
+                  child: Icon(icon, size: 20, color: AppColors.inkSoft),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1995,7 +1984,7 @@ class _ComplaintTile extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                       fontSize: 15,
-                                      fontWeight: FontWeight.w800))),
+                                      fontWeight: FontWeight.w700))),
                           const SizedBox(width: 6),
                           _StatusPill(status, tone),
                         ],
@@ -2003,13 +1992,13 @@ class _ComplaintTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(line,
                           style: const TextStyle(
-                              color: Color(0xFF4B5160),
+                              color: AppColors.inkSoft,
                               fontSize: 12,
                               fontWeight: FontWeight.w500)),
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(Icons.person_outline,
+                          const Icon(NexIcons.personOutline,
                               size: 13, color: AppColors.muted),
                           const SizedBox(width: 4),
                           Expanded(
@@ -2023,8 +2012,8 @@ class _ComplaintTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right,
-                    size: 20, color: Color(0xFFC5CAD3)),
+                const Icon(NexIcons.chevronRight,
+                    size: 16, color: AppColors.lineStrong),
               ],
             ),
             if (note != null) ...[
@@ -2034,7 +2023,7 @@ class _ComplaintTile extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.chat_bubble_outline,
+                    const Icon(NexIcons.chatBubbleOutline,
                         size: 14, color: AppColors.muted),
                     const SizedBox(width: 6),
                     Expanded(
@@ -2055,16 +2044,15 @@ class _ComplaintTile extends StatelessWidget {
                   onPressed: () => nexOpenFull(
                       context, ReviewComplaintPage(requestId: requestId)),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.deep,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(0, 32),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                    textStyle: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w700),
+                    shape: AppTheme.buttonShape,
+                    textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
+                        fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                   child: const Text('Review'),
                 ),
@@ -2086,44 +2074,7 @@ class _RequestTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < tabs.length; i++)
-          Expanded(
-            child: InkWell(
-              onTap: () => onChanged(i),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10, bottom: 8),
-                    child: Text(
-                      tabs[i],
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: i == index
-                              ? AppColors.primary
-                              : const Color(0xFF9AA1AE)),
-                    ),
-                  ),
-                  Container(
-                    height: 3,
-                    width: 72,
-                    decoration: BoxDecoration(
-                      color:
-                          i == index ? AppColors.primary : Colors.transparent,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
+    return NexTabs(tabs: tabs, index: index, onChanged: onChanged);
   }
 }
 
@@ -2141,37 +2092,37 @@ class _ReqDrop extends StatelessWidget {
       mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 16, color: const Color(0xFF3A4150)),
+          Icon(icon, size: 16, color: AppColors.inkSoft),
           const SizedBox(width: 8),
         ],
         if (compact)
           Text(value,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))
         else
           Expanded(
               child: Text(value,
                   style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w600))),
+                      fontSize: 14, fontWeight: FontWeight.w500))),
         const SizedBox(width: 6),
-        const Icon(Icons.keyboard_arrow_down_rounded,
-            size: 20, color: Color(0xFF6B7280)),
+        const Icon(NexIcons.keyboardArrowDownRounded,
+            size: 16, color: AppColors.muted),
       ],
     );
     return Align(
       alignment: Alignment.centerLeft,
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           child: Container(
             height: 40,
             width: compact ? null : double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE3E5EB)),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.line),
             ),
             child: row,
           ),
@@ -2195,7 +2146,7 @@ class _StatusPill extends StatelessWidget {
           color: colors.bg, borderRadius: BorderRadius.circular(99)),
       child: Text(label,
           style: TextStyle(
-              color: colors.fg, fontSize: 11, fontWeight: FontWeight.w700)),
+              color: colors.fg, fontSize: 11, fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -2292,7 +2243,7 @@ class _ReviewComplaintPageState extends State<ReviewComplaintPage> {
           : request == null
               ? const Text('This complaint could not be found.',
                   style: TextStyle(
-                      color: AppColors.muted, fontWeight: FontWeight.w600))
+                      color: AppColors.muted, fontWeight: FontWeight.w500))
               : Column(
                   children: [
                     NexCard(
@@ -2302,39 +2253,39 @@ class _ReviewComplaintPageState extends State<ReviewComplaintPage> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.confirmation_number_outlined,
-                                  size: 20, color: Color(0xFF3A4150)),
+                              const Icon(NexIcons.confirmationNumberOutlined,
+                                  size: 20, color: AppColors.inkSoft),
                               const SizedBox(width: 8),
                               Text(request.title,
                                   style: const TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w800)),
+                                      fontWeight: FontWeight.w700)),
                               const SizedBox(width: 8),
                               NexPill(request.status.name, tone: NexTone.amber),
                             ],
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
-                            child: Divider(height: 1, color: Color(0xFFE6E8EE)),
+                            child: Divider(height: 1, color: AppColors.line),
                           ),
-                          _ReviewLine(Icons.laptop_mac_outlined,
+                          _ReviewLine(NexIcons.laptopMacOutlined,
                               '${request.serviceNo} · ${request.deviceLabel}'),
                           const SizedBox(height: 8),
-                          _ReviewLine(Icons.person_outline,
+                          _ReviewLine(NexIcons.personOutline,
                               '${request.requestedByName} · ${formatDate(request.createdAt)}'),
                         ],
                       ),
                     ),
                     const SizedBox(height: 10),
                     _ReviewBlock(
-                        Icons.build_outlined,
+                        NexIcons.buildOutlined,
                         'Additional fault',
                         request.detail.isEmpty
                             ? 'No detail recorded.'
                             : request.detail),
                     const SizedBox(height: 10),
                     _ReviewBlock(
-                        Icons.chat_bubble_outline,
+                        NexIcons.chatBubbleOutline,
                         'Reviewer remarks',
                         request.reviewerRemark?.isNotEmpty == true
                             ? request.reviewerRemark!
@@ -2346,13 +2297,12 @@ class _ReviewComplaintPageState extends State<ReviewComplaintPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('Decision history',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w800)),
+                              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 12),
                           if (request.history.isEmpty)
                             Text('Submitted ${formatDate(request.createdAt)}',
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w700))
+                                    fontWeight: FontWeight.w600))
                           else
                             for (final item in request.history)
                               Padding(
@@ -2378,7 +2328,7 @@ class _ReviewLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF3A4150)),
+        Icon(icon, size: 18, color: AppColors.inkSoft),
         const SizedBox(width: 10),
         Expanded(
             child: Text(text,
@@ -2402,7 +2352,7 @@ class _ReviewBlock extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF3A4150)),
+          Icon(icon, size: 18, color: AppColors.inkSoft),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -2410,7 +2360,7 @@ class _ReviewBlock extends StatelessWidget {
               children: [
                 Text(title,
                     style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w800)),
+                        fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(body,
                     style: const TextStyle(
@@ -2511,21 +2461,21 @@ class _SparePartsPageState extends State<SparePartsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.title.isEmpty ? 'Device' : widget.title,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _load(),
             decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search), hintText: 'Search parts'),
+                prefixIcon: Icon(NexIcons.search), hintText: 'Search parts'),
           ),
           const SizedBox(height: 12),
           Row(children: [
             const Expanded(
                 child: Text('Matching parts',
                     style:
-                        TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                        TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18))),
             Text('${visible.length} result${visible.length == 1 ? '' : 's'}',
                 style: const TextStyle(color: AppColors.muted)),
           ]),
@@ -2537,7 +2487,7 @@ class _SparePartsPageState extends State<SparePartsPage> {
           else if (_error != null)
             Text(_error!,
                 style: const TextStyle(
-                    color: AppColors.primary, fontWeight: FontWeight.w600))
+                    color: AppColors.danger, fontWeight: FontWeight.w500))
           else if (visible.isEmpty)
                         const Text('No spare parts found for this branch.', style: TextStyle(color: AppColors.muted))
           else
@@ -2548,7 +2498,7 @@ class _SparePartsPageState extends State<SparePartsPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.battery_full, size: 42),
+                        const NexIconBadge(NexIcons.memory, tone: NexTone.blue),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -2556,7 +2506,7 @@ class _SparePartsPageState extends State<SparePartsPage> {
                             children: [
                               Text(item.name,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800)),
+                                      fontWeight: FontWeight.w700)),
                               Text(money(item.price),
                                   style: const TextStyle(
                                       color: AppColors.muted, fontSize: 12)),
@@ -2652,14 +2602,14 @@ class _RequestPartPageState extends State<RequestPartPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Request part',
-              style: TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.w800, height: 1.1)),
+              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 22, fontWeight: FontWeight.w600, height: 1.1)),
           const SizedBox(height: 2),
           Text(widget.title.isEmpty ? 'Device' : widget.title,
               style: const TextStyle(
-                  color: AppColors.muted,
+                  fontFamily: AppTheme.fontFamily,
+                  color: AppColors.sage,
                   fontSize: 13,
-                  fontWeight: FontWeight.w600)),
+                  fontWeight: FontWeight.w500)),
         ],
       ),
       footer: NexButton('Submit request', onPressed: () async {
@@ -2683,7 +2633,7 @@ class _RequestPartPageState extends State<RequestPartPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Product',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           const Text(
               'Select a branch product and quantity to request for this repair.',
@@ -2691,7 +2641,7 @@ class _RequestPartPageState extends State<RequestPartPage> {
           const SizedBox(height: 8),
           Material(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: InkWell(
               onTap: () => nexPick(
                 context,
@@ -2705,22 +2655,22 @@ class _RequestPartPageState extends State<RequestPartPage> {
                   _batch = 'Branch stock';
                 }),
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: Container(
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE3E5EB))),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.line)),
                 child: Row(
                   children: [
                     Expanded(
                         child: Text(_product,
                             maxLines: 2,
                             style:
-                                const TextStyle(fontWeight: FontWeight.w700))),
-                    const Icon(Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.muted),
+                                const TextStyle(fontWeight: FontWeight.w600))),
+                    const Icon(NexIcons.keyboardArrowDownRounded,
+                        color: AppColors.muted, size: 16),
                   ],
                 ),
               ),
@@ -2729,7 +2679,7 @@ class _RequestPartPageState extends State<RequestPartPage> {
           const SizedBox(height: 8),
           Material(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: InkWell(
               onTap: () {
                 if (_selected == null) {
@@ -2743,24 +2693,24 @@ class _RequestPartPageState extends State<RequestPartPage> {
                   onPick: (value) => setState(() => _batch = value),
                 );
               },
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: Container(
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE3E5EB))),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.line)),
                 child: Row(
                   children: [
                     const Expanded(
                         child: Text('Batch',
-                            style: TextStyle(fontWeight: FontWeight.w800))),
+                            style: TextStyle(fontWeight: FontWeight.w700))),
                     Text(_batch,
                         style: const TextStyle(
                             color: AppColors.muted,
-                            fontWeight: FontWeight.w600)),
-                    const Icon(Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.muted),
+                            fontWeight: FontWeight.w500)),
+                    const Icon(NexIcons.keyboardArrowDownRounded,
+                        color: AppColors.muted, size: 16),
                   ],
                 ),
               ),
@@ -2776,7 +2726,7 @@ class _RequestPartPageState extends State<RequestPartPage> {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: NexCard(
                   child: Text(line,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ),
           const SizedBox(height: 8),
@@ -2806,7 +2756,7 @@ class _RequestPartPageState extends State<RequestPartPage> {
                         children: [
                           Text(_selected?.name ?? 'Select a product',
                               style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w800)),
+                                  fontSize: 18, fontWeight: FontWeight.w700)),
                           SizedBox(height: 2),
                           Text(_selected == null ? 'Catalogue' : _selected!.sku,
                               style: TextStyle(
@@ -2823,16 +2773,16 @@ class _RequestPartPageState extends State<RequestPartPage> {
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Divider(
-                      height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                      height: 1, thickness: 1, color: AppColors.line),
                 ),
                 Row(
                   children: [
-                    Icon(Icons.location_on, size: 18, color: AppColors.primary),
+                    Icon(NexIcons.locationOn, size: 18, color: AppColors.primary),
                     SizedBox(width: 8),
                     Expanded(
                         child: Text('Branch stock',
                             style: TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800))),
+                                fontSize: 15, fontWeight: FontWeight.w700))),
                     Text('0 available',
                         style: TextStyle(
                             color: AppColors.muted,
@@ -2849,9 +2799,8 @@ class _RequestPartPageState extends State<RequestPartPage> {
               children: [
                 const Expanded(
                     child: Text('Quantity',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800))),
-                _QtyBtn(Icons.remove,
+                        style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600))),
+                _QtyBtn(NexIcons.remove,
                     onTap: () => setState(() => _qty = (_qty - 1).clamp(1, 9))),
                 const SizedBox(width: 6),
                 Container(
@@ -2859,15 +2808,15 @@ class _RequestPartPageState extends State<RequestPartPage> {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE3E5EB)),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.line),
                   ),
                   child: Text('$_qty',
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w800)),
+                          fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(width: 6),
-                _QtyBtn(Icons.add,
+                _QtyBtn(NexIcons.add,
                     pink: true,
                     onTap: () => setState(() => _qty = (_qty + 1).clamp(1, 9))),
               ],
@@ -2875,15 +2824,15 @@ class _RequestPartPageState extends State<RequestPartPage> {
           ),
           const SizedBox(height: 16),
           const Text('Reason for request',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Container(
             height: 72,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE3E5EB)),
+              color: AppColors.field,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.field),
             ),
             child: TextField(
               controller: _reason,
@@ -2910,16 +2859,16 @@ class _RequestPartPageState extends State<RequestPartPage> {
           ),
           const SizedBox(height: 16),
           const Text('Notes (optional)',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Container(
             height: 44,
             alignment: Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE3E5EB)),
+              color: AppColors.field,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.field),
             ),
             child: TextField(
               controller: _notes,
@@ -2934,7 +2883,7 @@ class _RequestPartPageState extends State<RequestPartPage> {
                 filled: false,
                 hintText: 'Add a note for the store team',
                 hintStyle: TextStyle(
-                    color: Color(0xFF9AA1AE),
+                    color: AppColors.hint,
                     fontSize: 14,
                     fontWeight: FontWeight.w500),
                 border: InputBorder.none,
@@ -2963,7 +2912,7 @@ class _BatteryArt extends StatelessWidget {
       height: 68,
       padding: const EdgeInsets.fromLTRB(8, 10, 10, 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1B1B),
+        color: AppColors.deep,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: const Color(0xFF3A3A3A)),
       ),
@@ -2974,7 +2923,7 @@ class _BatteryArt extends StatelessWidget {
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 9,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.6)),
           SizedBox(height: 6),
           _BatteryLine(width: 62),
@@ -2985,7 +2934,7 @@ class _BatteryArt extends StatelessWidget {
               style: TextStyle(
                   color: Color(0xFFB5B5B5),
                   fontSize: 8,
-                  fontWeight: FontWeight.w600)),
+                  fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -3016,7 +2965,7 @@ class _StockPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-          color: const Color(0xFFFFF3D6),
+          color: AppColors.warningSoft,
           borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -3025,13 +2974,13 @@ class _StockPill extends StatelessWidget {
               width: 8,
               height: 8,
               decoration: const BoxDecoration(
-                  color: Color(0xFFF5A524), shape: BoxShape.circle)),
+                  color: AppColors.warning, shape: BoxShape.circle)),
           const SizedBox(width: 6),
           Text(label,
               style: const TextStyle(
-                  color: Color(0xFFB45309),
+                  color: AppColors.warning,
                   fontSize: 12,
-                  fontWeight: FontWeight.w700)),
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -3052,10 +3001,10 @@ class _RouteChoice extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off,
+            Icon(selected ? NexIcons.radioButtonChecked : NexIcons.radioButtonOff,
                 color: selected ? AppColors.primary : AppColors.muted),
             const SizedBox(width: 8),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -3231,7 +3180,7 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
           : _request == null
               ? const Text('This spare request could not be found.',
                   style: TextStyle(
-                      color: AppColors.muted, fontWeight: FontWeight.w600))
+                      color: AppColors.muted, fontWeight: FontWeight.w500))
               : Column(
                   children: [
                     NexCard(
@@ -3241,7 +3190,7 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
                           Row(children: [
                             Text(_request!.productName,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 18)),
+                                    fontWeight: FontWeight.w700, fontSize: 18)),
                             const SizedBox(width: 8),
                             NexPill(_request!.status.name, tone: NexTone.blue)
                           ]),
@@ -3252,7 +3201,7 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
                           Text(
                               '${_request!.serviceNo} · ${_request!.deviceLabel}',
                               style:
-                                  const TextStyle(fontWeight: FontWeight.w800)),
+                                  const TextStyle(fontWeight: FontWeight.w700)),
                         ],
                       ),
                     ),
@@ -3260,12 +3209,12 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
                     NexCard(
                       child: Row(
                         children: [
-                          const Icon(Icons.inventory_2_outlined),
+                          const Icon(NexIcons.inventory2Outlined),
                           const SizedBox(width: 8),
                           Expanded(
                               child: Text(_request!.productName,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800))),
+                                      fontWeight: FontWeight.w700))),
                           Text('Requested ${_request!.qty}',
                               style: const TextStyle(fontSize: 12)),
                         ],
@@ -3277,7 +3226,7 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                           const Text('Reason',
-                              style: TextStyle(fontWeight: FontWeight.w800)),
+                              style: TextStyle(fontWeight: FontWeight.w700)),
                           Text(_request!.note.isEmpty
                               ? 'No reason recorded.'
                               : _request!.note)
@@ -3290,7 +3239,7 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
                               alignment: Alignment.centerLeft,
                               child: Text('Supply route',
                                   style:
-                                      TextStyle(fontWeight: FontWeight.w800))),
+                                      TextStyle(fontWeight: FontWeight.w700))),
                           _RouteChoice('From stock', !_purchase,
                               () => setState(() => _purchase = false)),
                           _RouteChoice('Via purchase', _purchase,
@@ -3304,7 +3253,7 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Reviewer remarks',
-                              style: TextStyle(fontWeight: FontWeight.w800)),
+                              style: TextStyle(fontWeight: FontWeight.w700)),
                           SizedBox(height: 6),
                           TextField(
                               decoration: InputDecoration(
@@ -3315,14 +3264,14 @@ class _ReviewSparePageState extends State<ReviewSparePage> {
                     const SizedBox(height: 8),
                     const NexCard(
                         child: Row(children: [
-                      Icon(Icons.schedule, color: AppColors.primary),
+                      Icon(NexIcons.schedule, color: AppColors.primary),
                       SizedBox(width: 8),
                       Expanded(
                           child: Text('Decision history',
                               style: TextStyle(
                                   color: AppColors.primary,
-                                  fontWeight: FontWeight.w800))),
-                      Icon(Icons.chevron_right)
+                                  fontWeight: FontWeight.w700))),
+                      Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted)
                     ])),
                   ],
                 ),
@@ -3366,11 +3315,11 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
               children: [
                 Text('Spare request',
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 SizedBox(height: 10),
                 Row(
                   children: [
-                    _StockTile(Icons.smartphone_outlined),
+                    _StockTile(NexIcons.smartphoneOutlined),
                     SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -3378,7 +3327,7 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
                         children: [
                           Text('Device',
                               style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 15, fontWeight: FontWeight.w700)),
                           SizedBox(height: 2),
                           Text('Display × 1',
                               style: TextStyle(
@@ -3401,21 +3350,21 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
               children: [
                 const Text('Main Branch',
                     style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 const Row(
                   children: [
-                    _StockTile(Icons.warehouse_outlined),
+                    _StockTile(NexIcons.warehouseOutlined),
                     SizedBox(width: 8),
                     Text('Warehouse',
                         style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600)),
+                            fontSize: 14, fontWeight: FontWeight.w500)),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Material(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     onTap: () => nexPick(
                       context,
@@ -3429,13 +3378,13 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
                         _qty = _qty.clamp(1, _available);
                       }),
                     ),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     child: Container(
                       height: 42,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE3E5EB)),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.line),
                       ),
                       child: Row(
                         children: [
@@ -3443,10 +3392,10 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
                             child: Text(_store,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    fontSize: 14, fontWeight: FontWeight.w600)),
+                                    fontSize: 14, fontWeight: FontWeight.w500)),
                           ),
-                          const Icon(Icons.keyboard_arrow_down_rounded,
-                              size: 20, color: AppColors.muted),
+                          const Icon(NexIcons.keyboardArrowDownRounded,
+                              size: 16, color: AppColors.muted),
                         ],
                       ),
                     ),
@@ -3462,11 +3411,11 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
               children: [
                 const Text('Quantity to issue',
                     style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _QtyBtn(Icons.remove,
+                    _QtyBtn(NexIcons.remove,
                         onTap: () => setState(
                             () => _qty = (_qty - 1).clamp(1, _available))),
                     const SizedBox(width: 8),
@@ -3475,15 +3424,15 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFE3E5EB)),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.line),
                       ),
                       child: Text('$_qty',
                           style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w800)),
+                              fontSize: 16, fontWeight: FontWeight.w700)),
                     ),
                     const SizedBox(width: 8),
-                    _QtyBtn(Icons.add,
+                    _QtyBtn(NexIcons.add,
                         pink: true,
                         onTap: () => setState(
                             () => _qty = (_qty + 1).clamp(1, _available))),
@@ -3491,7 +3440,7 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
                       width: 1,
                       height: 28,
                       margin: const EdgeInsets.symmetric(horizontal: 14),
-                      color: const Color(0xFFE7E9EF),
+                      color: AppColors.line,
                     ),
                     const Text('Requested 1',
                         style: TextStyle(
@@ -3510,18 +3459,18 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
               children: [
                 const Text('After issue',
                     style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(Icons.inventory_2_outlined,
-                        size: 20, color: Color(0xFF3A4150)),
+                    const Icon(NexIcons.inventory2Outlined,
+                        size: 20, color: AppColors.inkSoft),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         '${_available - _qty} remaining in $_storeName',
                         style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600),
+                            fontSize: 14, fontWeight: FontWeight.w500),
                       ),
                     ),
                   ],
@@ -3538,7 +3487,7 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 4),
                   child: Divider(
-                      height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                      height: 1, thickness: 1, color: AppColors.line),
                 ),
                 _StockCheck('Resume repair', _resume,
                     () => setState(() => _resume = !_resume)),
@@ -3549,13 +3498,13 @@ class _FulfilStockPageState extends State<FulfilStockPage> {
           const NexCard(
             child: Row(
               children: [
-                Icon(Icons.info_outline, size: 18, color: Color(0xFF9AA1AE)),
+                Icon(NexIcons.infoOutline, size: 18, color: AppColors.hint),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'This issue is linked to SR-205.',
                     style: TextStyle(
-                        color: Color(0xFF6B7280),
+                        color: AppColors.muted,
                         fontSize: 13,
                         fontWeight: FontWeight.w500),
                   ),
@@ -3575,15 +3524,7 @@ class _StockTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-          color: const Color(0xFFF4F2F4),
-          borderRadius: BorderRadius.circular(10)),
-      child: Icon(icon, size: 18, color: const Color(0xFF3A4150)),
-    );
+    return NexIconBadge(icon, size: 38);
   }
 }
 
@@ -3595,21 +3536,21 @@ class _QtyBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = pink ? AppColors.primary : const Color(0xFF3A4150);
+    final color = pink ? AppColors.primary : AppColors.inkSoft;
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
           width: 40,
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: pink ? AppColors.primary : const Color(0xFFE3E5EB)),
+                color: pink ? AppColors.primary : AppColors.line),
           ),
           child: Icon(icon, size: 18, color: color),
         ),
@@ -3639,18 +3580,18 @@ class _StockCheck extends StatelessWidget {
                 color: on ? AppColors.primary : Colors.white,
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(
-                    color: on ? AppColors.primary : const Color(0xFFD0D5DD),
+                    color: on ? AppColors.primary : AppColors.lineStrong,
                     width: 1.4),
               ),
               child: on
-                  ? const Icon(Icons.check, size: 14, color: Colors.white)
+                  ? const Icon(NexIcons.check, size: 14, color: Colors.white)
                   : null,
             ),
             const SizedBox(width: 10),
             Expanded(
                 child: Text(label,
                     style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700))),
+                        fontSize: 15, fontWeight: FontWeight.w600))),
           ],
         ),
       ),
@@ -3698,13 +3639,12 @@ class PurchaseRequestPage extends StatelessWidget {
                 SizedBox(height: 12),
                 Row(
                   children: [
-                    Icon(Icons.laptop_mac_outlined,
-                        size: 22, color: Color(0xFF3A4150)),
+                    NexIconBadge(NexIcons.laptopMacOutlined, size: 38),
                     SizedBox(width: 10),
                     SizedBox(
                         height: 34,
                         child: VerticalDivider(
-                            width: 1, thickness: 1, color: Color(0xFFE7E9EF))),
+                            width: 1, thickness: 1, color: AppColors.line)),
                     SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -3712,11 +3652,11 @@ class PurchaseRequestPage extends StatelessWidget {
                         children: [
                           Text('Device',
                               style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 15, fontWeight: FontWeight.w700)),
                           SizedBox(height: 2),
                           Text('SR-204',
                               style: TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w600)),
+                                  fontSize: 13, fontWeight: FontWeight.w500)),
                         ],
                       ),
                     ),
@@ -3725,13 +3665,13 @@ class PurchaseRequestPage extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Divider(
-                      height: 1, thickness: 1, color: Color(0xFFE7E9EF)),
+                      height: 1, thickness: 1, color: AppColors.line),
                 ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.battery_charging_full,
-                        size: 22, color: Color(0xFF3A4150)),
+                    NexIconBadge(NexIcons.memory,
+                        tone: NexTone.blue, size: 38),
                     SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -3739,7 +3679,7 @@ class PurchaseRequestPage extends StatelessWidget {
                         children: [
                           Text('Requested product',
                               style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 15, fontWeight: FontWeight.w700)),
                           SizedBox(height: 2),
                           Text.rich(
                             TextSpan(
@@ -3753,7 +3693,7 @@ class PurchaseRequestPage extends StatelessWidget {
                                     text: 'No stock',
                                     style: TextStyle(
                                         color: AppColors.primary,
-                                        fontWeight: FontWeight.w700)),
+                                        fontWeight: FontWeight.w600)),
                               ],
                             ),
                           ),
@@ -3774,16 +3714,16 @@ class PurchaseRequestPage extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-                color: const Color(0xFFE7F8EE),
-                borderRadius: BorderRadius.circular(14)),
+                color: AppColors.successSoft,
+                borderRadius: BorderRadius.circular(16)),
             child: const Row(
               children: [
-                Icon(Icons.info_outline, size: 18, color: Color(0xFF16A34A)),
+                Icon(NexIcons.infoOutline, size: 18, color: AppColors.success),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Device is waiting for this spare.',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                 ),
               ],
@@ -3794,15 +3734,15 @@ class PurchaseRequestPage extends StatelessWidget {
             onTap: () => nexOpenFull(context, const ReviewSparePage()),
             child: const Row(
               children: [
-                Icon(Icons.link, size: 20, color: AppColors.primary),
+                Icon(NexIcons.link, size: 20, color: AppColors.primary),
                 SizedBox(width: 8),
                 Expanded(
                     child: Text('View spare request',
                         style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 15,
-                            fontWeight: FontWeight.w800))),
-                Icon(Icons.chevron_right, color: Color(0xFFC5CAD3)),
+                            fontWeight: FontWeight.w700))),
+                Icon(NexIcons.chevronRight, color: AppColors.lineStrong, size: 16),
               ],
             ),
           ),
@@ -3833,8 +3773,8 @@ class _PurchaseTimeline extends StatelessWidget {
             line: i == steps.length - 1
                 ? null
                 : (steps[i].$2 == 0
-                    ? const Color(0xFF16A34A)
-                    : const Color(0xFFE3E5EB)),
+                    ? AppColors.success
+                    : AppColors.line),
           ),
       ],
     );
@@ -3853,7 +3793,7 @@ class _TimeStep extends StatelessWidget {
     final textColor = state == 1
         ? AppColors.primary
         : state == 2
-            ? const Color(0xFF9AA1AE)
+            ? AppColors.hint
             : AppColors.ink;
     return SizedBox(
       height: last ? 24 : 42,
@@ -3878,7 +3818,7 @@ class _TimeStep extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight:
-                          state == 1 ? FontWeight.w800 : FontWeight.w600,
+                          state == 1 ? FontWeight.w700 : FontWeight.w500,
                       color: textColor)),
             ),
           ),
@@ -3895,7 +3835,7 @@ class _TimeMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state == 0) {
-      return const Icon(Icons.check_circle, size: 22, color: Color(0xFF16A34A));
+      return const Icon(NexIcons.checkCircle, size: 22, color: AppColors.success);
     }
     if (state == 1) {
       return Container(
@@ -3919,7 +3859,7 @@ class _TimeMark extends StatelessWidget {
         height: 14,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFD0D5DD), width: 1.6),
+          border: Border.all(color: AppColors.lineStrong, width: 1.6),
         ),
       ),
     );
@@ -3966,12 +3906,12 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
                 SizedBox(height: 12),
                 Row(
                   children: [
-                    _StockTile(Icons.battery_charging_full),
+                    _StockTile(NexIcons.memory),
                     SizedBox(width: 10),
                     SizedBox(
                         height: 36,
                         child: VerticalDivider(
-                            width: 1, thickness: 1, color: Color(0xFFE7E9EF))),
+                            width: 1, thickness: 1, color: AppColors.line)),
                     SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -3979,15 +3919,15 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
                         children: [
                           Text('Spare request',
                               style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 15, fontWeight: FontWeight.w700)),
                           SizedBox(height: 2),
                           Text('Requested product',
                               style: TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w600)),
+                                  fontSize: 13, fontWeight: FontWeight.w500)),
                           SizedBox(height: 2),
                           Row(
                             children: [
-                              Icon(Icons.location_on_outlined,
+                              Icon(NexIcons.locationOnOutlined,
                                   size: 14, color: AppColors.muted),
                               SizedBox(width: 4),
                               Text('Main Branch',
@@ -4012,11 +3952,11 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
               children: [
                 const Text('Supplier',
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 _BuyField(
                   value: _supplier,
-                  icon: Icons.search,
+                  icon: NexIcons.search,
                   chevron: true,
                   onTap: () => nexPick(
                     context,
@@ -4038,7 +3978,7 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
                     children: [
                       const Text('Invoice number',
                           style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),
                       _BuyField(controller: _invoice),
                     ],
@@ -4053,11 +3993,11 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
                     children: [
                       Text('Date',
                           style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       SizedBox(height: 8),
                       _BuyField(
                           value: '15 Dec 2026',
-                          icon: Icons.calendar_today_outlined),
+                          icon: NexIcons.calendarTodayOutlined),
                     ],
                   ),
                 ),
@@ -4074,7 +4014,7 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
                     children: [
                       const Text('Quantity',
                           style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),
                       _BuyField(controller: _qty),
                     ],
@@ -4089,7 +4029,7 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
                     children: [
                       const Text('Unit cost',
                           style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),
                       _BuyField(controller: _cost),
                     ],
@@ -4105,11 +4045,11 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
               children: [
                 const Text('Receive at',
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 _BuyField(
                   value: _store,
-                  icon: Icons.storefront_outlined,
+                  icon: NexIcons.storefrontOutlined,
                   chevron: true,
                   onTap: () => nexPick(
                     context,
@@ -4126,17 +4066,17 @@ class _FulfilPurchasePageState extends State<FulfilPurchasePage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-                color: const Color(0xFFE8F3FF),
-                borderRadius: BorderRadius.circular(14)),
+                color: AppColors.infoSoft,
+                borderRadius: BorderRadius.circular(16)),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, size: 18, color: Color(0xFF3B82F6)),
+                Icon(NexIcons.infoOutline, size: 18, color: AppColors.info),
                 SizedBox(width: 10),
                 SizedBox(
                     height: 32,
                     child: VerticalDivider(
-                        width: 1, thickness: 1, color: Color(0xFFD5E4F5))),
+                        width: 1, thickness: 1, color: AppColors.line)),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -4177,14 +4117,14 @@ class _BuyField extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE3E5EB)),
+        color: AppColors.field,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.field),
       ),
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: const Color(0xFF6B7280)),
+            Icon(icon, size: 18, color: AppColors.muted),
             const SizedBox(width: 8),
           ],
           Expanded(
@@ -4192,12 +4132,12 @@ class _BuyField extends StatelessWidget {
                 ? Text(value ?? '',
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600))
+                        fontSize: 14, fontWeight: FontWeight.w500))
                 : TextField(
                     controller: controller,
                     style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         color: AppColors.ink),
                     cursorColor: AppColors.primary,
                     decoration: const InputDecoration(
@@ -4215,17 +4155,17 @@ class _BuyField extends StatelessWidget {
                   ),
           ),
           if (chevron)
-            const Icon(Icons.keyboard_arrow_down_rounded,
-                size: 20, color: AppColors.muted),
+            const Icon(NexIcons.keyboardArrowDownRounded,
+                size: 16, color: AppColors.muted),
         ],
       ),
     );
     if (onTap == null) return field;
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-          onTap: onTap, borderRadius: BorderRadius.circular(10), child: field),
+          onTap: onTap, borderRadius: BorderRadius.circular(12), child: field),
     );
   }
 }
@@ -4254,22 +4194,19 @@ class _ReturnUnusedPageState extends State<ReturnUnusedPage> {
         children: [
           const Text('Device',
               style: TextStyle(
-                  fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  fontWeight: FontWeight.w700, color: AppColors.primary)),
           const SizedBox(height: 8),
           const NexCard(
             child: Row(
               children: [
-                CircleAvatar(
-                    backgroundColor: AppColors.soft,
-                    child: Icon(Icons.battery_charging_full,
-                        color: AppColors.primary)),
+                NexIconBadge(NexIcons.memory, tone: NexTone.blue),
                 SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Requested product',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
+                          style: TextStyle(fontWeight: FontWeight.w700)),
                       NexPill('SR-204 · Fulfilled', tone: NexTone.green),
                       Text('Issued 1 · Used 0',
                           style:
@@ -4286,16 +4223,16 @@ class _ReturnUnusedPageState extends State<ReturnUnusedPage> {
               children: [
                 const Expanded(
                     child: Text('Quantity to return',
-                        style: TextStyle(fontWeight: FontWeight.w800))),
+                        style: TextStyle(fontWeight: FontWeight.w700))),
                 IconButton(
                     onPressed: () =>
                         setState(() => _qty = (_qty - 1).clamp(1, 5)),
-                    icon: const Icon(Icons.remove)),
+                    icon: const Icon(NexIcons.remove)),
                 Text('$_qty',
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
                 IconButton(
                     onPressed: () => setState(() => _qty++),
-                    icon: const Icon(Icons.add, color: AppColors.primary)),
+                    icon: const Icon(NexIcons.add, color: AppColors.primary)),
               ],
             ),
           ),
@@ -4305,10 +4242,10 @@ class _ReturnUnusedPageState extends State<ReturnUnusedPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                 Text('Return to',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                    style: TextStyle(fontWeight: FontWeight.w700)),
                 SizedBox(height: 6),
                 NexSelect(
-                    value: 'Branch store', icon: Icons.storefront_outlined)
+                    value: 'Branch store', icon: NexIcons.storefrontOutlined)
               ])),
           const SizedBox(height: 8),
           NexCard(
@@ -4334,13 +4271,13 @@ class _ReturnUnusedPageState extends State<ReturnUnusedPage> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('Notes', style: TextStyle(fontWeight: FontWeight.w800)),
+                Text('Notes', style: TextStyle(fontWeight: FontWeight.w700)),
                 SizedBox(height: 6),
                 TextField(decoration: InputDecoration(hintText: 'Notes'))
               ])),
           const SizedBox(height: 8),
           NexInfo('$_qty unit back to stock',
-              tone: NexTone.blue, icon: Icons.arrow_forward),
+              tone: NexTone.blue, icon: NexIcons.arrowForward),
         ],
       ),
     );
@@ -4490,7 +4427,7 @@ class _BuySparePageState extends State<BuySparePage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Text(_error!, style: const TextStyle(color: AppColors.primary))
+              ? Text(_error!, style: const TextStyle(color: AppColors.danger))
               : Column(
                   children: [
                     NexCard(
@@ -4503,7 +4440,7 @@ class _BuySparePageState extends State<BuySparePage> {
                               child: Text(
                                 '${request.productName} × ${request.qty <= 0 ? 1 : request.qty}',
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800),
+                                    fontWeight: FontWeight.w700),
                               ),
                             ),
                         ],

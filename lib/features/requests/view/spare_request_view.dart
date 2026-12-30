@@ -77,12 +77,12 @@ class _SpareRequestViewState extends State<SpareRequestView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(product.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                            Text(product.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                             Text('${product.sku} · stock ${product.stockAt(widget.branchId)}', style: const TextStyle(color: AppColors.muted)),
                           ],
                         ),
                       ),
-                      Text(money(product.price), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(money(product.price), style: const TextStyle(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../ui/app_icons.dart';
+import 'package:flutter/services.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/util/intake_photo_session.dart';
 import '../../../ui/billing_pages.dart';
@@ -24,28 +27,29 @@ class _AppShellState extends State<AppShell> {
       navKey: _keys[0],
       root: const HomeDashboard(),
     ),
-    SafeArea(
+    _Tab(
       key: const ValueKey('tab-service'),
-      bottom: false,
-      child: _Tab(navKey: _keys[1], root: const ServiceEntriesPage()),
+      navKey: _keys[1],
+      root: const ServiceEntriesPage(),
     ),
-    SafeArea(
+    _Tab(
       key: const ValueKey('tab-billing'),
-      bottom: false,
-      child: _Tab(navKey: _keys[2], root: const ServiceBillsPage()),
+      navKey: _keys[2],
+      root: const ServiceBillsPage(),
     ),
-    SafeArea(
+    _Tab(
       key: const ValueKey('tab-more'),
-      bottom: false,
-      child: _Tab(navKey: _keys[3], root: const MorePage()),
+      navKey: _keys[3],
+      root: const MorePage(),
     ),
   ];
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _restoreIntakeCapture());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _restoreIntakeCapture(),
+    );
   }
 
   Future<void> _restoreIntakeCapture() async {
@@ -76,9 +80,7 @@ class _AppShellState extends State<AppShell> {
           bookingId: '${session['bookingId'] ?? ''}',
           restore: {
             ...session,
-            'photos': [
-              for (final photo in photos) photo.toJson(),
-            ],
+            'photos': [for (final photo in photos) photo.toJson()],
           },
         ),
       );
@@ -107,10 +109,15 @@ class _AppShellState extends State<AppShell> {
     return ShellScope(
       index: _index,
       select: _select,
-      child: Scaffold(
-        backgroundColor: _index == 0 ? AppColors.primary : AppColors.bg,
-        body: IndexedStack(index: _index, children: _tabs),
-        bottomNavigationBar: _Dock(index: _index, onSelect: _select),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        child: Scaffold(
+          backgroundColor: AppColors.bg,
+          body: IndexedStack(index: _index, children: _tabs),
+          bottomNavigationBar: _Dock(index: _index, onSelect: _select),
+        ),
       ),
     );
   }
@@ -139,57 +146,91 @@ class _Dock extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   static const _items = [
-    (Icons.home_outlined, Icons.home, 'Home'),
-    (Icons.build_outlined, Icons.build, 'Service'),
-    (Icons.receipt_long_outlined, Icons.receipt_long, 'Billing'),
-    (Icons.more_horiz, Icons.more_horiz, 'More'),
+    (NexIcons.homeOutlined, NexIcons.homeRounded, 'Home'),
+    (NexIcons.buildOutlined, NexIcons.buildRounded, 'Service'),
+    (NexIcons.receiptLongOutlined, NexIcons.receiptLongRounded, 'Billing'),
+    (NexIcons.gridViewOutlined, NexIcons.gridViewRounded, 'More'),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.line)),
-      ),
+    return ColoredBox(
+      color: AppColors.bg,
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 4),
-          child: Row(
-            children: [
-              for (var i = 0; i < _items.length; i++)
-                Expanded(
-                  child: InkWell(
-                    onTap: () => onSelect(i),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          index == i ? _items[i].$2 : _items[i].$1,
-                          color:
-                              index == i ? AppColors.primary : AppColors.muted,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _items[i].$3,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: MediaQuery.sizeOf(context).width < 340
-                                ? 11
-                                : 12,
-                            fontWeight: FontWeight.w700,
-                            color: index == i
-                                ? AppColors.primary
-                                : AppColors.muted,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-                    ),
+        minimum: const EdgeInsets.only(bottom: 10),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: AppColors.line),
+                boxShadow: AppShadows.raised,
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _items.length; i++)
+                        Expanded(child: _item(context, i)),
+                    ],
                   ),
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _item(BuildContext context, int i) {
+    final on = index == i;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: InkWell(
+        onTap: () => onSelect(i),
+        borderRadius: BorderRadius.circular(23),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(23),
+            gradient: on
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.deep, AppColors.primary],
+                  )
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                on ? _items[i].$2 : _items[i].$1,
+                size: 23,
+                color: on ? AppColors.accent : AppColors.muted,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _items[i].$3,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: on ? Colors.white : AppColors.muted,
+                ),
+              ),
             ],
           ),
         ),

@@ -64,7 +64,7 @@ class _ReturnsViewState extends State<ReturnsView> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(item.returnNo, style: const TextStyle(fontWeight: FontWeight.w800)),
+                                Text(item.returnNo, style: const TextStyle(fontWeight: FontWeight.w700)),
                                 Text('${item.originalServiceNo} → ${item.newServiceNo}'),
                                 const SizedBox(height: 4),
                                 Text(item.reason),

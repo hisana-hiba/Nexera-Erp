@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../core/model/details.dart';
@@ -151,7 +153,7 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
       footer: canCreate
           ? NexButton(
               'New booking',
-              icon: Icons.add,
+              icon: NexIcons.add,
               onPressed: () async {
                 await Navigator.of(context).push<void>(
                   MaterialPageRoute(builder: (_) => const NewBookingPage()),
@@ -166,7 +168,7 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
           const Text(
             'Appointments that can be converted into a service entry.',
             style:
-                TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+                TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 12),
           Row(
@@ -196,7 +198,7 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
           const SizedBox(height: 8),
           NexSelect(
             value: _branch,
-            icon: Icons.storefront_outlined,
+            icon: NexIcons.storefrontOutlined,
             onTap: () => nexPick(
               context,
               title: 'Branch',
@@ -253,11 +255,11 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (_error != null)
-            Text(_error!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))
+            Text(_error!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w500))
           else ...[
             Text(
               visible.isEmpty ? 'No bookings match.' : '${visible.length} booking${visible.length == 1 ? '' : 's'}',
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             for (final item in visible) ...[
@@ -294,12 +296,12 @@ class _Stat extends StatelessWidget {
         children: [
           Text(value,
               style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           Text(label,
               style: const TextStyle(
                   color: AppColors.muted,
                   fontSize: 12,
-                  fontWeight: FontWeight.w600)),
+                  fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -326,24 +328,24 @@ class _BookingCard extends StatelessWidget {
         children: [
                     Row(
             children: [
-              Text(item.code, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text(item.code, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               const Spacer(),
               NexPill(item.status, tone: tone),
             ],
           ),
           const SizedBox(height: 6),
           Text(item.customer,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
           Text(item.phone,
               style: const TextStyle(color: AppColors.muted, fontSize: 13)),
           const SizedBox(height: 6),
           Text(item.device,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
           Text(item.complaint, style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 6),
           Text(item.schedule,
               style:
-                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
           Text('${item.branch} · ${item.priority}',
               style: const TextStyle(color: AppColors.muted, fontSize: 12)),
         ],
@@ -451,7 +453,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         if (canDelete && booking?.statusCode == 'PENDING')
           IconButton(
             onPressed: _delete,
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(NexIcons.deleteOutline),
           ),
       ],
       footer: booking == null
@@ -488,7 +490,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
           : _error != null
               ? Text(_error!,
                   style: const TextStyle(
-                      color: AppColors.primary, fontWeight: FontWeight.w600))
+                      color: AppColors.danger, fontWeight: FontWeight.w500))
               : booking == null
                   ? const Text('Booking not found.')
                   : Column(
@@ -504,7 +506,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                                       child: Text(booking.customer,
                                           style: const TextStyle(
                                               fontSize: 18,
-                                              fontWeight: FontWeight.w800))),
+                                              fontWeight: FontWeight.w700))),
                                   NexPill(booking.status,
                                       tone: booking.status == 'Converted'
                                           ? NexTone.green
@@ -582,10 +584,10 @@ class _Line extends StatelessWidget {
               width: 92,
               child: Text(label,
                   style: const TextStyle(
-                      color: AppColors.muted, fontWeight: FontWeight.w600))),
+                      color: AppColors.muted, fontWeight: FontWeight.w500))),
           Expanded(
               child: Text(value,
-                  style: const TextStyle(fontWeight: FontWeight.w700))),
+                  style: const TextStyle(fontWeight: FontWeight.w600))),
         ],
       ),
     );
@@ -731,8 +733,7 @@ class _NewBookingPageState extends State<NewBookingPage> {
                   children: [
                     const SizedBox(height: 12),
                     const Text('Customer',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 16)),
+                        style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 18)),
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: TextField(
@@ -916,7 +917,7 @@ class _NewBookingPageState extends State<NewBookingPage> {
                 const NexLabel('Service Branch'),
                 NexSelect(
                   value: _branch.isEmpty ? 'Select branch' : _branch,
-                  icon: Icons.storefront_outlined,
+                  icon: NexIcons.storefrontOutlined,
                   onTap: () => nexPick(
                     context,
                     title: 'Branch',
@@ -936,7 +937,7 @@ class _NewBookingPageState extends State<NewBookingPage> {
                 const NexLabel('Customer *'),
                 NexSelect(
                   value: _customerLabel,
-                  icon: Icons.person_outline,
+                  icon: NexIcons.personOutline,
                   onTap: _pickCustomer,
                 ),
                 const SizedBox(height: 12),
@@ -996,7 +997,7 @@ class _NewBookingPageState extends State<NewBookingPage> {
                 const NexLabel('Model *'),
                 NexSelect(
                   value: _model.isEmpty ? 'Select model' : _model,
-                  icon: Icons.devices_outlined,
+                  icon: NexIcons.devicesOutlined,
                   onTap: () => nexPick(
                     context,
                     title: 'Model',
@@ -1044,10 +1045,9 @@ class _NewBookingPageState extends State<NewBookingPage> {
                               color: AppColors.primary, width: 1.2),
                           minimumSize: const Size(0, 52),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                          textStyle: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700),
+                          shape: AppTheme.buttonShape,
+                          textStyle: const TextStyle(fontFamily: AppTheme.fontFamily,
+                              fontSize: 14, fontWeight: FontWeight.w600),
                         ),
                         child: const Text('Add'),
                       ),
@@ -1073,7 +1073,7 @@ class _NewBookingPageState extends State<NewBookingPage> {
                 const NexLabel('Preferred Date'),
                 NexSelect(
                   value: formatDate(_preferred),
-                  icon: Icons.calendar_today_outlined,
+                  icon: NexIcons.calendarTodayOutlined,
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: context,

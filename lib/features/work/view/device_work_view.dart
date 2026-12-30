@@ -96,7 +96,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8),
                                   minimumSize: Size.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                                  textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700, fontSize: 13),
                                 ),
                                 onPressed: () => _openComplaint(detail),
                                 child: const Text('Request fault'),
@@ -204,7 +204,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(detail.device.qcHistory[i].passed ? 'Passed' : 'Failed', style: TextStyle(fontWeight: FontWeight.w800, color: detail.device.qcHistory[i].passed ? AppColors.success : AppColors.danger)),
+                                Text(detail.device.qcHistory[i].passed ? 'Passed' : 'Failed', style: TextStyle(fontWeight: FontWeight.w700, color: detail.device.qcHistory[i].passed ? AppColors.success : AppColors.danger)),
                                 const SizedBox(height: 2),
                                 Text('${detail.device.qcHistory[i].actor} · ${formatDate(detail.device.qcHistory[i].at)}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                                 if (detail.device.qcHistory[i].remarks.isNotEmpty) ...[
@@ -231,7 +231,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                       if (detail.rack != null || detail.device.stage == DeviceStage.readyRack) ...[
                         const SectionTitle('Storage'),
                         _panel(
-                          child: Text(detail.rack == null ? 'No rack recorded yet.' : '${detail.rack!.name} · ${detail.device.shelf ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w700, height: 1.35)),
+                          child: Text(detail.rack == null ? 'No rack recorded yet.' : '${detail.rack!.name} · ${detail.device.shelf ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35)),
                         ),
                       ],
                       if (detail.device.stage == DeviceStage.readyRack && user?.can(Perm.rackUpdate) == true) ...[
@@ -279,7 +279,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
         color: Colors.white,
         borderRadius: radius,
         border: Border.fromBorderSide(BorderSide(color: AppColors.line)),
-        boxShadow: [BoxShadow(color: Color(0x0A005454), blurRadius: 18, offset: Offset(0, 8))],
+        boxShadow: [BoxShadow(color: Color(0x0A4B0F1E), blurRadius: 18, offset: Offset(0, 8))],
       ),
       child: Material(
         color: Colors.transparent,
@@ -303,13 +303,13 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
               width: 32,
               height: 32,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
               child: Icon(icon, size: 17, color: AppColors.primary),
             ),
             const SizedBox(width: 10),
           ],
           Expanded(
-            child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, letterSpacing: -0.2)),
+            child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, letterSpacing: -0.2)),
           ),
           ?trailing,
         ],
@@ -325,8 +325,8 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
         minimumSize: const Size.fromHeight(46),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         side: const BorderSide(color: AppColors.line),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 13.5, fontWeight: FontWeight.w700),
       ),
       onPressed: onPressed,
       child: Text(label, textAlign: TextAlign.center),
@@ -349,7 +349,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                 width: 56,
                 height: 56,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(20)),
                 child: const Icon(Icons.smartphone_rounded, color: AppColors.primary, size: 28),
               ),
               const SizedBox(width: 12),
@@ -362,7 +362,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                         Expanded(
                           child: Text(
                             detail.entry.serviceNo as String,
-                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 15),
+                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 15),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -372,7 +372,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                     const SizedBox(height: 2),
                     Text(
                       detail.customer.name as String,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3),
                     ),
                     if (phone.isNotEmpty) ...[
                       const SizedBox(height: 3),
@@ -408,7 +408,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                 Expanded(
                   child: Text(
                     'Assigned to ${detail.technician!.name}',
-                    style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
                   ),
                 ),
               ],
@@ -431,7 +431,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                       color: AppColors.soft,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Text(item, style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w700, fontSize: 12)),
+                    child: Text(item, style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w600, fontSize: 12)),
                   ),
               ],
             ),
@@ -446,7 +446,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
       padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
       decoration: BoxDecoration(
         color: AppColors.bg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -454,7 +454,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
             width: 28,
             height: 28,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
             child: Icon(icon, size: 16, color: AppColors.primary),
           ),
           const SizedBox(width: 8),
@@ -463,7 +463,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, height: 1.2),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, height: 1.2),
             ),
           ),
         ],
@@ -500,7 +500,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text(detail, style: const TextStyle(color: AppColors.muted, height: 1.3)),
                 ],
               ),
@@ -528,7 +528,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(complaint.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(complaint.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(
                   resolved ? 'Resolved' : (complaint.unresolvedReason.isEmpty ? 'Still open' : complaint.unresolvedReason),
@@ -567,11 +567,11 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
           children: [
             Row(
               children: [
-                Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+                Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(999)),
-                  child: Text(status, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+                  child: Text(status, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12)),
                 ),
               ],
             ),
@@ -592,9 +592,9 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
-            Expanded(child: Text(check.isGate ? '${check.label} · Required' : check.label, style: const TextStyle(fontWeight: FontWeight.w700))),
-            TextButton(onPressed: () { check.passed = true; _model.refresh(); }, child: Text('Pass', style: TextStyle(color: check.passed == true ? AppColors.success : AppColors.muted, fontWeight: FontWeight.w800))),
-            TextButton(onPressed: () { check.passed = false; _model.refresh(); }, child: Text('Fail', style: TextStyle(color: check.passed == false ? AppColors.danger : AppColors.muted, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(check.isGate ? '${check.label} · Required' : check.label, style: const TextStyle(fontWeight: FontWeight.w600))),
+            TextButton(onPressed: () { check.passed = true; _model.refresh(); }, child: Text('Pass', style: TextStyle(color: check.passed == true ? AppColors.success : AppColors.muted, fontWeight: FontWeight.w700))),
+            TextButton(onPressed: () { check.passed = false; _model.refresh(); }, child: Text('Fail', style: TextStyle(color: check.passed == false ? AppColors.danger : AppColors.muted, fontWeight: FontWeight.w700))),
           ],
         ),
       ),
@@ -980,7 +980,7 @@ class _StageTrack extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: i == index ? FontWeight.w800 : FontWeight.w600,
+                    fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
                     color: i == index ? AppColors.primary : AppColors.muted,
                   ),
                 ),

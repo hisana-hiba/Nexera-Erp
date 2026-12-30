@@ -73,7 +73,7 @@ class _DashboardViewState extends State<DashboardView> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: NexLayout.isCompact(context) ? 22 : 26,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -0.5,
                             ),
                           ),
@@ -129,12 +129,12 @@ class _DashboardViewState extends State<DashboardView> {
                   children: [
                     Text(
                       _model.bucket == WorkBucket.incoming ? 'Next up' : _model.bucket.label,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                     ),
                     const Spacer(),
                     Text(
                       '${_model.visible.length} devices',
-                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 13),
+                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13),
                     ),
                   ],
                 ),
@@ -182,11 +182,11 @@ class _ActiveHero extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1A7A7A), AppColors.primary],
+          colors: [AppColors.primary, AppColors.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
         children: [
@@ -194,7 +194,7 @@ class _ActiveHero extends StatelessWidget {
             width: 44,
             height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(16)),
             child: const Icon(Icons.work_outline_rounded, color: Colors.white),
           ),
           const SizedBox(width: 14),
@@ -202,9 +202,9 @@ class _ActiveHero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Active Jobs', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                const Text('Active Jobs', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(label, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, height: 1)),
+                Text(label, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700, height: 1)),
               ],
             ),
           ),
@@ -293,12 +293,12 @@ class _StatTile extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: selected ? color : AppColors.line, width: selected ? 1.4 : 1),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
@@ -310,8 +310,8 @@ class _StatTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600)),
-                    Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.1)),
+                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500)),
+                    Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.1)),
                   ],
                 ),
               ),
@@ -356,7 +356,7 @@ class _BranchMenu extends StatelessWidget {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 110),
-                  child: Text(label, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                  child: Text(label, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                 ),
                 const Icon(Icons.expand_more, size: 16, color: AppColors.muted),
               ],
@@ -394,7 +394,7 @@ class _FilterChip extends StatelessWidget {
             label,
             style: TextStyle(
               color: selected ? Colors.white : AppColors.ink,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               fontSize: 12,
             ),
           ),
@@ -430,7 +430,7 @@ class _JobCard extends StatelessWidget {
                 width: 46,
                 height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
                 child: const Icon(Icons.smartphone_rounded, color: AppColors.primary),
               ),
               const SizedBox(width: 10),
@@ -438,8 +438,8 @@ class _JobCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.serviceNo, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
-                    Text(item.customerName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(item.serviceNo, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                    Text(item.customerName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                     Text(item.deviceLabel, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                   ],
                 ),
@@ -454,9 +454,9 @@ class _JobCard extends StatelessWidget {
             children: [
               Icon(Icons.schedule, size: 14, color: item.overdue ? AppColors.danger : AppColors.warning),
               const SizedBox(width: 4),
-              Text(dueLabel(item.expectedReady), style: TextStyle(color: item.overdue ? AppColors.danger : AppColors.warning, fontSize: 12, fontWeight: FontWeight.w700)),
+              Text(dueLabel(item.expectedReady), style: TextStyle(color: item.overdue ? AppColors.danger : AppColors.warning, fontSize: 12, fontWeight: FontWeight.w600)),
               const Spacer(),
-              Text(item.nextAction, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+              Text(item.nextAction, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12)),
             ],
           ),
           if (showTechnician && item.technicianName != null) ...[
@@ -467,7 +467,7 @@ class _JobCard extends StatelessWidget {
             const SizedBox(height: 8),
             const Text(
               'Marked cannot repair. Entry stays open for handover.',
-              style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700),
+              style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w600),
             ),
           ],
         ],

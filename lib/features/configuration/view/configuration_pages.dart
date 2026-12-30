@@ -196,7 +196,7 @@ class _NumberingConfigPageState extends State<NumberingConfigPage> {
           const SizedBox(height: 4),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Include branch prefix', style: TextStyle(fontWeight: FontWeight.w700)),
+            title: const Text('Include branch prefix', style: TextStyle(fontWeight: FontWeight.w600)),
             value: _branch,
             activeThumbColor: AppColors.primary,
             onChanged: (value) => setState(() => _branch = value),
@@ -266,7 +266,7 @@ class _StickerConfigPageState extends State<StickerConfigPage> {
         children: [
           _FormCard(
             children: [
-              const Text('Preview', style: TextStyle(fontWeight: FontWeight.w800)),
+              const Text('Preview', style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               ServiceSticker(
                 config: draft,
@@ -387,7 +387,7 @@ class _LedgerConfigPageState extends State<LedgerConfigPage> {
               const SizedBox(height: 4),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Auto-generate bill at Collect & Bill', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: const Text('Auto-generate bill at Collect & Bill', style: TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: const Text('When off, an authorised user generates the bill manually.'),
                 value: draft.autoGenerateOnCollect,
                 activeThumbColor: AppColors.primary,
@@ -509,12 +509,12 @@ class _Record extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
           child: Row(
@@ -523,7 +523,7 @@ class _Record extends StatelessWidget {
                 width: 40,
                 height: 40,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
                 child: Icon(icon, color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 12),
@@ -531,7 +531,7 @@ class _Record extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                     const SizedBox(height: 2),
                     Text(subtitle, style: const TextStyle(color: AppColors.muted, height: 1.3)),
                   ],
@@ -562,7 +562,7 @@ class _FormCard extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       child: Padding(
@@ -583,13 +583,13 @@ class _Preview extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Next number', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+          const Text('Next number', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12)),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
         ],
       ),
     );
@@ -599,7 +599,7 @@ class _Preview extends StatelessWidget {
 Widget _toggle(String title, bool value, ValueChanged<bool> onChanged) {
   return SwitchListTile(
     contentPadding: EdgeInsets.zero,
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
     value: value,
     activeThumbColor: AppColors.primary,
     onChanged: onChanged,
@@ -621,7 +621,7 @@ Future<bool?> _popup(BuildContext context, {required String title, required List
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
                 const SizedBox(height: 16),
                 for (var i = 0; i < fields.length; i++) ...[
                   if (i > 0) const SizedBox(height: 14),
@@ -658,7 +658,7 @@ Widget _popupField(String label, Widget field) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
       const SizedBox(height: 6),
       field,
     ],

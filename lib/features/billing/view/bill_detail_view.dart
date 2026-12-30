@@ -90,7 +90,7 @@ class _BillDetailViewState extends State<BillDetailView> {
                         for (final payment in detail.bill.payments)
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text(money(payment.amount), style: const TextStyle(fontWeight: FontWeight.w800)),
+                            title: Text(money(payment.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
                             subtitle: Text('${payment.receivedBy} · ${formatDate(payment.at)}'),
                           ),
                       if (canCollect && detail.bill.outstanding > 0) ...[

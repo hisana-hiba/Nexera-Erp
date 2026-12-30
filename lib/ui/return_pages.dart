@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../core/model/collect_bill.dart';
@@ -197,7 +199,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
         children: [
           Text(
             widget.title.isEmpty ? 'Device' : widget.title,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
           const Text(
             'Warranty & return coverage',
@@ -210,7 +212,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
               children: [
                 const Text(
                   'Complaint coverage',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 NexCheckRow(
                   label: widget.complaint.isEmpty
@@ -242,7 +244,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
               children: [
                 const Text(
                   'Parts coverage',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 NexCheckRow(
                   label: 'Parts coverage',
@@ -269,7 +271,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
           NexCard(
             child: NexSelect(
               value: formatDate(DateTime.now()),
-              icon: Icons.calendar_today_outlined,
+              icon: NexIcons.calendarTodayOutlined,
             ),
           ),
           const SizedBox(height: 8),
@@ -279,12 +281,12 @@ class _WarrantyPageState extends State<WarrantyPage> {
               children: [
                 const Text(
                   'Covered until',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 NexSelect(
                   value: _complaintDays,
-                  icon: Icons.calendar_today_outlined,
+                  icon: NexIcons.calendarTodayOutlined,
                 ),
               ],
             ),
@@ -296,7 +298,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
               children: [
                 Text(
                   'Warranty notes',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 SizedBox(height: 6),
                 TextField(decoration: InputDecoration(hintText: 'Notes')),
@@ -320,8 +322,8 @@ class _WarrantyPageState extends State<WarrantyPage> {
                     Text(
                       _error!,
                       style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -343,7 +345,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
                           children: [
                             Text(
                               'No devices in Collect & Bill',
-                              style: TextStyle(fontWeight: FontWeight.w800),
+                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                             SizedBox(height: 4),
                             Text(
@@ -380,7 +382,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
                   children: [
                     Text(
                       device.code,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text(
                       device.label,
@@ -402,7 +404,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
               children: [
                 Text(
                   'No warranty items',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 SizedBox(height: 4),
                 Text(
@@ -476,7 +478,7 @@ class _WarrantyPageState extends State<WarrantyPage> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
               Checkbox(
@@ -731,7 +733,7 @@ class _ServiceReturnsPageState extends State<ServiceReturnsPage> {
               if (!host.mounted) return;
               nexOpenFull(host, NewReturnPage(initial: resolved));
             },
-            icon: const Icon(Icons.add, size: 16),
+            icon: const Icon(NexIcons.add, size: 16),
             label: const Text('Create'),
             style: FilledButton.styleFrom(minimumSize: const Size(0, 38)),
           ),
@@ -741,7 +743,7 @@ class _ServiceReturnsPageState extends State<ServiceReturnsPage> {
         children: [
           NexSelect(
             value: _branch.isEmpty ? 'Branch' : _branch,
-            icon: Icons.storefront_outlined,
+            icon: NexIcons.storefrontOutlined,
             onTap: () => nexPick(
               context,
               title: 'Branch',
@@ -783,8 +785,8 @@ class _ServiceReturnsPageState extends State<ServiceReturnsPage> {
             Text(
               _error!,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
               ),
             )
           else if (visible.isEmpty)
@@ -792,7 +794,7 @@ class _ServiceReturnsPageState extends State<ServiceReturnsPage> {
               'No returns match.',
               style: TextStyle(
                 color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             )
           else
@@ -855,14 +857,14 @@ class _ReturnCard extends StatelessWidget {
                     children: [
                       Text(
                         code,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       NexPill(status, tone: tone),
                     ],
                   ),
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   Text(
                     sub,
@@ -881,7 +883,7 @@ class _ReturnCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right),
+            const Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
           ],
         ),
       ),
@@ -1024,7 +1026,7 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
                   padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
                   child: Text(
                     'Select service entry',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                    style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontWeight: FontWeight.w600, fontSize: 20),
                   ),
                 ),
                 const Padding(
@@ -1042,22 +1044,22 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
                     decoration: InputDecoration(
                       hintText: 'Search name or number',
                       prefixIcon: const Icon(
-                        Icons.search,
+                        NexIcons.search,
                         color: AppColors.muted,
                       ),
                       filled: true,
-                      fillColor: const Color(0xFFF7F8FA),
+                      fillColor: AppColors.field,
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(color: AppColors.line),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(color: AppColors.line),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(color: AppColors.primary),
                       ),
                     ),
@@ -1083,8 +1085,8 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
         child: Text(
           _error!,
           style: const TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
+            color: AppColors.danger,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );
@@ -1093,13 +1095,13 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
       return const Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.inbox_outlined, size: 36, color: AppColors.muted),
+          Icon(NexIcons.inboxOutlined, size: 36, color: AppColors.muted),
           SizedBox(height: 8),
           Text(
             'No data',
             style: TextStyle(
               color: AppColors.muted,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -1115,7 +1117,7 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
         final current = widget.selected;
         final selected = current != null && sameReturnEntry(item, current);
         return Material(
-          color: selected ? const Color(0xFFF4F5F7) : Colors.white,
+          color: selected ? AppColors.fill : Colors.white,
           child: InkWell(
             onTap: () => Navigator.pop(context, item),
             child: Padding(
@@ -1129,7 +1131,7 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
                         Text(
                           returnEntryLabel(item),
                           style: const TextStyle(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             fontSize: 15,
                           ),
                         ),
@@ -1140,7 +1142,7 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
                             style: const TextStyle(
                               color: AppColors.muted,
                               fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -1148,7 +1150,7 @@ class _ReturnEntryPickerState extends State<_ReturnEntryPicker> {
                     ),
                   ),
                   Icon(
-                    selected ? Icons.check_rounded : Icons.chevron_right,
+                    selected ? NexIcons.checkRounded : NexIcons.chevronRight,
                     color: selected ? AppColors.primary : AppColors.muted,
                   ),
                 ],
@@ -1350,7 +1352,7 @@ class _NewReturnPageState extends State<NewReturnPage> {
         children: [
           const Text(
             'Service entry',
-            style: TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           if (_loading && _eligible.isEmpty && _selected == null)
@@ -1381,7 +1383,7 @@ class _NewReturnPageState extends State<NewReturnPage> {
                 'No completed devices are eligible for return.',
                 style: TextStyle(
                   color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -1392,7 +1394,7 @@ class _NewReturnPageState extends State<NewReturnPage> {
                 'Select a delivered service to create a return.',
                 style: TextStyle(
                   color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -1418,7 +1420,7 @@ class _NewReturnPageState extends State<NewReturnPage> {
                   'No original complaints on this device.',
                   style: TextStyle(
                     color: AppColors.muted,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 )
               else
@@ -1445,7 +1447,7 @@ class _NewReturnPageState extends State<NewReturnPage> {
                           issue.resolved
                               ? '${issue.text} · resolved'
                               : issue.text,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -1487,7 +1489,7 @@ class _NewReturnPageState extends State<NewReturnPage> {
                 hintText: 'Select or type a new return complaint',
                 suffixIcon: IconButton(
                   onPressed: _factsLoading ? null : _pickComplaint,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  icon: const Icon(NexIcons.keyboardArrowDownRounded, size: 16, color: AppColors.muted),
                 ),
               ),
             ),
@@ -1509,7 +1511,7 @@ class _NewReturnPageState extends State<NewReturnPage> {
                       children: [
                         const Text(
                           'Refund (optional)',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         Text(
                           _selected!.paidAmount > 0
@@ -1557,10 +1559,10 @@ class _CustomerCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Customer', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('Customer', style: TextStyle(fontWeight: FontWeight.w700)),
           Text(
             name.isEmpty ? 'Customer' : name,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           if (code.isNotEmpty)
             Text(code, style: const TextStyle(color: AppColors.muted)),
@@ -1598,11 +1600,11 @@ class _OriginalServiceCard extends StatelessWidget {
         children: [
           const Text(
             'Original service',
-            style: TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
           Text(
             selected.serviceNo.isEmpty ? 'Service' : selected.serviceNo,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           if (branch.isNotEmpty)
             Text(branch, style: const TextStyle(color: AppColors.muted)),
@@ -1648,11 +1650,11 @@ class _SelectedDeviceCard extends StatelessWidget {
         children: [
           const Text(
             'Selected device',
-            style: TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
           Text(
             itemNo.isEmpty ? selected.serviceNo : itemNo,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           Text(
             selected.deviceLabel.isEmpty ? 'Device' : selected.deviceLabel,
@@ -1672,13 +1674,13 @@ class _SelectedDeviceCard extends StatelessWidget {
             const SizedBox(height: 8),
             const Text(
               'Collected items',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
             for (final item in collected) Text(item),
           ],
           if (lines.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Text('Billed', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text('Billed', style: TextStyle(fontWeight: FontWeight.w600)),
             for (final line in lines)
               Text('${line.label} · ${money(line.amount)}'),
           ],
@@ -1757,8 +1759,8 @@ class _ReturnDetailPageState extends State<ReturnDetailPage> {
               child: Text(
                 _error!,
                 style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -1807,7 +1809,7 @@ class _ReturnFact extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               value.isEmpty ? '—' : value,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -1886,14 +1888,14 @@ class ReviewReturnPage extends StatelessWidget {
           NexCard(
             child: Row(
               children: [
-                const Icon(Icons.person_outline),
+                const Icon(NexIcons.personOutline),
                 const SizedBox(width: 8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       customer.isEmpty ? 'Customer' : customer,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -1907,7 +1909,7 @@ class ReviewReturnPage extends StatelessWidget {
               children: [
                 Text(
                   device.isEmpty ? 'Device' : device,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 Text(serviceNo),
                 Text(
@@ -1925,13 +1927,13 @@ class ReviewReturnPage extends StatelessWidget {
                 if (complaintDrafts.isEmpty)
                   Text(
                     complaint.isEmpty ? 'No complaint recorded' : complaint,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   )
                 else
                   for (final item in complaintDrafts)
                     Text(
                       '${item.text} · ${_returnWarrantyLabel(item.warrantyStatus)}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                 if (reason.isNotEmpty)
                   Text(reason, style: const TextStyle(color: AppColors.muted)),
@@ -1954,7 +1956,7 @@ class ReviewReturnPage extends StatelessWidget {
                   const Expanded(
                     child: Text(
                       'Returned spare',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
                   NexPill(condition, tone: NexTone.amber),
@@ -1969,12 +1971,12 @@ class ReviewReturnPage extends StatelessWidget {
                 const Expanded(
                   child: Text(
                     'Cash refund',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 Text(
                   money(amount),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -1986,7 +1988,7 @@ class ReviewReturnPage extends StatelessWidget {
               children: [
                 Text(
                   'Refund from',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 Text('Recorded on the return'),
               ],
@@ -1996,7 +1998,7 @@ class ReviewReturnPage extends StatelessWidget {
           const NexInfo('This return stays linked to the original service.'),
           NexLink(
             'Edit details',
-            icon: Icons.edit_outlined,
+            icon: NexIcons.editOutlined,
             onTap: () => Navigator.pop(context),
           ),
         ],

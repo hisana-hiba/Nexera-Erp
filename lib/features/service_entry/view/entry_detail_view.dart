@@ -92,7 +92,7 @@ class _EntryDetailViewState extends State<EntryDetailView> {
                                   Expanded(
                                     child: Text(
                                       item.model.name,
-                                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                                     ),
                                   ),
                                   StagePill(stage: item.device.stage),
@@ -160,7 +160,7 @@ class _EntryDetailViewState extends State<EntryDetailView> {
                         for (final event in detail.activities.take(12))
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text(event.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            title: Text(event.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                             subtitle: Text('${event.detail}\n${event.actor} · ${formatDate(event.at)}'),
                           ),
                       const SizedBox(height: 12),

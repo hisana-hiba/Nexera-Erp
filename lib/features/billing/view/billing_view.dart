@@ -82,7 +82,7 @@ class _BillingViewState extends State<BillingView> {
                             'Service billing',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
                           ),
                         ),
                         IconButton(
@@ -102,7 +102,7 @@ class _BillingViewState extends State<BillingView> {
                               ),
                               child: const Text(
                                 'Service Cash Only',
-                                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12),
+                                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12),
                               ),
                             ),
                           ),
@@ -139,7 +139,7 @@ class _BillingViewState extends State<BillingView> {
                       ),
                       if (recent.isNotEmpty) ...[
                         const SizedBox(height: 22),
-                        const Text('Recent service bills', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                        const Text('Recent service bills', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                         const SizedBox(height: 10),
                         for (final bill in recent) ...[
                           _RecentBill(detail: bill, onTap: () => _open(bill.bill.id)),
@@ -209,7 +209,7 @@ class _FeaturedBill extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
@@ -222,11 +222,11 @@ class _FeaturedBill extends StatelessWidget {
               onTap: onOpen,
               child: Text(
                 '${bill.billNo}  ·  ${detail.serviceNo}',
-                style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500),
               ),
             ),
               const SizedBox(height: 6),
-              Text(detail.customerName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              Text(detail.customerName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
               Text(device, style: const TextStyle(color: AppColors.muted)),
               const SizedBox(height: 14),
@@ -236,7 +236,7 @@ class _FeaturedBill extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(child: Text(line.label, style: const TextStyle(fontSize: 14))),
-                      Text(money(line.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(money(line.amount), style: const TextStyle(fontWeight: FontWeight.w500)),
                     ],
                   ),
                 ),
@@ -246,7 +246,7 @@ class _FeaturedBill extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(child: Text('${bill.taxName} (${(bill.taxRate * 100).toStringAsFixed(0)}%)', style: const TextStyle(fontSize: 14))),
-                      Text(money(bill.taxAmount), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(money(bill.taxAmount), style: const TextStyle(fontWeight: FontWeight.w500)),
                     ],
                   ),
                 ),
@@ -254,17 +254,17 @@ class _FeaturedBill extends StatelessWidget {
               Row(
                 children: [
                   const Expanded(
-                    child: Text('Outstanding Balance', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text('Outstanding Balance', style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                   Text(
                     money(bill.outstanding),
-                    style: const TextStyle(color: AppColors.primary, fontSize: 20, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: AppColors.primary, fontSize: 20, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
               if (canCollect) ...[
                 const SizedBox(height: 14),
-                const Text('Cash Received (Service Bill Only)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                const Text('Cash Received (Service Bill Only)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: cash,
@@ -305,7 +305,7 @@ class _RecentBill extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
@@ -319,26 +319,26 @@ class _RecentBill extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(detail.bill.billNo, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text(detail.bill.billNo, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 2),
                     Text(
                       '${detail.customerName} · ${detail.deviceLabels.isEmpty ? detail.serviceNo : detail.deviceLabels.first}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              Text(money(detail.bill.total), style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(money(detail.bill.total), style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
                 child: Text(
                   paid ? 'Paid' : 'Due',
-                  style: TextStyle(color: tone, fontSize: 12, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: tone, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ),
             ],

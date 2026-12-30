@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -91,12 +93,12 @@ class _CashCollectionPageState extends State<CashCollectionPage> {
         children: [
           const Text(
             'Outstanding service bills',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           NexSelect(
             value: _branch.isEmpty ? 'Branch' : _branch,
-            icon: Icons.storefront_outlined,
+            icon: NexIcons.storefrontOutlined,
             onTap: () => nexPick(
               context,
               title: 'Branch',
@@ -121,8 +123,8 @@ class _CashCollectionPageState extends State<CashCollectionPage> {
             Text(
               _error!,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
               ),
             )
           else if (visible.isEmpty)
@@ -130,7 +132,7 @@ class _CashCollectionPageState extends State<CashCollectionPage> {
               'No outstanding bills.',
               style: TextStyle(
                 color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             )
           else
@@ -165,15 +167,15 @@ class _CashCollectionPageState extends State<CashCollectionPage> {
             onTap: () => nexOpenFull(context, const CollectionHistoryPage()),
             child: const Row(
               children: [
-                Icon(Icons.receipt_long_outlined),
+                Icon(NexIcons.receiptLongOutlined),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Collection history',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-                Icon(Icons.chevron_right),
+                Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
               ],
             ),
           ),
@@ -233,8 +235,8 @@ class _CollectionHistoryPageState extends State<CollectionHistoryPage> {
           ? Text(
               _error!,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                color: AppColors.danger,
+                fontWeight: FontWeight.w500,
               ),
             )
           : _receipts.isEmpty
@@ -242,7 +244,7 @@ class _CollectionHistoryPageState extends State<CollectionHistoryPage> {
               'No receipts yet.',
               style: TextStyle(
                 color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             )
           : Column(
@@ -274,7 +276,7 @@ class _CollectionHistoryPageState extends State<CollectionHistoryPage> {
                                       ? 'Receipt'
                                       : receipt.voucherNo,
                                   style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
@@ -294,7 +296,7 @@ class _CollectionHistoryPageState extends State<CollectionHistoryPage> {
                           ),
                           Text(
                             money(receipt.amount),
-                            style: const TextStyle(fontWeight: FontWeight.w800),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
@@ -335,7 +337,7 @@ class _Due extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
                     device,
@@ -358,11 +360,11 @@ class _Due extends StatelessWidget {
                 ),
                 Text(
                   amount,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
-            const Icon(Icons.chevron_right),
+            const Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
           ],
         ),
       ),
@@ -505,10 +507,7 @@ class _CollectCashPageState extends State<CollectCashPage> {
                     children: [
                       Row(
                         children: [
-                          const CircleAvatar(
-                            backgroundColor: AppColors.soft,
-                            child: Icon(Icons.build, color: AppColors.primary),
-                          ),
+                          const NexIconBadge(NexIcons.build),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -517,7 +516,7 @@ class _CollectCashPageState extends State<CollectCashPage> {
                                 Text(
                                   'Service bill $_code',
                                   style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
@@ -537,21 +536,21 @@ class _CollectCashPageState extends State<CollectCashPage> {
                       ),
                       const SizedBox(height: 12),
                       _CashLine(
-                        Icons.receipt_long_outlined,
-                        const Color(0xFF4B5160),
+                        NexIcons.receiptLongOutlined,
+                        AppColors.inkSoft,
                         'Bill total',
                         money(_total),
                       ),
-                      const Divider(height: 16, color: Color(0xFFE7E9EF)),
+                      const Divider(height: 16, color: AppColors.line),
                       _CashLine(
-                        Icons.check_circle,
-                        const Color(0xFF16A34A),
+                        NexIcons.checkCircle,
+                        AppColors.success,
                         'Already paid',
                         money(_paid),
                       ),
-                      const Divider(height: 16, color: Color(0xFFE7E9EF)),
+                      const Divider(height: 16, color: AppColors.line),
                       _CashLine(
-                        Icons.account_balance_wallet_outlined,
+                        NexIcons.accountBalanceWalletOutlined,
                         AppColors.primary,
                         'Outstanding',
                         money(_outstanding),
@@ -565,8 +564,8 @@ class _CollectCashPageState extends State<CollectCashPage> {
                   Text(
                     _error!,
                     style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -577,9 +576,8 @@ class _CollectCashPageState extends State<CollectCashPage> {
                     children: [
                       const Text(
                         'Cash received',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                        style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -594,26 +592,26 @@ class _CollectCashPageState extends State<CollectCashPage> {
                         onChanged: (_) => setState(() {}),
                         style: const TextStyle(
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                         decoration: InputDecoration(
                           prefixText: '₹ ',
                           prefixStyle: const TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.ink,
                           ),
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: AppColors.field,
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                             borderSide: const BorderSide(
                               color: AppColors.primary,
                               width: 1.4,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                             borderSide: const BorderSide(
                               color: AppColors.primary,
                               width: 1.6,
@@ -647,14 +645,14 @@ class _CollectCashPageState extends State<CollectCashPage> {
                               style: TextStyle(
                                 color: AppColors.muted,
                                 fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                             Text(
                               money(_remain),
                               style: const TextStyle(
                                 fontSize: 20,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -681,7 +679,7 @@ class _CollectCashPageState extends State<CollectCashPage> {
                   },
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined),
+                      const Icon(NexIcons.calendarTodayOutlined),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -689,7 +687,7 @@ class _CollectCashPageState extends State<CollectCashPage> {
                           children: [
                             const Text(
                               'Date',
-                              style: TextStyle(fontWeight: FontWeight.w800),
+                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                             Text(
                               formatDate(_date),
@@ -701,7 +699,7 @@ class _CollectCashPageState extends State<CollectCashPage> {
                           ],
                         ),
                       ),
-                      const Icon(Icons.expand_more),
+                      const Icon(NexIcons.expandMore, size: 16, color: AppColors.muted),
                     ],
                   ),
                 ),
@@ -712,7 +710,7 @@ class _CollectCashPageState extends State<CollectCashPage> {
                     children: [
                       const Text(
                         'Notes (optional)',
-                        style: TextStyle(fontWeight: FontWeight.w800),
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 8),
                       TextField(
@@ -744,7 +742,7 @@ class _MoneyRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -762,8 +760,8 @@ class _CashCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE7E9EF)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.line),
       ),
       child: child,
     );
@@ -790,7 +788,7 @@ class _CashLine extends StatelessWidget {
       value,
       style: TextStyle(
         fontSize: 14,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: valueColor ?? AppColors.ink,
       ),
     );
@@ -801,7 +799,7 @@ class _CashLine extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
         ),
         amount,
@@ -894,10 +892,7 @@ class _ConfirmCollectionPageState extends State<ConfirmCollectionPage> {
           NexCard(
             child: Row(
               children: [
-                const CircleAvatar(
-                  backgroundColor: AppColors.soft,
-                  child: Icon(Icons.build, color: AppColors.primary),
-                ),
+                const NexIconBadge(NexIcons.build),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -905,7 +900,7 @@ class _ConfirmCollectionPageState extends State<ConfirmCollectionPage> {
                     children: [
                       Text(
                         widget.customer.isEmpty ? 'Customer' : widget.customer,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text('Service bill ${widget.code}'),
                       Text(
@@ -931,7 +926,7 @@ class _ConfirmCollectionPageState extends State<ConfirmCollectionPage> {
                 const Divider(),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.person_outline),
+                  leading: const Icon(NexIcons.personOutline),
                   title: const Text('Collected by'),
                   subtitle: Text(
                     collector.isEmpty ? 'Signed-in user' : collector,
@@ -939,7 +934,7 @@ class _ConfirmCollectionPageState extends State<ConfirmCollectionPage> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.calendar_today_outlined),
+                  leading: const Icon(NexIcons.calendarTodayOutlined),
                   title: const Text('Date'),
                   subtitle: Text(formatDate(widget.date ?? DateTime.now())),
                 ),
@@ -951,7 +946,7 @@ class _ConfirmCollectionPageState extends State<ConfirmCollectionPage> {
             alignment: Alignment.centerLeft,
             child: NexLink(
               'Edit amount',
-              icon: Icons.edit_outlined,
+              icon: NexIcons.editOutlined,
               onTap: () => Navigator.pop(context),
             ),
           ),
@@ -983,7 +978,7 @@ class _Band extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
           NexPill(value, tone: tone),
@@ -1128,7 +1123,7 @@ class _CashReceiptPageState extends State<CashReceiptPage> {
             context,
             'Receipt ${_receiptNo.isEmpty ? '' : _receiptNo} sent to printer.',
           ),
-          icon: const Icon(Icons.print_outlined),
+          icon: const Icon(NexIcons.printOutlined),
         ),
       ],
       footer: Row(
@@ -1157,15 +1152,15 @@ class _CashReceiptPageState extends State<CashReceiptPage> {
               'No bill is linked to this receipt.',
               style: TextStyle(
                 color: AppColors.primary,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             )
           : Column(
               children: [
                 const CircleAvatar(
                   radius: 28,
-                  backgroundColor: Color(0xFFDCFCE7),
-                  child: Icon(Icons.check, color: Color(0xFF16A34A), size: 32),
+                  backgroundColor: AppColors.successSoft,
+                  child: Icon(NexIcons.check, color: AppColors.success, size: 32),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -1174,14 +1169,14 @@ class _CashReceiptPageState extends State<CashReceiptPage> {
                       : 'Cash collected',
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   money(_amount),
                   style: const TextStyle(
                     fontSize: 32,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
@@ -1193,8 +1188,8 @@ class _CashReceiptPageState extends State<CashReceiptPage> {
                   Text(
                     _error!,
                     style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -1205,7 +1200,7 @@ class _CashReceiptPageState extends State<CashReceiptPage> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.receipt_long_outlined),
+                          const Icon(NexIcons.receiptLongOutlined),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(
@@ -1214,7 +1209,7 @@ class _CashReceiptPageState extends State<CashReceiptPage> {
                                 Text(
                                   _code.isEmpty ? 'Bill' : 'Bill $_code',
                                   style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
@@ -1254,7 +1249,7 @@ class _CashReceiptPageState extends State<CashReceiptPage> {
                     children: [
                       const Text(
                         'Payment history',
-                        style: TextStyle(fontWeight: FontWeight.w800),
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       if (_payments.isEmpty)
                         _MoneyRow('Cash', money(_amount))
@@ -1389,8 +1384,8 @@ class _CollectBillHandoverPageState extends State<CollectBillHandoverPage> {
         body: Text(
           _error!,
           style: const TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
+            color: AppColors.danger,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );
@@ -1567,7 +1562,7 @@ class _PaidHandoverViewState extends State<_PaidHandoverView> {
                         widget.serviceNo.isEmpty
                             ? _deviceLabel
                             : '${widget.serviceNo} · $_deviceLabel',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     const NexPill('Ready', tone: NexTone.green),
@@ -1586,12 +1581,12 @@ class _PaidHandoverViewState extends State<_PaidHandoverView> {
           NexCard(
             child: Row(
               children: [
-                const Icon(Icons.place_outlined),
+                const Icon(NexIcons.placeOutlined),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _rackLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -1606,12 +1601,12 @@ class _PaidHandoverViewState extends State<_PaidHandoverView> {
                     const Expanded(
                       child: Text(
                         'Service bill',
-                        style: TextStyle(fontWeight: FontWeight.w800),
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Text(
                       money(widget.bill.total),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -1626,9 +1621,9 @@ class _PaidHandoverViewState extends State<_PaidHandoverView> {
                 const Divider(),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.receipt_long_outlined),
+                  leading: const Icon(NexIcons.receiptLongOutlined),
                   title: const Text('View bill'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
                   onTap: () => nexOpenFull(
                     context,
                     BillDetailPage(
@@ -1639,9 +1634,9 @@ class _PaidHandoverViewState extends State<_PaidHandoverView> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.history),
+                  leading: const Icon(NexIcons.history),
                   title: const Text('Payment history'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(NexIcons.chevronRight, size: 16, color: AppColors.muted),
                   onTap: () => nexOpenFull(
                     context,
                     CashReceiptPage(
@@ -1662,7 +1657,7 @@ class _PaidHandoverViewState extends State<_PaidHandoverView> {
               children: [
                 const Text(
                   'Handover checklist',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 NexCheckRow(
                   label: _deviceLabel,
@@ -1690,7 +1685,7 @@ class _PaidHandoverViewState extends State<_PaidHandoverView> {
               children: [
                 const Text(
                   'Handover notes',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -1899,15 +1894,15 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                   Text(
                     _error!,
                     style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 _CashCard(
                   child: Row(
                     children: [
                       const _ReturnIcon(
-                        Icons.laptop_mac_outlined,
+                        NexIcons.laptopMacOutlined,
                         soft: true,
                         size: 44,
                       ),
@@ -1920,7 +1915,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                               _title,
                               style: const TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 height: 1.2,
                               ),
                             ),
@@ -1943,14 +1938,14 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                 ),
                 const SizedBox(height: 10),
                 _ReturnBlock(
-                  icon: Icons.note_add_outlined,
+                  icon: NexIcons.noteAddOutlined,
                   title: 'Diagnosis',
                   child: Text(
                     _diagnosis,
                     style: const TextStyle(
                       fontSize: 14,
                       height: 1.35,
-                      color: Color(0xFF4B5160),
+                      color: AppColors.inkSoft,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -1958,7 +1953,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                 const SizedBox(height: 10),
                 _ReturnBlock(
                   mark: const _ReturnIcon(
-                    Icons.circle_outlined,
+                    NexIcons.circleOutlined,
                     child: _CoinsGlyph(),
                   ),
                   title: 'Billing',
@@ -1973,7 +1968,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF3A4150),
+                                color: AppColors.inkSoft,
                               ),
                             ),
                           ),
@@ -1981,7 +1976,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                             money(_bill?.total ?? 0),
                             style: const TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -1991,7 +1986,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                         child: Divider(
                           height: 1,
                           thickness: 1,
-                          color: Color(0xFFE7E9EF),
+                          color: AppColors.line,
                         ),
                       ),
                       NexPill(
@@ -2003,7 +1998,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                 ),
                 const SizedBox(height: 10),
                 _ReturnBlock(
-                  icon: Icons.inventory_2_outlined,
+                  icon: NexIcons.inventory2Outlined,
                   title: 'Return items',
                   child: Column(
                     children: [
@@ -2011,7 +2006,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                         _context?.label ?? 'Device',
                         true,
                         () {},
-                        icon: Icons.laptop_mac_outlined,
+                        icon: NexIcons.laptopMacOutlined,
                       ),
                       for (final item in accessories) ...[
                         const Padding(
@@ -2019,7 +2014,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                           child: Divider(
                             height: 1,
                             thickness: 1,
-                            color: Color(0xFFE7E9EF),
+                            color: AppColors.line,
                           ),
                         ),
                         _ReturnCheck(
@@ -2029,7 +2024,7 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                             () => _returned[item.id] =
                                 !(_returned[item.id] ?? item.returned),
                           ),
-                          icon: Icons.inventory_2_outlined,
+                          icon: NexIcons.inventory2Outlined,
                         ),
                       ],
                     ],
@@ -2051,13 +2046,12 @@ class _ReturnUnrepairedPageState extends State<ReturnUnrepairedPage> {
                     children: [
                       const Row(
                         children: [
-                          _ReturnIcon(Icons.description_outlined),
+                          _ReturnIcon(NexIcons.descriptionOutlined),
                           SizedBox(width: 10),
                           Text(
                             'Notes',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
+                            style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 18,
+                              fontWeight: FontWeight.w600,
                               height: 1.2,
                             ),
                           ),
@@ -2093,15 +2087,15 @@ class _ReturnIcon extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: soft ? const Color(0xFFFFF1F4) : const Color(0xFFF4F2F4),
-        borderRadius: BorderRadius.circular(12),
+        color: soft ? AppColors.soft : AppColors.fill,
+        borderRadius: BorderRadius.circular(14),
       ),
       child:
           child ??
           Icon(
             icon,
             size: soft ? 22 : 18,
-            color: soft ? const Color(0xFF8A6170) : const Color(0xFF3A4150),
+            color: soft ? const Color(0xFF765761) : AppColors.inkSoft,
           ),
     );
   }
@@ -2120,7 +2114,7 @@ class _CoinsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final stroke = Paint()
-      ..color = const Color(0xFF3A4150)
+      ..color = AppColors.inkSoft
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.3;
     final w = size.width;
@@ -2136,7 +2130,7 @@ class _CoinsPainter extends CustomPainter {
       height: h * 0.38,
     );
     canvas.drawOval(back, stroke);
-    canvas.drawOval(front, Paint()..color = const Color(0xFFF4F2F4));
+    canvas.drawOval(front, Paint()..color = AppColors.fill);
     canvas.drawOval(front, stroke);
   }
 
@@ -2164,14 +2158,14 @@ class _ReturnBlock extends StatelessWidget {
         children: [
           Row(
             children: [
-              mark ?? _ReturnIcon(icon ?? Icons.circle_outlined),
+              mark ?? _ReturnIcon(icon ?? NexIcons.circleOutlined),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   title,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.2,
                   ),
                 ),
@@ -2206,7 +2200,7 @@ class _ReturnCheck extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
@@ -2218,17 +2212,17 @@ class _ReturnCheck extends StatelessWidget {
                 color: on ? AppColors.primary : Colors.white,
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(
-                  color: on ? AppColors.primary : const Color(0xFFD0D5DD),
+                  color: on ? AppColors.primary : AppColors.lineStrong,
                   width: 1.4,
                 ),
               ),
               child: on
-                  ? const Icon(Icons.check, size: 14, color: Colors.white)
+                  ? const Icon(NexIcons.check, size: 14, color: Colors.white)
                   : null,
             ),
             if (icon != null) ...[
               const SizedBox(width: 10),
-              Icon(icon, size: 18, color: const Color(0xFF4B5160)),
+              Icon(icon, size: 18, color: AppColors.inkSoft),
             ],
             const SizedBox(width: 10),
             Expanded(
@@ -2236,7 +2230,7 @@ class _ReturnCheck extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: strong ? 15 : 14,
-                  fontWeight: strong ? FontWeight.w700 : FontWeight.w600,
+                  fontWeight: strong ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ),
@@ -2383,14 +2377,14 @@ class _RequiredAdvanceSheetState extends State<_RequiredAdvanceSheet> {
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
                 'Payment method',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                style: TextStyle(fontFamily: AppTheme.displayFont, fontFeatures: AppTheme.lining, fontSize: 20, fontWeight: FontWeight.w600),
               ),
             ),
             for (final method in _methods)
               ListTile(
                 title: Text(method.name),
                 trailing: method.id == _methodId
-                    ? const Icon(Icons.check, color: AppColors.primary)
+                    ? const Icon(NexIcons.check, color: AppColors.primary)
                     : null,
                 onTap: () => Navigator.pop(sheetContext, method),
               ),
@@ -2452,7 +2446,7 @@ class _RequiredAdvanceSheetState extends State<_RequiredAdvanceSheet> {
               _limitExceeded
                   ? 'Credit limit exceeded'
                   : 'Full payment required',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
@@ -2474,7 +2468,7 @@ class _RequiredAdvanceSheetState extends State<_RequiredAdvanceSheet> {
             const SizedBox(height: 12),
             const Text(
               'Payment method',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             if (_loading)
@@ -2486,7 +2480,7 @@ class _RequiredAdvanceSheetState extends State<_RequiredAdvanceSheet> {
               NexSelect(
                 value: _methodName,
                 hint: 'Cash / bank',
-                icon: Icons.payments_outlined,
+                icon: NexIcons.paymentsOutlined,
                 onTap: _saving ? null : _pickMethod,
               ),
             if (_error != null) ...[
@@ -2494,8 +2488,8 @@ class _RequiredAdvanceSheetState extends State<_RequiredAdvanceSheet> {
               Text(
                 _error!,
                 style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
