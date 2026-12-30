@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/drafts.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/repository/erp_repository.dart';
@@ -45,7 +46,7 @@ class _EntryCreateViewState extends State<EntryCreateView> {
                 : Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                        padding: EdgeInsets.fromLTRB(NexLayout.gutter(context), 0, NexLayout.gutter(context), 8),
                         child: Row(
                           children: [
                             for (var i = 0; i < 4; i++)
@@ -64,7 +65,7 @@ class _EntryCreateViewState extends State<EntryCreateView> {
                       ),
                       Expanded(
                         child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          padding: NexLayout.pagePadding(context, top: 8, bottom: 16),
                           children: [
                             if (_model.error != null) ...[
                               ErrorBanner(message: _model.error!, onClose: _model.clearError),
@@ -359,7 +360,7 @@ class _DeviceEditor extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: TextField(
                 decoration: InputDecoration(labelText: field.required ? '${field.label} *' : field.label),
-                onChanged: (value) => draft.customFields[field.id] = value,
+                onChanged: (value) => draft.customFields[field.key] = value,
               ),
             ),
           const SizedBox(height: 8),

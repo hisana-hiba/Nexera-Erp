@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
@@ -8,6 +9,7 @@ import '../../../core/session/session_view_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../work/view/device_work_view.dart';
+import '../../../ui/request_pages.dart';
 import '../viewmodel/approvals_view_model.dart';
 
 class ApprovalsView extends StatefulWidget {
@@ -49,7 +51,8 @@ class _ApprovalsViewState extends State<ApprovalsView> {
               backgroundColor: AppColors.bg,
               title: const Text('Spare parts & requests'),
             ),
-      body: AnimatedBuilder(
+      body: PageFrame(
+        child: AnimatedBuilder(
         animation: _model,
         builder: (context, _) {
           if (_model.loading && _model.spares.isEmpty && _model.complaints.isEmpty) {
@@ -65,12 +68,12 @@ class _ApprovalsViewState extends State<ApprovalsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (widget.embedded)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: Text('Spare parts & requests', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(NexLayout.gutter(context), 14, NexLayout.gutter(context), 0),
+                  child: const Text('Spare parts & requests', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: EdgeInsets.fromLTRB(NexLayout.gutter(context), 12, NexLayout.gutter(context), 0),
                 child: TextField(
                   controller: _search,
                   onChanged: (_) => setState(() {}),
@@ -92,7 +95,7 @@ class _ApprovalsViewState extends State<ApprovalsView> {
                 height: 36,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: NexLayout.gutter(context)),
                   itemCount: chips.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
@@ -127,13 +130,14 @@ class _ApprovalsViewState extends State<ApprovalsView> {
               const SizedBox(height: 8),
               if (_model.error != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: EdgeInsets.fromLTRB(NexLayout.gutter(context), 8, NexLayout.gutter(context), 0),
                   child: ErrorBanner(message: _model.error!, onClose: _model.clearError),
                 ),
               Expanded(child: _body(user, showPurchase)),
             ],
           );
         },
+        ),
       ),
     );
   }
@@ -226,7 +230,7 @@ class _ApprovalsViewState extends State<ApprovalsView> {
       return EmptyState(title: empty, message: 'New requests will appear here.');
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: NexLayout.pagePadding(context, top: 8),
       children: [
         for (final child in children) ...[child, const SizedBox(height: 10)],
       ],
@@ -268,10 +272,17 @@ class _ApprovalsViewState extends State<ApprovalsView> {
 
   Future<void> _reviewSpare(SpareRequest item) async {
     if (item.status != SpareRequestStatus.pending) return;
+    if (!item.canApproveFromStock) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => BuySparePage(requests: [item])),
+      );
+      if (mounted) await _model.load();
+      return;
+    }
     final approve = await showConfirm(
       context,
       title: 'Approve spare',
-      message: 'Approve ${item.productName}? Stock will be fulfilled now. If stock is short it stays approved for purchase.',
+      message: 'Approve ${item.productName}? Stock will be fulfilled and added to the device.',
       confirm: 'Approve',
     );
     if (!mounted) return;

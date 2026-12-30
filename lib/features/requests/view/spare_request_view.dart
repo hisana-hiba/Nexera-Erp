@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/repository/erp_repository.dart';
 import '../../../core/theme/app_theme.dart';
@@ -55,7 +56,7 @@ class _SpareRequestViewState extends State<SpareRequestView> {
       appBar: AppBar(title: const Text('Request a part')),
       body: PageFrame(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: NexLayout.pagePadding(context, top: 8),
           children: [
             const StatusBanner(
               message: 'If branch stock is short, this also raises a purchase request linked to the device. Approval and fulfilment stay separate.',

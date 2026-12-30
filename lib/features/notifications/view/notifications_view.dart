@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/repository/erp_repository.dart';
 import '../../../core/theme/app_theme.dart';
@@ -55,7 +56,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                     message: 'Assignments, spare decisions, QC and due reminders show up here.',
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                    padding: NexLayout.pagePadding(context, top: 8, bottom: 28),
                     itemCount: _model.items.length,
                     itemBuilder: (context, index) {
                       final note = _model.items[index];

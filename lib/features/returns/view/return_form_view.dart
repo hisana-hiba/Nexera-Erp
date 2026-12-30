@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/drafts.dart';
 import '../../../core/repository/erp_repository.dart';
 import '../../../core/theme/app_theme.dart';
@@ -60,7 +61,7 @@ class _ReturnFormViewState extends State<ReturnFormView> {
             child: _model.loading
                 ? const LoadingBlock()
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                    padding: NexLayout.pagePadding(context, top: 8, bottom: 28),
                     children: [
                       if (_model.error != null) ...[
                         ErrorBanner(message: _model.error!, onClose: _model.clearError),

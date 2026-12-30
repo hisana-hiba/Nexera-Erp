@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of the device at service intake.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose device photos to attach to the service entry.</string>
 </dict>
 </plist>

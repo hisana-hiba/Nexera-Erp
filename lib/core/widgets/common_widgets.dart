@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../layout/responsive.dart';
 import '../model/entities.dart';
 import '../theme/app_theme.dart';
 import '../util/format.dart';
@@ -76,9 +77,14 @@ class StagePill extends StatelessWidget {
         color: StageStyle.background(stage),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        label ?? StageStyle.label(stage),
-        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: NexLayout.pillMaxWidth(context)),
+        child: Text(
+          label ?? StageStyle.label(stage),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }
@@ -108,13 +114,16 @@ class PrimaryButton extends StatelessWidget {
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
             )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-                Text(label),
-              ],
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
+                  Text(label, maxLines: 1),
+                ],
+              ),
             ),
     );
   }
@@ -136,13 +145,16 @@ class SecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return OutlinedButton(
       onPressed: onPressed,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-          Text(label),
-        ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
+            Text(label, maxLines: 1),
+          ],
+        ),
       ),
     );
   }
@@ -290,13 +302,15 @@ class InfoRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 5,
-            child: Text(label, style: const TextStyle(color: AppColors.muted, height: 1.3)),
+            child: Text(label, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, height: 1.3)),
           ),
           Expanded(
             flex: 7,
             child: Text(
               value,
               textAlign: TextAlign.right,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w700, height: 1.3),
             ),
           ),
@@ -350,12 +364,19 @@ class PageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 860),
-        child: child,
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cap = NexLayout.isWide(context) ? 860.0 : NexLayout.maxContentWidth(context);
+        final width = constraints.maxWidth < cap ? constraints.maxWidth : cap;
+        return Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: width,
+            height: constraints.maxHeight.isFinite ? constraints.maxHeight : null,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

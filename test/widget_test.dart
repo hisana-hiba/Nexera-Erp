@@ -14,7 +14,11 @@ import 'package:nexera_erp/ui/qc_pages.dart';
 void main() {
   test('taken subdomain can be used and a free subdomain cannot', () {
     final taken = SubdomainAvailability.fromJson({
-      'subdomain': {'value': 'acme', 'available': false, 'reason': 'SUBDOMAIN_TAKEN'},
+      'subdomain': {
+        'value': 'acme',
+        'available': false,
+        'reason': 'SUBDOMAIN_TAKEN',
+      },
     });
     final free = SubdomainAvailability.fromJson({
       'subdomain': {'value': 'acme', 'available': true},
@@ -24,15 +28,19 @@ void main() {
   });
 
   test('health live accepts an ok company host', () {
-    final live = DomainLiveStatus.fromJson(
-      {'status': 'ok'},
-      host: 'salna-nex.techowa.com',
-    );
+    final live = DomainLiveStatus.fromJson({
+      'status': 'ok',
+    }, host: 'salna-nex.techowa.com');
     expect(live.live, isTrue);
     expect(tenantHost('salna-nex.techowa.com'), 'salna-nex.techowa.com');
-    expect(tenantHost('https://salna-nex.techowa.com/api/v1'), 'salna-nex.techowa.com');
+    expect(
+      tenantHost('https://salna-nex.techowa.com/api/v1'),
+      'salna-nex.techowa.com',
+    );
     expect(tenantHost('nexcrest'), 'nexcrest.nexeraerp.com');
-    final down = DomainLiveStatus.fromJson({'status': 'down'}, host: 'missing.example.com');
+    final down = DomainLiveStatus.fromJson({
+      'status': 'down',
+    }, host: 'missing.example.com');
     expect(down.companyExists, isFalse);
   });
 
@@ -89,7 +97,9 @@ void main() {
     final store = MemorySessionStore()
       ..domain = 'nexcrest'
       ..token = 'token-1';
-    await tester.pumpWidget(buildApp(httpClient: _ScriptedClient(), sessionStore: store));
+    await tester.pumpWidget(
+      buildApp(httpClient: _ScriptedClient(), sessionStore: store),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Good morning,'), findsOneWidget);
@@ -101,7 +111,9 @@ void main() {
     final store = MemorySessionStore()
       ..domain = 'nexcrest'
       ..token = 'expired';
-    await tester.pumpWidget(buildApp(httpClient: _ScriptedClient(), sessionStore: store));
+    await tester.pumpWidget(
+      buildApp(httpClient: _ScriptedClient(), sessionStore: store),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Please sign in again'), findsOneWidget);
@@ -222,7 +234,10 @@ class _ScriptedClient extends http.BaseClient {
             }
           : {
               'success': false,
-              'error': {'code': 'TENANT_NOT_FOUND', 'message': 'Unknown workspace "$request.url.host"'},
+              'error': {
+                'code': 'TENANT_NOT_FOUND',
+                'message': 'Unknown workspace "$request.url.host"',
+              },
             };
       return _json(body, known ? 401 : 404);
     }
@@ -233,6 +248,7 @@ class _ScriptedClient extends http.BaseClient {
         'data': path.endsWith('/auth/login')
             ? {
                 'accessToken': 'token-1',
+                'refreshToken': 'refresh-1',
                 'user': _user,
               }
             : _user,

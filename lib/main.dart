@@ -7,5 +7,6 @@ import 'core/session/session_store.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await SharedPreferences.getInstance();
-  runApp(buildApp(sessionStore: PreferencesSessionStore(preferences)));
+  final sessionStore = await SecureSessionStore.open(preferences: preferences);
+  runApp(buildApp(sessionStore: sessionStore));
 }

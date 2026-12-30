@@ -22,19 +22,40 @@ List<Map<String, dynamic>> mapList(dynamic value) {
   }
   if (value is Map) {
     final map = Map<String, dynamic>.from(value);
-    for (final key in ['rows', 'items', 'results', 'records', 'data', 'products', 'consumables']) {
+    for (final key in [
+      'rows',
+      'items',
+      'results',
+      'records',
+      'data',
+      'entries',
+      'serviceEntries',
+      'products',
+      'consumables',
+      'deviceModels',
+      'models',
+      'criteria',
+      'qcCriteria',
+      'checks',
+      'requests',
+      'spareRequests',
+      'complaintRequests',
+      'customFields',
+    ]) {
       if (map[key] is List) return mapList(map[key]);
     }
   }
   return [];
 }
 
-String pick(Map<String, dynamic> json, List<String> keys, [String fallback = '']) {
+String pick(Map<String, dynamic> json, List<String> keys,
+    [String fallback = '']) {
   for (final key in keys) {
     if (!json.containsKey(key) || json[key] == null) continue;
     final value = json[key];
     if (value is Map) {
-      final nested = pick(asMap(value), const ['name', 'label', 'fullName', 'value', 'code'], '');
+      final nested = pick(asMap(value),
+          const ['name', 'label', 'fullName', 'value', 'code'], '');
       if (nested.isNotEmpty) return nested;
       continue;
     }
@@ -73,7 +94,13 @@ List<String> stringList(dynamic value) {
     return [
       for (final item in value)
         if (item is Map)
-          pick(asMap(item), const ['name', 'label', 'text', 'title'])
+          pick(asMap(item), const [
+            'deviceLabel',
+            'name',
+            'label',
+            'text',
+            'title',
+          ])
         else if ('$item'.trim().isNotEmpty)
           '$item'.trim(),
     ].where((item) => item.isNotEmpty).toList();

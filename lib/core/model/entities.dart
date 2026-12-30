@@ -80,7 +80,8 @@ class AppUser {
   final List<String> permissions;
   final List<String> serviceTypeIds;
 
-  bool can(String permission) => permissions.contains(permission);
+  bool can(String permission) =>
+      permissions.contains(permission) || permissions.contains('all:manage');
 
   bool canAny(Iterable<String> codes) => codes.any(can);
 
@@ -151,11 +152,49 @@ class CustomFieldDef {
     required this.id,
     required this.label,
     this.required = false,
-  });
+    this.fieldKey = '',
+    this.fieldType = 'TEXT',
+    List<String>? options,
+    this.isActive = true,
+  }) : options = options ?? [];
 
   final String id;
   String label;
   bool required;
+  String fieldKey;
+  String fieldType;
+  List<String> options;
+  bool isActive;
+
+  String get key => fieldKey.trim().isNotEmpty ? fieldKey.trim() : id;
+}
+
+CustomFieldDef customFieldFromJson(Map<String, dynamic> json) {
+  return CustomFieldDef(
+    id: pick(json, const ['id']),
+    label: pick(json, const ['label', 'name'], 'Field'),
+    required: boolOf(json['required'] ?? json['isRequired']),
+    fieldKey: pick(json, const ['fieldKey', 'key']),
+    fieldType: pick(json, const ['fieldType', 'type'], 'TEXT').toUpperCase(),
+    options: stringList(json['options']),
+    isActive: json['isActive'] == null ? true : boolOf(json['isActive']),
+  );
+}
+
+Map<String, String> customValuesFromJson(dynamic raw) {
+  if (raw is Map) {
+    return {
+      for (final entry in raw.entries)
+        if (entry.key.toString().trim().isNotEmpty)
+          entry.key.toString(): '${entry.value ?? ''}',
+    };
+  }
+  return {
+    for (final item in mapList(raw))
+      pick(item, const ['fieldKey', 'key', 'id', 'fieldId']): pick(item, const [
+        'value',
+      ]),
+  };
 }
 
 class DeviceModel {
@@ -165,6 +204,7 @@ class DeviceModel {
     required this.serviceTypeId,
     this.brand = '',
     this.brandId = '',
+    this.isActive = true,
   });
 
   final String id;
@@ -172,14 +212,27 @@ class DeviceModel {
   String serviceTypeId;
   String brand;
   String brandId;
+  bool isActive;
 }
 
 class ServicePrice {
-  ServicePrice({required this.id, required this.modelId, required this.labour});
+  ServicePrice({
+    required this.id,
+    required this.modelId,
+    required this.labour,
+    this.complaintId = '',
+    this.complaintName = '',
+    this.spare = 0,
+    this.branchId = '',
+  });
 
   final String id;
   String modelId;
   double labour;
+  String complaintId;
+  String complaintName;
+  double spare;
+  String branchId;
 }
 
 class CatalogProduct {
@@ -199,7 +252,14 @@ class CatalogProduct {
   double price;
   final Map<String, int> stockByBranch;
 
-  int stockAt(String branchId) => stockByBranch[branchId] ?? 0;
+  int stockAt(String branchId) {
+    if (branchId.isNotEmpty && stockByBranch.containsKey(branchId)) {
+      return stockByBranch[branchId] ?? 0;
+    }
+    if (stockByBranch.containsKey('')) return stockByBranch[''] ?? 0;
+    if (stockByBranch.length == 1) return stockByBranch.values.first;
+    return 0;
+  }
 }
 
 class StorageRack {
@@ -208,12 +268,20 @@ class StorageRack {
     required this.branchId,
     required this.name,
     List<String>? shelves,
+    this.capacity = 0,
+    this.used = 0,
+    this.free = 0,
+    this.isActive = true,
   }) : shelves = shelves ?? [];
 
   final String id;
   String branchId;
   String name;
   List<String> shelves;
+  int capacity;
+  int used;
+  int free;
+  bool isActive;
 }
 
 class NumberConfig {
@@ -221,17 +289,24 @@ class NumberConfig {
     this.prefix = 'SVC',
     this.nextNumber = 16,
     this.includeBranchPrefix = true,
+    this.padding = 4,
+    this.deviceMode = 'SUFFIX',
+    this.deviceSequenceStart = 1,
   });
 
   String prefix;
   int nextNumber;
   bool includeBranchPrefix;
+  int padding;
+  String deviceMode;
+  int deviceSequenceStart;
 
   String preview(Branch branch) {
     final head = includeBranchPrefix && (branch.documentPrefix ?? '').isNotEmpty
         ? '${branch.documentPrefix}-$prefix'
         : prefix;
-    return '$head-$nextNumber';
+    final width = padding < 0 ? 0 : (padding > 8 ? 8 : padding);
+    return '$head-${nextNumber.toString().padLeft(width, '0')}';
   }
 }
 
@@ -255,6 +330,26 @@ class StickerConfig {
   String footer;
 }
 
+class LedgerOption {
+  LedgerOption({required this.id, required this.name, this.code = ''});
+
+  final String id;
+  final String name;
+  final String code;
+
+  String get label => code.isEmpty ? name : '$code · $name';
+}
+
+class TaxGroupOption {
+  TaxGroupOption({required this.id, required this.name, this.rate = 0});
+
+  final String id;
+  final String name;
+  final double rate;
+
+  String get label => rate > 0 ? '$name ${rate.toStringAsFixed(0)}%' : name;
+}
+
 class LedgerConfig {
   LedgerConfig({
     this.serviceIncomeName = 'Service income',
@@ -266,7 +361,24 @@ class LedgerConfig {
     this.taxName = 'Output GST',
     this.taxRate = 0.18,
     this.autoGenerateOnCollect = false,
-  });
+    this.branchId = '',
+    this.serviceIncomeAccountId = '',
+    this.spareIncomeAccountId = '',
+    this.discountAccountId = '',
+    this.discountName = 'Discount allowed',
+    this.discountCode = '',
+    this.advanceAccountId = '',
+    this.taxGroupId = '',
+    List<LedgerOption>? serviceIncomeOptions,
+    List<LedgerOption>? spareIncomeOptions,
+    List<LedgerOption>? discountOptions,
+    List<LedgerOption>? advanceOptions,
+    List<TaxGroupOption>? taxGroups,
+  }) : serviceIncomeOptions = serviceIncomeOptions ?? [],
+       spareIncomeOptions = spareIncomeOptions ?? [],
+       discountOptions = discountOptions ?? [],
+       advanceOptions = advanceOptions ?? [],
+       taxGroups = taxGroups ?? [];
 
   String serviceIncomeName;
   String serviceIncomeCode;
@@ -277,6 +389,19 @@ class LedgerConfig {
   String taxName;
   double taxRate;
   bool autoGenerateOnCollect;
+  String branchId;
+  String serviceIncomeAccountId;
+  String spareIncomeAccountId;
+  String discountAccountId;
+  String discountName;
+  String discountCode;
+  String advanceAccountId;
+  String taxGroupId;
+  List<LedgerOption> serviceIncomeOptions;
+  List<LedgerOption> spareIncomeOptions;
+  List<LedgerOption> discountOptions;
+  List<LedgerOption> advanceOptions;
+  List<TaxGroupOption> taxGroups;
 
   String ledgerFor(ChargeKind kind) {
     switch (kind) {
@@ -299,6 +424,9 @@ class ActivityEvent {
     required this.actor,
     required this.at,
     this.deviceId,
+    this.outcome = '',
+    this.fromStageName = '',
+    this.toStageName = '',
   });
 
   final String id;
@@ -307,6 +435,11 @@ class ActivityEvent {
   final String detail;
   final String actor;
   final DateTime at;
+  final String outcome;
+  final String fromStageName;
+  final String toStageName;
+
+  bool get cantRepair => outcome.toUpperCase() == 'CANT_RESOLVE';
 }
 
 class DeviceComplaint {
@@ -316,6 +449,8 @@ class DeviceComplaint {
     this.resolved = false,
     this.unresolvedReason = '',
     this.addedFromRequest = false,
+    this.warrantyStatus = 'NONE',
+    this.price = 0,
   });
 
   final String id;
@@ -323,6 +458,25 @@ class DeviceComplaint {
   bool resolved;
   String unresolvedReason;
   bool addedFromRequest;
+  String warrantyStatus;
+  double price;
+}
+
+/// Accessory collected with the device and ticked back at handover.
+class CollectedAccessory {
+  CollectedAccessory({
+    required this.id,
+    required this.name,
+    this.note = '',
+    this.returned = false,
+    this.returnExceptionReason = '',
+  });
+
+  final String id;
+  final String name;
+  final String note;
+  bool returned;
+  String returnExceptionReason;
 }
 
 class WorkNote {
@@ -407,6 +561,10 @@ class SpareRequest {
     required this.createdAt,
     this.status = SpareRequestStatus.pending,
     this.note = '',
+    this.unitPrice = 0,
+    this.availableStock = 0,
+    this.purchasePrice = 0,
+    this.branchId = '',
     this.rejectionReason,
     this.reviewerRemark,
     this.purchaseRequestId,
@@ -420,6 +578,10 @@ class SpareRequest {
   final String productId;
   final String productName;
   final int qty;
+  final double unitPrice;
+  final int availableStock;
+  final double purchasePrice;
+  final String branchId;
   SpareRequestStatus status;
   final String requestedById;
   final String requestedByName;
@@ -431,6 +593,8 @@ class SpareRequest {
   final String serviceNo;
   final String deviceLabel;
   final List<DecisionRecord> history;
+
+  bool get canApproveFromStock => availableStock >= (qty <= 0 ? 1 : qty);
 }
 
 class ComplaintRequest {
@@ -445,6 +609,9 @@ class ComplaintRequest {
     this.status = ComplaintRequestStatus.pending,
     this.serviceNo = '',
     this.deviceLabel = '',
+    this.branchId = '',
+    this.customerName = '',
+    this.entryNo = '',
     List<DecisionRecord>? history,
   }) : history = history ?? [];
 
@@ -459,6 +626,9 @@ class ComplaintRequest {
   String? reviewerRemark;
   final String serviceNo;
   final String deviceLabel;
+  final String branchId;
+  final String customerName;
+  final String entryNo;
   final List<DecisionRecord> history;
 }
 
@@ -491,12 +661,26 @@ class QcCheck {
     required this.label,
     this.passed,
     this.remark = '',
+    this.isGate = false,
   });
 
   final String id;
   final String label;
   bool? passed;
   String remark;
+  final bool isGate;
+}
+
+class QcChecklistData {
+  QcChecklistData({
+    required this.checks,
+    this.observation = '',
+    this.gatePassed = false,
+  });
+
+  final List<QcCheck> checks;
+  final String observation;
+  final bool gatePassed;
 }
 
 class QcSubmission {
@@ -517,6 +701,22 @@ class QcSubmission {
   final List<QcCheck> checks;
 }
 
+class DevicePhoto {
+  const DevicePhoto({required this.id, this.fileName = '', this.mimeType = ''});
+
+  final String id;
+  final String fileName;
+  final String mimeType;
+}
+
+DevicePhoto devicePhotoFromJson(Map<String, dynamic> json) {
+  return DevicePhoto(
+    id: pick(json, const ['id', 'photoId']),
+    fileName: pick(json, const ['fileName', 'name', 'filename']),
+    mimeType: pick(json, const ['mimeType', 'contentType']),
+  );
+}
+
 class ServiceDevice {
   ServiceDevice({
     required this.id,
@@ -530,9 +730,14 @@ class ServiceDevice {
     this.spareEstimate = 0,
     this.inWarranty = false,
     this.warrantyNote = '',
+    this.warrantyPeriodValue,
+    this.warrantyPeriodUnit = '',
     this.diagnosis = '',
     this.assignmentKind = AssignmentKind.initial,
+    this.securityType = '',
+    this.securityValue = '',
     List<String>? accessories,
+    List<CollectedAccessory>? collectedAccessories,
     Map<String, String>? customValues,
     List<DeviceComplaint>? complaints,
     List<WorkNote>? notes,
@@ -540,14 +745,17 @@ class ServiceDevice {
     List<QcCheck>? qcDraft,
     List<QcSubmission>? qcHistory,
     List<ActivityEvent>? activity,
+    List<DevicePhoto>? photos,
   }) : accessories = accessories ?? [],
+       collectedAccessories = collectedAccessories ?? [],
        customValues = customValues ?? {},
        complaints = complaints ?? [],
        notes = notes ?? [],
        charges = charges ?? [],
        qcDraft = qcDraft ?? [],
        qcHistory = qcHistory ?? [],
-       activity = activity ?? [];
+       activity = activity ?? [],
+       photos = photos ?? [];
 
   final String id;
   final String entryId;
@@ -560,14 +768,21 @@ class ServiceDevice {
   double spareEstimate;
   bool inWarranty;
   String warrantyNote;
+  int? warrantyPeriodValue;
+  String warrantyPeriodUnit;
   String diagnosis;
   AssignmentKind assignmentKind;
+  String securityType;
+  String securityValue;
   bool cantRepair = false;
   String cantRepairExplanation = '';
+  String cantRepairFromStage = '';
+  String cantRepairToStage = '';
   String? rackId;
   String? shelf;
   String? rejectionReason;
   final List<String> accessories;
+  final List<CollectedAccessory> collectedAccessories;
   final Map<String, String> customValues;
   final List<DeviceComplaint> complaints;
   final List<WorkNote> notes;
@@ -575,6 +790,7 @@ class ServiceDevice {
   final List<QcCheck> qcDraft;
   final List<QcSubmission> qcHistory;
   final List<ActivityEvent> activity;
+  final List<DevicePhoto> photos;
 
   bool get isTerminal =>
       stage == DeviceStage.completed || stage == DeviceStage.cancelled;
@@ -642,6 +858,13 @@ class BillTaxRow {
   final double taxAmount;
 }
 
+class BillTaxComponent {
+  const BillTaxComponent({required this.name, required this.amount});
+
+  final String name;
+  final double amount;
+}
+
 class BillLine {
   BillLine({
     required this.label,
@@ -662,6 +885,7 @@ class BillLine {
     this.warrantyPeriodUnit = '',
     this.warrantyValidFrom,
     this.warrantyValidUntil,
+    this.components = const [],
   });
 
   factory BillLine.fromJson(Map<String, dynamic> json) =>
@@ -685,6 +909,7 @@ class BillLine {
   final String warrantyPeriodUnit;
   final DateTime? warrantyValidFrom;
   final DateTime? warrantyValidUntil;
+  final List<BillTaxComponent> components;
 }
 
 class ServiceBill {
@@ -788,12 +1013,18 @@ class ServiceBill {
   double get total => apiTotal ?? (taxable + taxAmount);
 
   double get paid {
-    if (apiPaid != null) return apiPaid!;
+    final collected =
+        apiPaid ??
+        payments.fold<double>(0, (sum, payment) => sum + payment.amount);
+    final settled = collected + advanceApplied;
+    if (apiPaid != null || advanceApplied > 0.009 || payments.isNotEmpty) {
+      return settled < 0 ? 0 : settled;
+    }
     if (apiOutstanding != null && apiTotal != null) {
       final value = apiTotal! - apiOutstanding!;
       return value < 0 ? 0 : value;
     }
-    return payments.fold(0, (sum, payment) => sum + payment.amount);
+    return 0;
   }
 
   double get outstanding {
@@ -990,12 +1221,20 @@ DeviceStage stageFrom(dynamic value) {
   }
   final text = '${value ?? ''}'.toUpperCase().replaceAll(RegExp(r'[^A-Z]'), '');
   if (text.contains('CANCEL')) return DeviceStage.cancelled;
-  if (text.contains('COMPLETE') || text.contains('DELIVER'))
-    return DeviceStage.completed;
+  if (text.contains('CANTREPAIR') ||
+      text.contains('CANNOTREPAIR') ||
+      text.contains('UNREPAIRABLE')) {
+    return DeviceStage.collectBill;
+  }
   if (text.contains('COLLECT') ||
       text.contains('HANDOVER') ||
       text.contains('DELIVERY')) {
     return DeviceStage.collectBill;
+  }
+  if (text.contains('COMPLETE') ||
+      text.contains('DELIVER') ||
+      text.contains('CLOSED')) {
+    return DeviceStage.completed;
   }
   if (text.contains('RACK') || text.contains('READY'))
     return DeviceStage.readyRack;
@@ -1047,6 +1286,18 @@ EntryStatus entryStatusFrom(dynamic value, {bool cancelled = false}) {
   return EntryStatus.open;
 }
 
+bool deviceStatusClosed(dynamic value) {
+  final text = '${value ?? ''}'.toUpperCase();
+  if (text.contains('CANT') ||
+      text.contains('CANCEL') ||
+      text.contains('DELIVERY')) {
+    return false;
+  }
+  return text.contains('DELIVER') ||
+      text.contains('COMPLETE') ||
+      text.contains('CLOSE');
+}
+
 String entryStatusLabel(EntryStatus status) {
   switch (status) {
     case EntryStatus.open:
@@ -1067,6 +1318,21 @@ SpareRequestStatus spareStatusFrom(dynamic value) {
   if (text.contains('FULFIL')) return SpareRequestStatus.fulfilled;
   if (text.contains('APPROV')) return SpareRequestStatus.approved;
   return SpareRequestStatus.pending;
+}
+
+String spareStatusLabel(SpareRequestStatus status) {
+  switch (status) {
+    case SpareRequestStatus.pending:
+      return 'Awaiting approval';
+    case SpareRequestStatus.approved:
+      return 'Approved';
+    case SpareRequestStatus.fulfilled:
+      return 'Fulfilled · issued';
+    case SpareRequestStatus.rejected:
+      return 'Rejected';
+    case SpareRequestStatus.cancelled:
+      return 'Cancelled';
+  }
 }
 
 ComplaintRequestStatus complaintStatusFrom(dynamic value) {
@@ -1225,12 +1491,7 @@ ServiceType serviceTypeFromJson(Map<String, dynamic> json) {
     accessoryTemplates: stringList(accessories),
     qcTemplates: stringList(qc),
     customFields: [
-      for (final item in mapList(fields))
-        CustomFieldDef(
-          id: pick(item, const ['id']),
-          label: pick(item, const ['label', 'name'], 'Field'),
-          required: boolOf(item['required'] ?? item['isRequired']),
-        ),
+      for (final item in mapList(fields)) customFieldFromJson(item),
     ],
   );
 }
@@ -1239,24 +1500,60 @@ DeviceModel modelFromJson(Map<String, dynamic> json) {
   return DeviceModel(
     id: pick(json, const ['id']),
     name: pick(json, const ['name', 'modelName'], 'Device'),
-    serviceTypeId: pick(json, const ['serviceTypeId', 'typeId']),
-    brand: pick(json, const ['brand', 'brandName']),
-    brandId: pick(json, const ['brandId']),
+    serviceTypeId: pick(json, const [
+      'serviceTypeId',
+      'typeId',
+    ], pick(asMap(json['serviceType']), const ['id'])),
+    brand: pick(json, const ['brandName', 'brand']),
+    brandId: pick(json, const [
+      'brandId',
+    ], pick(asMap(json['brand']), const ['id'])),
+    isActive: json['isActive'] == null ? true : boolOf(json['isActive']),
   );
 }
 
 ServicePrice priceFromJson(Map<String, dynamic> json) {
   return ServicePrice(
-    id: pick(json, const ['id']),
+    id: pick(json, const ['id', 'priceId']),
     modelId: pick(json, const ['modelId', 'deviceModelId']),
     labour: numOf(
-      json['labour'] ??
+      json['serviceAmount'] ??
+          json['labour'] ??
           json['labor'] ??
           json['amount'] ??
           json['price'] ??
-          json['serviceCharge'],
+          json['serviceCharge'] ??
+          json['globalServiceAmount'],
     ),
+    complaintId: pick(json, const ['complaintId']),
+    complaintName: pick(json, const ['complaintName', 'complaint']),
+    spare: numOf(json['spareAmount'] ?? json['globalSpareAmount']),
+    branchId: pick(json, const ['branchId']),
   );
+}
+
+List<ServicePrice> pricesFromOverview(dynamic data) {
+  final prices = <ServicePrice>[];
+  for (final row in mapList(data)) {
+    final modelId = pick(row, const ['modelId', 'id']);
+    final complaints = mapList(row['complaints'] ?? row['rows']);
+    if (complaints.isEmpty) {
+      final price = priceFromJson(row);
+      if (price.modelId.isEmpty) price.modelId = modelId;
+      prices.add(price);
+      continue;
+    }
+    for (final complaint in complaints) {
+      prices.add(
+        priceFromJson({
+          ...complaint,
+          'modelId': modelId,
+          if (row['branchId'] != null) 'branchId': row['branchId'],
+        }),
+      );
+    }
+  }
+  return prices;
 }
 
 CatalogProduct productFromJson(Map<String, dynamic> json) {
@@ -1313,51 +1610,210 @@ CatalogProduct productFromJson(Map<String, dynamic> json) {
   );
 }
 
+List<String> rackShelfLabels(Map<String, dynamic> json) {
+  final shelves = json['shelves'] ?? json['shelfNames'] ?? json['slots'];
+  final parsed = shelves is List
+      ? [
+          for (final item in shelves)
+            if (item is Map)
+              pick(asMap(item), const ['name', 'label', 'shelf'])
+            else
+              '$item',
+        ].where((item) => item.trim().isNotEmpty).toList()
+      : stringList(shelves);
+  return parsed;
+}
+
 StorageRack rackFromJson(Map<String, dynamic> json) {
-  final shelves = json['shelves'];
+  final capacity = intOf(json['capacity']);
+  final used = intOf(json['used']);
+  final free = json.containsKey('free')
+      ? intOf(json['free'])
+      : (capacity - used).clamp(0, capacity).toInt();
   return StorageRack(
     id: pick(json, const ['id']),
     branchId: pick(json, const ['branchId']),
     name: pick(json, const ['name'], 'Rack'),
-    shelves: shelves is List
-        ? [
-            for (final item in shelves)
-              if (item is Map)
-                pick(asMap(item), const ['name', 'label'])
-              else
-                '$item',
-          ].where((item) => item.isNotEmpty).toList()
-        : stringList(shelves),
+    shelves: rackShelfLabels(json),
+    capacity: capacity > 0 ? capacity : rackShelfLabels(json).length,
+    used: used,
+    free: free,
+    isActive: json['isActive'] == null ? true : boolOf(json['isActive']),
   );
 }
 
 NumberConfig numberConfigFromJson(Map<String, dynamic> json) {
+  final mode = pick(json, const ['deviceMode']).toUpperCase();
+  final suffix = mode.isEmpty
+      ? boolOf(json['includeBranchPrefix'] ?? json['useBranchPrefix'] ?? true)
+      : mode != 'SERIES';
   return NumberConfig(
     prefix: pick(json, const ['prefix', 'servicePrefix'], 'SVC'),
     nextNumber: intOf(
-      json['nextNumber'] ?? json['next'] ?? json['sequence'] ?? 1,
+      json['sequenceStart'] ??
+          json['nextNumber'] ??
+          json['next'] ??
+          json['sequence'] ??
+          1,
     ),
-    includeBranchPrefix: boolOf(
-      json['includeBranchPrefix'] ?? json['useBranchPrefix'] ?? true,
-    ),
+    includeBranchPrefix: suffix,
+    padding: intOf(json['padding'] ?? 4),
+    deviceMode: mode.isEmpty ? (suffix ? 'SUFFIX' : 'SERIES') : mode,
+    deviceSequenceStart: intOf(json['deviceSequenceStart'] ?? 1),
   );
+}
+
+bool _stickerFieldVisible(
+  List<Map<String, dynamic>> fields,
+  List<String> keys,
+  bool fallback,
+) {
+  for (final field in fields) {
+    final key = pick(field, const ['key']).toLowerCase();
+    if (keys.contains(key)) {
+      return field.containsKey('visible') ? boolOf(field['visible']) : fallback;
+    }
+  }
+  return fallback;
 }
 
 StickerConfig stickerFromJson(Map<String, dynamic> json) {
   bool flag(String key, bool fallback) =>
       json.containsKey(key) ? boolOf(json[key]) : fallback;
+  final fields = mapList(json['fields']);
+  var footer = pick(json, const ['footer'], '');
+  if (footer.isEmpty) {
+    for (final field in fields) {
+      final key = pick(field, const ['key']).toLowerCase();
+      if (key == 'footer' || key == 'note' || key == 'custom') {
+        footer = pick(field, const ['label', 'text']);
+        break;
+      }
+    }
+  }
+  if (fields.isEmpty) {
+    return StickerConfig(
+      showServiceNo: flag('showServiceNo', true),
+      showCustomer: flag('showCustomer', true),
+      showDevice: flag('showDevice', true),
+      showBranch: flag('showBranch', true),
+      showDate: flag('showDate', true),
+      showBarcode: flag('showBarcode', true),
+      footer: footer.isEmpty ? 'Handle with care' : footer,
+    );
+  }
   return StickerConfig(
-    showServiceNo: flag('showServiceNo', true),
-    showCustomer: flag('showCustomer', true),
-    showDevice: flag('showDevice', true),
-    showBranch: flag('showBranch', true),
-    showDate: flag('showDate', true),
-    showBarcode: flag('showBarcode', true),
-    footer: pick(json, const ['footer'], 'Handle with care'),
+    showServiceNo: _stickerFieldVisible(fields, const [
+      'serviceno',
+      'entryno',
+      'servicenumber',
+      'jobno',
+    ], true),
+    showCustomer: _stickerFieldVisible(fields, const [
+      'customer',
+      'customername',
+    ], true),
+    showDevice: _stickerFieldVisible(fields, const [
+      'device',
+      'devicename',
+      'model',
+    ], true),
+    showBranch: _stickerFieldVisible(fields, const [
+      'branch',
+      'branchname',
+    ], true),
+    showDate: _stickerFieldVisible(fields, const [
+      'date',
+      'receiveddate',
+      'entrydate',
+    ], true),
+    showBarcode: _stickerFieldVisible(fields, const [
+      'barcode',
+      'qr',
+      'code',
+    ], pick(json, const ['codeType']).isNotEmpty),
+    footer: footer.isEmpty ? 'Handle with care' : footer,
   );
 }
 
+List<LedgerOption> _ledgerOptions(dynamic value) {
+  return [
+    for (final row in mapList(value))
+      LedgerOption(
+        id: pick(row, const ['id']),
+        name: pick(row, const ['name', 'label'], 'Account'),
+        code: pick(row, const ['code']),
+      ),
+  ].where((row) => row.id.isNotEmpty).toList();
+}
+
+Map<String, dynamic> _ledgerByPurpose(
+  List<Map<String, dynamic>> ledgers,
+  String purpose,
+) {
+  for (final row in ledgers) {
+    if (pick(row, const ['purpose']).toUpperCase() == purpose) return row;
+  }
+  return {};
+}
+
 LedgerConfig ledgerFromJson(Map<String, dynamic> json) {
+  final ledgers = mapList(json['ledgers']);
+  if (ledgers.isNotEmpty) {
+    final service = _ledgerByPurpose(ledgers, 'SERVICE');
+    final spare = _ledgerByPurpose(ledgers, 'SERVICE_PARTS');
+    final discount = _ledgerByPurpose(ledgers, 'SERVICE_DISCOUNT_ALLOWED');
+    final advance = _ledgerByPurpose(ledgers, 'SERVICE_ADVANCE');
+    final taxGroups = [
+      for (final row in mapList(json['taxGroups']))
+        TaxGroupOption(
+          id: pick(row, const ['id']),
+          name: pick(row, const ['name'], 'Tax'),
+          rate: numOf(row['rate']),
+        ),
+    ].where((row) => row.id.isNotEmpty).toList();
+    final taxGroupId = pick(json, const ['defaultServiceTaxGroupId']);
+    TaxGroupOption? tax;
+    for (final group in taxGroups) {
+      if (group.id == taxGroupId) tax = group;
+    }
+    tax ??= taxGroups.isEmpty ? null : taxGroups.first;
+    return LedgerConfig(
+      branchId: pick(json, const ['branchId']),
+      serviceIncomeAccountId: pick(service, const ['accountId']),
+      serviceIncomeName: pick(service, const [
+        'accountName',
+        'label',
+      ], 'Service income'),
+      serviceIncomeCode: pick(service, const ['accountName', 'label'], ''),
+      spareIncomeAccountId: pick(spare, const ['accountId']),
+      spareIncomeName: pick(spare, const [
+        'accountName',
+        'label',
+      ], 'Spare parts income'),
+      spareIncomeCode: pick(spare, const ['accountName', 'label'], ''),
+      discountAccountId: pick(discount, const ['accountId']),
+      discountName: pick(discount, const [
+        'accountName',
+        'label',
+      ], 'Discount allowed'),
+      discountCode: pick(discount, const ['accountName', 'label'], ''),
+      advanceAccountId: pick(advance, const ['accountId']),
+      cashName: pick(advance, const [
+        'accountName',
+        'label',
+      ], 'Customer advances'),
+      cashCode: pick(advance, const ['accountName', 'label'], ''),
+      taxGroupId: tax?.id ?? taxGroupId,
+      taxName: tax?.name ?? 'Tax',
+      taxRate: tax?.rate ?? 0,
+      serviceIncomeOptions: _ledgerOptions(service['options']),
+      spareIncomeOptions: _ledgerOptions(spare['options']),
+      discountOptions: _ledgerOptions(discount['options']),
+      advanceOptions: _ledgerOptions(advance['options']),
+      taxGroups: taxGroups,
+    );
+  }
   final service = asMap(json['serviceIncome'] ?? json['service']);
   final spare = asMap(json['spareIncome'] ?? json['spare']);
   final cash = asMap(json['cash']);
@@ -1385,14 +1841,25 @@ LedgerConfig ledgerFromJson(Map<String, dynamic> json) {
   );
 }
 
+const _activityOutcomeLabels = {
+  'DEFAULT': 'Moved on',
+  'ACCEPT': 'Accepted the job',
+  'REJECT': 'Rejected',
+  'RESOLVED': 'Marked repaired',
+  'CANT_RESOLVE': 'Could not repair',
+  'PASS': 'Passed QC',
+  'FAIL': 'Failed QC',
+};
+
 ActivityEvent activityFromJson(Map<String, dynamic> json) {
   final actor = asMap(
     json['actor'] ?? json['user'] ?? json['performedBy'] ?? json['createdBy'],
   );
-  final from = pick(json, const ['fromStage', 'from']);
-  final to = pick(json, const ['toStage', 'to']);
+  final from = pick(json, const ['fromStageName', 'fromStage', 'from']);
+  final to = pick(json, const ['toStageName', 'toStage', 'to']);
+  final outcome = pick(json, const ['outcome']).toUpperCase();
   final stage = [from, to].where((part) => part.isNotEmpty).join(' → ');
-  final title = pick(json, const [
+  var title = pick(json, const [
     'title',
     'summary',
     'action',
@@ -1402,6 +1869,10 @@ ActivityEvent activityFromJson(Map<String, dynamic> json) {
     'kind',
     'type',
   ], 'Update');
+  final outcomeLabel = _activityOutcomeLabels[outcome];
+  if (outcomeLabel != null) {
+    title = to.isEmpty ? outcomeLabel : '$outcomeLabel → $to';
+  }
   var detail = pick(json, const [
     'detail',
     'description',
@@ -1411,7 +1882,7 @@ ActivityEvent activityFromJson(Map<String, dynamic> json) {
     'message',
   ]);
   if (detail == title) detail = '';
-  if (stage.isNotEmpty && !detail.contains(stage)) {
+  if (outcomeLabel == null && stage.isNotEmpty && !detail.contains(stage)) {
     detail = detail.isEmpty ? stage : '$detail\n$stage';
   }
   return ActivityEvent(
@@ -1438,7 +1909,28 @@ ActivityEvent activityFromJson(Map<String, dynamic> json) {
     deviceId: pick(json, const ['deviceId', 'itemId', 'serviceItemId']).isEmpty
         ? null
         : pick(json, const ['deviceId', 'itemId', 'serviceItemId']),
+    outcome: outcome,
+    fromStageName: from,
+    toStageName: to,
   );
+}
+
+void applyCantRepairActivity(
+  ServiceDevice device,
+  Iterable<ActivityEvent> events,
+) {
+  for (final event in events) {
+    if (!event.cantRepair) continue;
+    device.cantRepair = true;
+    final note = event.detail.trim();
+    if (note.isNotEmpty) device.cantRepairExplanation = note;
+    if (event.fromStageName.trim().isNotEmpty) {
+      device.cantRepairFromStage = event.fromStageName.trim();
+    }
+    if (event.toStageName.trim().isNotEmpty) {
+      device.cantRepairToStage = event.toStageName.trim();
+    }
+  }
 }
 
 DeviceComplaint complaintFromJson(Map<String, dynamic> json) {
@@ -1453,6 +1945,18 @@ DeviceComplaint complaintFromJson(Map<String, dynamic> json) {
     resolved: boolOf(json['resolved'] ?? json['isResolved']),
     unresolvedReason: pick(json, const ['note', 'notes', 'unresolvedReason']),
     addedFromRequest: boolOf(json['addedFromRequest'] ?? json['fromRequest']),
+    warrantyStatus: pick(json, const ['warrantyStatus'], 'NONE'),
+    price: numOf(json['price'] ?? json['amount'] ?? json['unitPrice']),
+  );
+}
+
+CollectedAccessory collectedAccessoryFromJson(Map<String, dynamic> json) {
+  return CollectedAccessory(
+    id: pick(json, const ['id']),
+    name: pick(json, const ['name', 'label', 'text'], 'Item'),
+    note: pick(json, const ['note', 'notes']),
+    returned: boolOf(json['returned'] ?? json['isReturned']),
+    returnExceptionReason: pick(json, const ['returnExceptionReason']),
   );
 }
 
@@ -1485,12 +1989,15 @@ PartIssue partFromJson(Map<String, dynamic> json, {String deviceId = ''}) {
     productId: pick(json, const ['productId']).isNotEmpty
         ? pick(json, const ['productId'])
         : pick(asMap(json['product']), const ['id', 'productId']),
-    productName: pick(json, const [
-      'productName',
-      'name',
-      'description',
-      'product',
-    ], pick(asMap(json['product']), const ['name', 'productName', 'label'], 'Part')),
+    productName: pick(
+      json,
+      const ['productName', 'name', 'description', 'product'],
+      pick(asMap(json['product']), const [
+        'name',
+        'productName',
+        'label',
+      ], 'Part'),
+    ),
     unitPrice: numOf(
       json['unitPrice'] ??
           json['rate'] ??
@@ -1520,30 +2027,60 @@ DecisionRecord decisionFromJson(Map<String, dynamic> json) {
 }
 
 SpareRequest spareRequestFromJson(Map<String, dynamic> json) {
+  final product = asMap(json['product']);
+  final item = asMap(json['item']);
   return SpareRequest(
     id: pick(json, const ['id']),
-    deviceId: pick(json, const ['itemId', 'deviceId', 'serviceItemId']),
-    productId: pick(json, const ['productId']),
+    deviceId:
+        pick(json, const ['itemId', 'deviceId', 'serviceItemId']).isNotEmpty
+        ? pick(json, const ['itemId', 'deviceId', 'serviceItemId'])
+        : pick(item, const ['id', 'itemId']),
+    productId: pick(json, const ['productId']).isNotEmpty
+        ? pick(json, const ['productId'])
+        : pick(product, const ['id', 'productId']),
     productName: pick(json, const [
       'productName',
-      'description',
       'name',
-    ], 'Spare'),
+      'description',
+    ], pick(product, const ['name', 'productName', 'label'], 'Spare')),
     qty: intOf(json['quantity'] ?? json['qty'] ?? 1),
-    requestedById: pick(json, const ['requestedById', 'createdById']),
+    unitPrice: numOf(
+      json['sellingPrice'] ??
+          json['salePriceExcl'] ??
+          json['unitPrice'] ??
+          json['price'] ??
+          json['estimatedUnitPrice'] ??
+          product['sellingPrice'] ??
+          product['salePriceExcl'] ??
+          product['price'],
+    ),
+    availableStock: intOf(json['availableStock'] ?? json['stock'] ?? 0),
+    purchasePrice: numOf(
+      json['purchasePriceExcl'] ??
+          json['purchasePrice'] ??
+          product['purchasePriceExcl'],
+    ),
+    branchId: pick(json, const ['branchId']).isNotEmpty
+        ? pick(json, const ['branchId'])
+        : pick(asMap(json['branch']), const ['id']),
+    requestedById: pick(json, const [
+      'requestedById',
+      'createdById',
+      'requestedBy',
+    ]),
     requestedByName: pick(json, const [
       'requestedByName',
       'createdByName',
-      'requestedBy',
     ], 'Technician'),
     createdAt: dateOf(json['createdAt']),
     status: spareStatusFrom(json['status']),
     note: pick(json, const ['note', 'description']),
     serviceNo: pick(json, const ['serviceNo']),
     deviceLabel: pick(json, const ['deviceLabel', 'deviceName']),
-    rejectionReason: pick(json, const ['rejectionReason', 'reason']).isEmpty
+    rejectionReason:
+        pick(json, const ['rejectionReason', 'rejectReason', 'reason']).isEmpty
         ? null
-        : pick(json, const ['rejectionReason', 'reason']),
+        : pick(json, const ['rejectionReason', 'rejectReason', 'reason']),
     reviewerRemark: pick(json, const ['reviewerRemark', 'remarks']).isEmpty
         ? null
         : pick(json, const ['reviewerRemark', 'remarks']),
@@ -1563,7 +2100,11 @@ ComplaintRequest complaintRequestFromJson(Map<String, dynamic> json) {
     deviceId: pick(json, const ['itemId', 'deviceId', 'serviceItemId']),
     title: pick(json, const ['text', 'title', 'name'], 'Complaint'),
     detail: pick(json, const ['note', 'detail', 'description']),
-    requestedById: pick(json, const ['requestedById', 'createdById']),
+    requestedById: pick(json, const [
+      'requestedById',
+      'createdById',
+      'requestedBy',
+    ]),
     requestedByName: pick(json, const [
       'requestedByName',
       'createdByName',
@@ -1572,14 +2113,19 @@ ComplaintRequest complaintRequestFromJson(Map<String, dynamic> json) {
     status: complaintStatusFrom(json['status']),
     serviceNo: pick(json, const ['serviceNo']),
     deviceLabel: pick(json, const ['deviceLabel', 'deviceName']),
+    branchId: pick(json, const ['branchId']).isNotEmpty
+        ? pick(json, const ['branchId'])
+        : pick(asMap(json['branch']), const ['id']),
+    customerName: pick(json, const ['customerName']),
+    entryNo: pick(json, const ['entryNo']),
     history: [
       for (final item in mapList(json['history'])) decisionFromJson(item),
     ],
   );
   request.reviewerRemark =
-      pick(json, const ['reviewerRemark', 'remarks']).isEmpty
+      pick(json, const ['reviewerRemark', 'reviewNote', 'remarks']).isEmpty
       ? null
-      : pick(json, const ['reviewerRemark', 'remarks']);
+      : pick(json, const ['reviewerRemark', 'reviewNote', 'remarks']);
   return request;
 }
 
@@ -1602,15 +2148,17 @@ PurchaseRequest purchaseFromJson(Map<String, dynamic> json) {
 QcCheck qcCheckFromJson(Map<String, dynamic> json) {
   final passed = json['passed'];
   return QcCheck(
-    id: pick(json, const ['id', 'criterionId']),
-    label: pick(json, const ['label', 'name', 'criterion'], 'Check'),
+    id: pick(json, const ['criterionId', 'id']),
+    label: pick(json, const ['label', 'name', 'criterion', 'text'], 'Check'),
     passed: passed == null ? null : boolOf(passed),
-    remark: pick(json, const ['note', 'remark']),
+    remark: pick(json, const ['note', 'remark', 'remarks']),
+    isGate: boolOf(json['isGate'] ?? json['gate'] ?? json['required']),
   );
 }
 
 ServiceDevice deviceFromJson(Map<String, dynamic> json, {String entryId = ''}) {
   final currentStage = asMap(json['currentStage']);
+  final statusText = pick(json, const ['status']).toUpperCase();
   final stageValue =
       json['stage'] ??
       json['workflowStage'] ??
@@ -1624,7 +2172,9 @@ ServiceDevice deviceFromJson(Map<String, dynamic> json, {String entryId = ''}) {
     serviceTypeId: pick(asMap(json['serviceType']), const [
       'id',
     ], pick(json, const ['serviceTypeId', 'typeId'])),
-    stage: stageFrom(stageValue),
+    stage: deviceStatusClosed(statusText)
+        ? DeviceStage.completed
+        : stageFrom(stageValue),
     description: pick(json, const ['description']),
     technicianId: () {
       final direct = pick(json, const ['technicianId']);
@@ -1639,16 +2189,27 @@ ServiceDevice deviceFromJson(Map<String, dynamic> json, {String entryId = ''}) {
           json['serviceCharge'],
     ),
     spareEstimate: numOf(
-      json['estimatedSpareAmount'] ?? json['spareAmount'] ?? json['partsAmount'],
+      json['estimatedSpareAmount'] ??
+          json['spareAmount'] ??
+          json['partsAmount'],
     ),
     inWarranty: boolOf(json['isWarrantyService'] ?? json['inWarranty']),
     warrantyNote: pick(json, const ['warrantyNote']),
+    warrantyPeriodValue: json['warrantyPeriodValue'] == null
+        ? null
+        : intOf(json['warrantyPeriodValue']),
+    warrantyPeriodUnit: pick(json, const ['warrantyPeriodUnit']),
     diagnosis: pick(json, const ['diagnosis', 'workNote', 'note']),
+    securityType: pick(asMap(json['security']), const ['type']).toUpperCase(),
+    securityValue: pick(asMap(json['security']), const ['value']),
     accessories: stringList(json['collectedItems'] ?? json['accessories']),
-    customValues: {
-      for (final item in mapList(json['customFields'] ?? json['customValues']))
-        pick(item, const ['id', 'fieldId']): pick(item, const ['value']),
-    },
+    collectedAccessories: [
+      for (final item in mapList(json['collectedItems']))
+        collectedAccessoryFromJson(item),
+    ],
+    customValues: customValuesFromJson(
+      json['customFields'] ?? json['customValues'],
+    ),
     complaints: [
       for (final item in mapList(json['complaints'])) complaintFromJson(item),
     ],
@@ -1668,63 +2229,114 @@ ServiceDevice deviceFromJson(Map<String, dynamic> json, {String entryId = ''}) {
     activity: [
       for (final item in mapList(json['activity'])) activityFromJson(item),
     ],
+    photos: [
+      for (final item in mapList(json['photos'])) devicePhotoFromJson(item),
+    ],
   );
-  device.cantRepair = boolOf(json['cantRepair'] ?? json['cannotRepair']);
+  device.cantRepair =
+      boolOf(json['cantRepair'] ?? json['cannotRepair']) ||
+      statusText.contains('CANT_REPAIR') ||
+      statusText.contains('CANNOT_REPAIR');
   device.cantRepairExplanation = pick(json, const [
     'cantRepairExplanation',
     'cannotRepairNote',
+    'resolveNote',
   ]);
+  applyCantRepairActivity(device, device.activity);
   device.rackId = pick(json, const ['rackId']).isEmpty
       ? null
       : pick(json, const ['rackId']);
-  device.shelf = pick(json, const ['shelf']).isEmpty
+  device.shelf = pick(json, const ['rackShelf', 'shelf']).isEmpty
       ? null
-      : pick(json, const ['shelf']);
+      : pick(json, const ['rackShelf', 'shelf']);
   device.rejectionReason = pick(json, const ['rejectionReason']).isEmpty
       ? null
       : pick(json, const ['rejectionReason']);
   return device;
 }
 
+Map<String, dynamic> unwrapEntryJson(Map<String, dynamic> json) {
+  final nested = asMap(json['entry'] ?? json['serviceEntry']);
+  if (nested.isEmpty) return json;
+  return {
+    ...nested,
+    ...json,
+    'id': pick(json, const [
+      'id',
+      'entryId',
+    ], pick(nested, const ['id', 'entryId'])),
+    'serviceNo': pick(json, const [
+      'serviceNo',
+      'entryNo',
+      'number',
+      'code',
+    ], pick(nested, const ['serviceNo', 'entryNo', 'number', 'code'])),
+    'items':
+        json['items'] ??
+        json['devices'] ??
+        nested['items'] ??
+        nested['devices'],
+    'customer': json['customer'] ?? nested['customer'],
+    'branch': json['branch'] ?? nested['branch'],
+    'customerId': pick(
+      json,
+      const ['customerId'],
+      pick(nested, const [
+        'customerId',
+      ], pick(asMap(json['customer'] ?? nested['customer']), const ['id'])),
+    ),
+    'branchId': pick(
+      json,
+      const ['branchId'],
+      pick(nested, const [
+        'branchId',
+      ], pick(asMap(json['branch'] ?? nested['branch']), const ['id'])),
+    ),
+  };
+}
+
 ServiceEntry entryFromJson(Map<String, dynamic> json) {
-  final items = mapList(json['items'] ?? json['devices']);
+  final source = unwrapEntryJson(json);
+  final items = mapList(source['items'] ?? source['devices']);
   final entry = ServiceEntry(
-    id: pick(json, const ['id']),
-    serviceNo: pick(json, const [
+    id: pick(source, const ['id', 'entryId']),
+    serviceNo: pick(source, const [
       'serviceNo',
       'entryNo',
       'number',
       'code',
     ], 'Service'),
-    branchId: pick(json, const ['branchId']),
-    customerId: pick(json, const ['customerId']),
+    branchId: pick(source, const [
+      'branchId',
+    ], pick(asMap(source['branch']), const ['id'])),
+    customerId: pick(source, const ['customerId']),
     receivedAt: dateOf(
-      json['entryDate'] ?? json['receivedAt'] ?? json['createdAt'],
+      source['entryDate'] ?? source['receivedAt'] ?? source['createdAt'],
     ),
-    createdAt: dateOf(json['createdAt'] ?? json['entryDate']),
+    createdAt: dateOf(source['createdAt'] ?? source['entryDate']),
     estimatedReady: dateOrNull(
-      json['estimatedReadyAt'] ?? json['estimatedReady'],
+      source['estimatedReadyAt'] ?? source['estimatedReady'],
     ),
-    notes: pick(json, const ['notes']),
-    isReturn: boolOf(json['isReturn'] ?? json['returnOnly']),
+    notes: pick(source, const ['notes']),
+    isReturn: boolOf(source['isReturn'] ?? source['returnOnly']),
     returnOfEntryId:
-        pick(json, const ['returnOfEntryId', 'originalEntryId']).isEmpty
+        pick(source, const ['returnOfEntryId', 'originalEntryId']).isEmpty
         ? null
-        : pick(json, const ['returnOfEntryId', 'originalEntryId']),
+        : pick(source, const ['returnOfEntryId', 'originalEntryId']),
     returnOfServiceNo:
-        pick(json, const ['returnOfServiceNo', 'originalServiceNo']).isEmpty
+        pick(source, const ['returnOfServiceNo', 'originalServiceNo']).isEmpty
         ? null
-        : pick(json, const ['returnOfServiceNo', 'originalServiceNo']),
+        : pick(source, const ['returnOfServiceNo', 'originalServiceNo']),
     deviceIds: [
       for (final item in items) pick(item, const ['id', 'itemId']),
     ].where((id) => id.isNotEmpty).toList(),
     activity: [
-      for (final item in mapList(json['activity'])) activityFromJson(item),
+      for (final item in mapList(source['activity'])) activityFromJson(item),
     ],
   );
   entry.cancelled =
-      boolOf(json['cancelled']) ||
-      '${json['status'] ?? ''}'.toUpperCase().contains('CANCEL');
+      boolOf(source['cancelled']) ||
+      '${source['status'] ?? ''}'.toUpperCase().contains('CANCEL');
   return entry;
 }
 
@@ -1739,26 +2351,44 @@ BillTaxRow billTaxRowFromJson(Map<String, dynamic> json) {
 
 BillLine billLineFromJson(Map<String, dynamic> json) {
   final quantity = numOf(json['quantity'] ?? json['qty'] ?? 1);
+  final qty = quantity <= 0 ? 1 : quantity.round();
   final period = json['warrantyPeriodValue'];
+  final taxable = numOf(json['taxableAmount'] ?? json['taxable']);
+  final tax = numOf(json['taxAmount'] ?? json['tax']);
+  var unitPrice = numOf(json['unitPrice'] ?? json['rate'] ?? json['price']);
+  if (unitPrice <= 0 && taxable > 0) {
+    unitPrice = taxable / qty;
+  }
+  var amount = numOf(json['lineTotal'] ?? json['total'] ?? json['amount']);
+  if (amount <= 0 && (taxable > 0 || unitPrice > 0 || tax > 0)) {
+    amount = (taxable > 0 ? taxable : unitPrice * qty) + tax;
+  }
   return BillLine(
     id: pick(json, const ['id']),
-    itemId: pick(json, const ['itemId']),
+    itemId: pick(json, const ['itemId', 'deviceId']),
     sourceId: pick(json, const ['sourceId']),
     productId: pick(json, const ['productId']),
     label: pick(json, const ['description', 'label', 'name'], 'Line'),
-    amount: numOf(json['lineTotal'] ?? json['total'] ?? json['amount']),
+    amount: amount,
     kind: chargeKindFrom(json['kind'] ?? json['type']),
     ledgerCode: pick(json, const ['ledgerCode', 'accountCode']),
-    qty: quantity <= 0 ? 1 : quantity.round(),
-    unitPrice: numOf(json['unitPrice'] ?? json['rate'] ?? json['price']),
-    taxableAmount: numOf(json['taxableAmount'] ?? json['taxable']),
-    taxAmount: numOf(json['taxAmount'] ?? json['tax']),
+    qty: qty,
+    unitPrice: unitPrice,
+    taxableAmount: taxable,
+    taxAmount: tax,
     deviceLabel: pick(json, const ['deviceLabel', 'itemLabel']),
     isWarrantyClaim: boolOf(json['isWarrantyClaim']),
     warrantyPeriodValue: period == null ? null : intOf(period),
     warrantyPeriodUnit: pick(json, const ['warrantyPeriodUnit']),
     warrantyValidFrom: dateOrNull(json['warrantyValidFrom']),
     warrantyValidUntil: dateOrNull(json['warrantyValidUntil']),
+    components: [
+      for (final item in mapList(json['components'] ?? json['taxComponents']))
+        BillTaxComponent(
+          name: pick(item, const ['name', 'label', 'taxName'], 'Tax'),
+          amount: numOf(item['amount'] ?? item['taxAmount']),
+        ),
+    ],
   );
 }
 
@@ -1770,20 +2400,34 @@ double? _moneyField(Map<String, dynamic> json, List<String> keys) {
 }
 
 ServiceBill billFromJson(Map<String, dynamic> json) {
+  final lines = [
+    for (final item in mapList(json['lines'] ?? json['items']))
+      billLineFromJson(item),
+  ];
+  final deviceIds = stringList(json['itemIds'] ?? json['deviceIds']);
   return ServiceBill(
     id: pick(json, const ['id']),
     billNo: pick(json, const ['billNo', 'number', 'code'], 'Bill'),
-    entryId: pick(json, const ['entryId', 'serviceEntryId']),
-    branchId: pick(json, const ['branchId']),
-    customerId: pick(json, const ['customerId']),
+    entryId: pick(json, const [
+      'entryId',
+      'serviceEntryId',
+    ], pick(asMap(json['entry']), const ['id'])),
+    branchId: pick(json, const [
+      'branchId',
+    ], pick(asMap(json['branch']), const ['id'])),
+    customerId: pick(json, const [
+      'customerId',
+    ], pick(asMap(json['customer']), const ['id'])),
     createdAt: dateOf(json['billDate'] ?? json['createdAt']),
     taxRate: numOf(json['taxRate'] ?? json['taxPercent']),
     taxName: pick(json, const ['taxName'], 'Tax'),
-    deviceIds: stringList(json['itemIds'] ?? json['deviceIds']),
-    lines: [
-      for (final item in mapList(json['lines'] ?? json['items']))
-        billLineFromJson(item),
-    ],
+    deviceIds: deviceIds.isNotEmpty
+        ? deviceIds
+        : [
+            for (final line in lines)
+              if (line.itemId.isNotEmpty) line.itemId,
+          ].toSet().toList(),
+    lines: lines,
     discount: numOf(
       json['discount'] ?? json['discountAmount'] ?? json['discountValue'],
     ),
@@ -1991,9 +2635,17 @@ WorkItem workItemFromJson(Map<String, dynamic> json) {
   final customer = asMap(json['customer']);
   final entry = asMap(json['entry'] ?? json['serviceEntry']);
   final model = asMap(json['deviceModel'] ?? json['model']);
-  final stage = stageFrom(
-    json['stage'] ?? json['workflowStage'] ?? json['filter'] ?? json['status'],
-  );
+  final waiting = boolOf(json['waitingForSpare']);
+  final stage = waiting
+      ? DeviceStage.waitingSpare
+      : stageFrom(
+          json['stageType'] ??
+              json['stageName'] ??
+              json['currentStage'] ??
+              json['stage'] ??
+              json['workflowStage'] ??
+              json['filter'],
+        );
   final serviceNo = pick(json, const [
     'serviceNo',
   ], pick(entry, const ['serviceNo', 'number']));
@@ -2004,11 +2656,10 @@ WorkItem workItemFromJson(Map<String, dynamic> json) {
     'deviceLabel',
     'deviceName',
   ], pick(model, const ['name'], pick(json, const ['description'], 'Device')));
-  final complaint = pick(json, const [
-    'complaintSummary',
-    'complaint',
-    'description',
-  ]);
+  final listedComplaints = stringList(json['complaints']);
+  final complaint = listedComplaints.isNotEmpty
+      ? listedComplaints.join(', ')
+      : pick(json, const ['complaintSummary', 'complaint', 'description']);
   final branchName = pick(json, const [
     'branchName',
   ], pick(asMap(json['branch']), const ['name']));
@@ -2040,14 +2691,16 @@ WorkItem workItemFromJson(Map<String, dynamic> json) {
     branchId: pick(json, const ['branchId'], pick(entry, const ['branchId'])),
     branchName: branchName,
     dueToday:
-        boolOf(json['dueToday']) ||
+        boolOf(json['isDueToday'] ?? json['dueToday']) ||
         (due != null && _sameDay(due, DateTime.now())),
     overdue:
-        boolOf(json['overdue']) ||
+        boolOf(json['isOverdue'] ?? json['overdue']) ||
         (due != null &&
             due.isBefore(DateTime.now()) &&
             stage != DeviceStage.completed),
-    cantRepair: boolOf(json['cantRepair'] ?? json['cannotRepair']),
+    cantRepair:
+        boolOf(json['cantRepair'] ?? json['cannotRepair']) ||
+        '${json['status'] ?? ''}'.toUpperCase().contains('CANT_REPAIR'),
     isReturn: boolOf(json['isReturn']),
     nextAction: pick(json, const ['nextAction'], stageLabel(stage)),
     technicianName: technician.isEmpty ? null : technician,

@@ -89,7 +89,7 @@ class EntryCreateViewModel extends AppViewModel {
         if (device.complaints.isEmpty) return 'Add a complaint for every device.';
         final type = typeById(device.serviceTypeId);
         for (final field in type?.customFields ?? const <CustomFieldDef>[]) {
-          if (field.required && (device.customFields[field.id] ?? '').trim().isEmpty) {
+          if (field.required && (device.customFields[field.key] ?? '').trim().isEmpty) {
             return '${field.label} is required.';
           }
         }

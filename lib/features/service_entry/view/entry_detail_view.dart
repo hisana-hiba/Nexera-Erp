@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
@@ -53,7 +54,7 @@ class _EntryDetailViewState extends State<EntryDetailView> {
                 : detail == null
                 ? ErrorBanner(message: _model.error ?? 'Entry unavailable.')
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                    padding: NexLayout.pagePadding(context, top: 8, bottom: 28),
                     children: [
                       if (_model.error != null) ...[
                         ErrorBanner(message: _model.error!, onClose: _model.clearError),
@@ -112,8 +113,8 @@ class _EntryDetailViewState extends State<EntryDetailView> {
                                 InfoRow(label: 'Accessories', value: item.device.accessories.join(', ')),
                               if (item.device.customValues.isNotEmpty)
                                 for (final field in item.serviceType.customFields)
-                                  if ((item.device.customValues[field.id] ?? '').isNotEmpty)
-                                    InfoRow(label: field.label, value: item.device.customValues[field.id]!),
+                                  if ((item.device.customValues[field.key] ?? item.device.customValues[field.id] ?? '').isNotEmpty)
+                                    InfoRow(label: field.label, value: item.device.customValues[field.key] ?? item.device.customValues[field.id]!),
                               InfoRow(label: 'Estimate', value: money(item.device.estimate)),
                               InfoRow(
                                 label: 'Warranty',

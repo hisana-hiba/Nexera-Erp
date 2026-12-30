@@ -30,6 +30,14 @@ class DeviceWorkViewModel extends AppViewModel {
     try {
       final value = await repo.getDevice(deviceId);
       final people = await repo.eligibleTechnicians(deviceId);
+      if (value.device.stage == DeviceStage.qualityCheck) {
+        try {
+          final qc = await repo.qcChecklistData(deviceId);
+          value.device.qcDraft
+            ..clear()
+            ..addAll(qc.checks);
+        } catch (_) {}
+      }
       if (isStale(generation)) return;
       detail = value;
       technicians = people;

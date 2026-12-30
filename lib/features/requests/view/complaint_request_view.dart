@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/repository/erp_repository.dart';
 import '../../../core/widgets/common_widgets.dart';
 
@@ -32,7 +33,7 @@ class _ComplaintRequestViewState extends State<ComplaintRequestView> {
       appBar: AppBar(title: const Text('Additional complaint')),
       body: PageFrame(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: NexLayout.pagePadding(context, top: 8),
           children: [
             const StatusBanner(
               message: 'This is an extra fault found on the device. It is not a customer grievance about service quality. Approval adds it to the repair.',

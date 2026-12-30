@@ -46,26 +46,41 @@ class ServiceSticker extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (config.showServiceNo)
-                  Text(serviceNo, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-                if (config.showCustomer) Text(customer, style: const TextStyle(fontWeight: FontWeight.w700)),
-                if (config.showDevice) Text(device),
-                if (config.showBranch) Text(branch, style: const TextStyle(color: AppColors.muted)),
-                if (config.showDate) Text(date, style: const TextStyle(color: AppColors.muted)),
+                  Text(
+                    serviceNo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+                  ),
+                if (config.showCustomer)
+                  Text(customer, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (config.showDevice) Text(device, maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (config.showBranch)
+                  Text(branch, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted)),
+                if (config.showDate)
+                  Text(date, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted)),
                 if (config.showBarcode) ...[
                   const SizedBox(height: 12),
-                  SizedBox(
-                    height: 36,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final code in serviceNo.codeUnits)
-                          Container(
-                            width: code.isEven ? 2 : 3,
-                            margin: EdgeInsets.only(right: code % 3 == 0 ? 2 : 1),
-                            color: AppColors.ink,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      return ClipRect(
+                        child: SizedBox(
+                          height: 36,
+                          width: constraints.maxWidth,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final code in serviceNo.codeUnits)
+                                Container(
+                                  width: code.isEven ? 2 : 3,
+                                  margin: EdgeInsets.only(right: code % 3 == 0 ? 2 : 1),
+                                  color: AppColors.ink,
+                                ),
+                            ],
                           ),
-                      ],
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ],
                 if (config.footer.isNotEmpty) ...[

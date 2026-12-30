@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
+import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
+import '../../../core/session/session_view_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../viewmodel/configuration_view_model.dart';
@@ -31,14 +34,24 @@ class _ConfigurationViewState extends State<ConfigurationView> {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<SessionViewModel>().user;
+    bool can(String permission) => user?.can(permission) ?? false;
+    bool canAny(Iterable<String> permissions) => user?.canAny(permissions) ?? false;
     final pages = [
-      ('Models', 'Devices used on intake', Icons.devices_outlined, const ModelsConfigPage()),
-      ('Types', 'Complaints, QC and fields', Icons.category_outlined, const TypesConfigPage()),
-      ('Pricing', 'Labour used on a job', Icons.sell_outlined, const PricingConfigPage()),
-      ('Racks', 'Ready / Rack storage', Icons.inventory_2_outlined, const RacksConfigPage()),
-      ('Numbers', 'Next service number', Icons.tag, const NumberingConfigPage()),
-      ('Stickers', 'Identification label', Icons.qr_code_2, const StickerConfigPage()),
-      ('Ledgers', 'Billing accounts and tax', Icons.account_balance_outlined, const LedgerConfigPage()),
+      if (can(Perm.deviceModelRead))
+        ('Models', 'Devices used on intake', Icons.devices_outlined, const ModelsConfigPage()),
+      if (canAny(Perm.deviceTypeConfig))
+        ('Types', 'Complaints, QC and fields', Icons.category_outlined, const TypesConfigPage()),
+      if (can(Perm.pricingRead))
+        ('Pricing', 'Labour used on a job', Icons.sell_outlined, const PricingConfigPage()),
+      if (can(Perm.rackRead))
+        ('Racks', 'Ready / Rack storage', Icons.inventory_2_outlined, const RacksConfigPage()),
+      if (can(Perm.numberingRead))
+        ('Numbers', 'Next service number', Icons.tag, const NumberingConfigPage()),
+      if (can(Perm.stickerRead))
+        ('Stickers', 'Identification label', Icons.qr_code_2, const StickerConfigPage()),
+      if (can(Perm.billingConfigRead))
+        ('Ledgers', 'Billing accounts and tax', Icons.account_balance_outlined, const LedgerConfigPage()),
     ];
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -47,13 +60,21 @@ class _ConfigurationViewState extends State<ConfigurationView> {
         title: const Text('Setup'),
       ),
       body: PageFrame(
-        child: GridView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = NexLayout.columnsFor(
+              constraints.maxWidth,
+              minTile: 160,
+              min: 2,
+              max: 4,
+            );
+            return GridView.builder(
+          padding: NexLayout.pagePadding(context, top: 8),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.12,
+            childAspectRatio: columns > 2 ? 1.2 : 1.12,
           ),
           itemCount: pages.length,
           itemBuilder: (context, index) {
@@ -105,6 +126,8 @@ class _ConfigurationViewState extends State<ConfigurationView> {
                   ),
                 ),
               ),
+            );
+          },
             );
           },
         ),

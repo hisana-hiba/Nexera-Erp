@@ -24,7 +24,7 @@ class EntryDetailViewModel extends AppViewModel {
       refresh();
     }
     try {
-      final value = await repo.getEntry(entryId);
+      final value = await repo.resolveEntry(id: entryId);
       final stickers = await repo.sticker();
       if (isStale(generation)) return;
       detail = value;

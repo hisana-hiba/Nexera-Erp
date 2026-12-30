@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
 import '../../../core/session/session_view_model.dart';
@@ -51,7 +52,7 @@ class _BillDetailViewState extends State<BillDetailView> {
                 : detail == null
                 ? ErrorBanner(message: _model.error ?? 'Bill unavailable.')
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    padding: NexLayout.pagePadding(context, top: 8),
                     children: [
                       if (_model.error != null) ...[
                         ErrorBanner(message: _model.error!, onClose: _model.clearError),

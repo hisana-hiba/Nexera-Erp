@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/drafts.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
@@ -54,7 +55,7 @@ class _CustomersViewState extends State<CustomersView> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: NexLayout.pagePadding(context, top: 8, bottom: 8),
                   child: AppSearchField(
                     controller: _search,
                     hint: 'Name, phone or customer code',
@@ -63,7 +64,7 @@ class _CustomersViewState extends State<CustomersView> {
                 ),
                 if (_model.error != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: NexLayout.gutter(context)),
                     child: ErrorBanner(message: _model.error!, onClose: _model.clearError),
                   ),
                 Expanded(
@@ -75,7 +76,7 @@ class _CustomersViewState extends State<CustomersView> {
                           message: 'Search by name, phone or code, or create a new customer.',
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                          padding: NexLayout.pagePadding(context, bottom: 96),
                           itemCount: _model.customers.length,
                           separatorBuilder: (_, _) => const Divider(height: 1),
                           itemBuilder: (context, index) {
@@ -156,7 +157,7 @@ class _CustomerFormViewState extends State<CustomerFormView> {
       appBar: AppBar(title: const Text('New customer')),
       body: PageFrame(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: NexLayout.pagePadding(context, top: 8),
           children: [
             if (_error != null) ...[
               ErrorBanner(message: _error!),

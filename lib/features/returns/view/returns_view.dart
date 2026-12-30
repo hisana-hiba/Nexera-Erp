@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/repository/erp_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/util/format.dart';
@@ -48,7 +49,7 @@ class _ReturnsViewState extends State<ReturnsView> {
             child: _model.loading
                 ? const LoadingBlock()
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                    padding: NexLayout.pagePadding(context, top: 8, bottom: 88),
                     children: [
                       // const StatusBanner(
                       //   message: 'A service return is a device coming back after a previous service. It stays linked to the original device. An unrepaired handover is a different action.',

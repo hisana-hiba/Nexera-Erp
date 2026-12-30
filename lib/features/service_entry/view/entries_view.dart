@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
@@ -50,7 +51,7 @@ class _EntriesViewState extends State<EntriesView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: NexLayout.pagePadding(context, top: 8, bottom: 12),
                 child: Row(
                   children: [
                     const Expanded(
@@ -76,7 +77,7 @@ class _EntriesViewState extends State<EntriesView> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: NexLayout.gutter(context)),
                 child: AppSearchField(
                   controller: _search,
                   hint: 'Search entry or customer',
@@ -88,7 +89,7 @@ class _EntriesViewState extends State<EntriesView> {
                 height: 40,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: NexLayout.gutter(context)),
                   children: [
                     for (final item in const [('all', 'All'), ('open', 'Open'), ('closed', 'Closed')])
                       Padding(
@@ -125,7 +126,7 @@ class _EntriesViewState extends State<EntriesView> {
                         onRefresh: () => _model.load(silent: true),
                         child: ListView.separated(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                          padding: NexLayout.pagePadding(context, top: 14),
                           itemCount: _model.entries.isEmpty ? 1 : _model.entries.length,
                           separatorBuilder: (_, _) => const SizedBox(height: 12),
                           itemBuilder: (context, index) {

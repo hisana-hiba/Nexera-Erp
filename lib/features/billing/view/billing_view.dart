@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/details.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/model/permissions.dart';
@@ -72,27 +73,38 @@ class _BillingViewState extends State<BillingView> {
           child: _model.loading && bills.isEmpty
               ? const LoadingBlock()
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                  padding: NexLayout.pagePadding(context, top: 8, bottom: 28),
                   children: [
                     Row(
                       children: [
                         const Expanded(
-                          child: Text('Service billing', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                          child: Text(
+                            'Service billing',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                          ),
                         ),
                         IconButton(
                           onPressed: _toggleSearch,
                           icon: Icon(_searchOpen ? Icons.close : Icons.search),
                           color: AppColors.ink,
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: AppColors.soft,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text(
-                            'Service Cash Only',
-                            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: AppColors.soft,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Text(
+                                'Service Cash Only',
+                                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12),
+                              ),
+                            ),
                           ),
                         ),
                       ],

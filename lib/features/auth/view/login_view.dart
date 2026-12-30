@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/session/session_view_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../ui/kit.dart';
@@ -60,21 +61,23 @@ class _LoginViewState extends State<LoginView> {
 
   Widget _welcomeBody() {
     final state = _model.state;
-    return ListView(
+    final gutter = NexLayout.gutter(context) + 4;
+    return NexResponsiveBody(
+      child: ListView(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
           child: const NexLogo(size: 26),
         ),
         const SizedBox(height: 18),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
-          child: _WelcomeHeader(),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: gutter),
+          child: const _WelcomeHeader(),
         ),
         const SizedBox(height: 8),
         Container(
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          margin: EdgeInsets.fromLTRB(NexLayout.gutter(context), 8, NexLayout.gutter(context), 0),
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -137,13 +140,15 @@ class _LoginViewState extends State<LoginView> {
           ),
         ),
       ],
+    ),
     );
   }
 
   Widget _expiredBody() {
     final state = _model.state;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+    return NexResponsiveBody(
+      child: ListView(
+      padding: NexLayout.pagePadding(context, top: 4),
       children: [
         Row(
           children: [
@@ -151,7 +156,14 @@ class _LoginViewState extends State<LoginView> {
               onPressed: () => setState(() => _useWelcome = true),
               icon: const Icon(Icons.chevron_left_rounded, size: 28),
             ),
-            const Text('Session expired', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            const Expanded(
+              child: Text(
+                'Session expired',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -166,7 +178,7 @@ class _LoginViewState extends State<LoginView> {
                 child: Icon(Icons.schedule, color: AppColors.primary),
               ),
               SizedBox(height: 12),
-              Text('Please sign in again', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Text('Please sign in again', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               SizedBox(height: 4),
               Text('Your session has ended.', style: TextStyle(color: AppColors.muted)),
             ],
@@ -236,7 +248,9 @@ class _LoginViewState extends State<LoginView> {
             children: [
               Icon(Icons.error_outline, size: 16, color: AppColors.primary),
               SizedBox(width: 6),
-              Text('Incorrect password. Try again.', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text('Incorrect password. Try again.', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+              ),
             ],
           ),
         ],
@@ -245,6 +259,7 @@ class _LoginViewState extends State<LoginView> {
         const SizedBox(height: 10),
         NexButton('Use another account', outline: true, onPressed: () => setState(() => _useWelcome = true)),
       ],
+    ),
     );
   }
 }
@@ -283,21 +298,51 @@ class _WelcomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 168,
-      child: Stack(
-        children: [
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 340;
+        final artWidth = compact ? 120.0 : 168.0;
+        return SizedBox(
+          height: compact ? 148 : 168,
+          child: Stack(
             children: [
-              Text('Welcome back', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-              SizedBox(height: 4),
-              Text('Sign in to your workspace', style: TextStyle(color: AppColors.muted, fontSize: 16)),
+              Padding(
+                padding: EdgeInsets.only(right: artWidth * 0.72),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Welcome back',
+                      style: TextStyle(
+                        fontSize: compact ? 26 : 30,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Sign in to your workspace',
+                      style: TextStyle(color: AppColors.muted, fontSize: 16),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                child: SizedBox(
+                  width: artWidth,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    alignment: Alignment.topRight,
+                    child: const _DeskArt(),
+                  ),
+                ),
+              ),
             ],
           ),
-          const Positioned(right: 0, top: 0, child: _DeskArt()),
-        ],
-      ),
+        );
+      },
     );
   }
 }

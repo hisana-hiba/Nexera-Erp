@@ -10,6 +10,7 @@ import 'kit.dart';
 import 'qc_pages.dart';
 import 'repair_pages.dart';
 import 'request_pages.dart';
+import 'service_pages.dart';
 
 class AssignDevice {
   const AssignDevice({
@@ -94,34 +95,55 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
         : _technicians[_tech.clamp(0, _technicians.length - 1)];
     final tech = selected == null ? '' : selected.name.split(' ').first;
     return NexScaffold(
+      background: const Color(0xFFF4F6FA),
       title: widget.rejected ? 'Reassign technician' : 'Assign technician',
-      footer: NexButton(
-        'Assign device',
-        onPressed: selected == null || widget.devices.isEmpty
-            ? null
-            : () async {
-                final name = selected.name;
-                final device =
-                    widget.devices[_device.clamp(0, widget.devices.length - 1)];
-                try {
-                  await context.read<ErpRepository>().assign(
-                    device.id,
-                    selected.id,
-                  );
-                } catch (error) {
+      onRefresh: _load,
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+      footer: SizedBox(
+        height: 38,
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: selected == null || widget.devices.isEmpty
+              ? null
+              : () async {
+                  final name = selected.name;
+                  final device = widget
+                      .devices[_device.clamp(0, widget.devices.length - 1)];
+                  try {
+                    await context.read<ErpRepository>().assign(
+                      device.id,
+                      selected.id,
+                    );
+                  } catch (error) {
+                    if (!context.mounted) return;
+                    nexToast(context, '$error');
+                    return;
+                  }
                   if (!context.mounted) return;
-                  nexToast(context, '$error');
-                  return;
-                }
-                if (!context.mounted) return;
-                nexToast(
-                  context,
-                  '$tech will receive this device in Incoming.',
-                );
-                final nav = Navigator.of(context);
-                nav.pop(name);
-                if (widget.rejected && widget.closeParent) nav.pop();
-              },
+                  nexToast(
+                    context,
+                    '$tech will receive this device in Incoming.',
+                  );
+                  final nav = Navigator.of(context);
+                  nav.pop(name);
+                  if (widget.rejected && widget.closeParent) nav.pop();
+                },
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            minimumSize: const Size(0, 38),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            textStyle: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+          child: const Text('Assign device'),
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,13 +156,23 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
             ),
             if (widget.reason.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
-              NexCard(
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE6EAF1)),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'Rejection reason',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(widget.reason.trim()),
@@ -148,20 +180,24 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
           ],
-          const NexCard(
-            child: Row(
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE6EAF1)),
+            ),
+            child: const Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: AppColors.soft,
-                  child: Icon(Icons.laptop_mac, color: AppColors.primary),
-                ),
-                SizedBox(width: 10),
+                Icon(Icons.laptop_mac, color: AppColors.primary, size: 16),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Select an eligible technician',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                 ),
               ],
@@ -170,15 +206,16 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
           const SizedBox(height: 12),
           const Text(
             'Device',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           if (widget.devices.isEmpty)
             const Text(
               'No devices are ready to assign.',
               style: TextStyle(
                 color: AppColors.muted,
                 fontWeight: FontWeight.w600,
+                fontSize: 12,
               ),
             )
           else
@@ -196,13 +233,22 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
                   _load();
                 },
               ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           const Text(
             'Eligible technicians',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 8),
-          const NexSearch(hint: 'Find technician'),
+          const SizedBox(height: 6),
+          const TextField(
+            decoration: InputDecoration(
+              hintText: 'Find technician',
+              prefixIcon: Icon(Icons.search, size: 18, color: AppColors.muted),
+              isDense: true,
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: EdgeInsets.symmetric(vertical: 8),
+            ),
+          ),
           const SizedBox(height: 8),
           if (_loading)
             const Padding(
@@ -215,6 +261,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
               style: TextStyle(
                 color: AppColors.muted,
                 fontWeight: FontWeight.w600,
+                fontSize: 12,
               ),
             )
           else
@@ -226,7 +273,7 @@ class _AssignTechnicianPageState extends State<AssignTechnicianPage> {
                 _tech == index,
                 () => setState(() => _tech = index),
               ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           NexInfo(
             tech.isEmpty
                 ? 'Choose a technician.'
@@ -257,46 +304,67 @@ class _PickRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: NexCard(
-        onTap: onTap,
-        color: selected ? AppColors.soft : Colors.white,
-        borderColor: selected ? AppColors.primary : AppColors.line,
-        child: Row(
-          children: [
-            Text(
-              index,
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                color: AppColors.muted,
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: selected ? const Color(0xFFFFF5F8) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected ? AppColors.primary : const Color(0xFFE6EAF1),
               ),
             ),
-            const SizedBox(width: 10),
-            const Icon(Icons.laptop_mac_outlined, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+            child: Row(
+              children: [
+                Text(
+                  index,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.muted,
+                    fontSize: 11,
                   ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: selected ? AppColors.primary : AppColors.muted,
-                      fontSize: 12,
-                    ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.laptop_mac_outlined, size: 15),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: selected ? AppColors.primary : AppColors.muted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  size: 16,
+                  color: selected ? AppColors.primary : AppColors.muted,
+                ),
+              ],
             ),
-            Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? AppColors.primary : AppColors.muted,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -320,37 +388,69 @@ class _TechRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: NexCard(
-        onTap: onTap,
-        color: selected ? AppColors.soft : Colors.white,
-        child: Row(
-          children: [
-            NexAvatar(initials, tone: selected ? NexTone.pink : NexTone.blue),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    meta,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: selected ? const Color(0xFFFFF5F8) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected ? AppColors.primary : const Color(0xFFE6EAF1),
               ),
             ),
-            Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? AppColors.primary : AppColors.muted,
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 13,
+                  backgroundColor: selected
+                      ? AppColors.soft
+                      : const Color(0xFFEEF2FF),
+                  child: Text(
+                    initials,
+                    style: TextStyle(
+                      color: selected ? AppColors.primary : const Color(0xFF2563EB),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        meta,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  size: 16,
+                  color: selected ? AppColors.primary : AppColors.muted,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -368,11 +468,13 @@ class TechJob {
     required this.ready,
     required this.branch,
     required this.buckets,
+    this.entryId = '',
     this.incoming = false,
     this.waiting = false,
   });
 
   final String id;
+  final String entryId;
   final String code;
   final String device;
   final String customer;
@@ -424,6 +526,7 @@ Future<void> loadTechJobs(ErpRepository repo, {String? branchId}) async {
 TechJob _jobFrom(WorkItem item, Set<String> buckets) {
   return TechJob(
     id: item.deviceId,
+    entryId: item.entryId,
     code: item.serviceNo,
     device: item.deviceLabel,
     customer: item.customerName,
@@ -447,6 +550,21 @@ int techCount(String bucket, String branch) => techJobs
           job.buckets.contains(bucket),
     )
     .length;
+
+void openTechJob(BuildContext context, TechJob job) {
+  if (job.incoming) {
+    nexOpenFull(context, IncomingAssignmentPage(job: job));
+    return;
+  }
+  nexOpenFull(context, EntryOverviewPage(code: job.code, entryId: job.entryId));
+}
+
+void openTechJobFlow(BuildContext context, TechJob? job) {
+  nexOpenFull(
+    context,
+    EntryOverviewPage(code: job?.code ?? '', entryId: job?.entryId ?? ''),
+  );
+}
 
 _JobThumb _thumbFor(String device) {
   final name = device.toLowerCase();
@@ -520,7 +638,7 @@ class _MyJobsPageState extends State<MyJobsPage> {
       if (!mounted) return;
       setState(() {
         _branches = [for (final branch in branches) branch.name];
-        if (_branch.isEmpty && _branches.isNotEmpty) _branch = _branches.first;
+        if (_branch.isNotEmpty && !_branches.contains(_branch)) _branch = '';
         _loading = false;
       });
     } catch (error) {
@@ -541,15 +659,7 @@ class _MyJobsPageState extends State<MyJobsPage> {
     return job.buckets.contains('Active');
   }
 
-  void _open(TechJob job) {
-    if (job.incoming) {
-      nexOpenFull(context, IncomingAssignmentPage(job: job));
-    } else if (job.waiting) {
-      nexOpenFull(context, JobDetailsPage(job: job, waiting: true));
-    } else {
-      nexOpenFull(context, JobDetailsPage(job: job));
-    }
-  }
+  void _open(TechJob job) => openTechJob(context, job);
 
   @override
   Widget build(BuildContext context) {
@@ -577,6 +687,7 @@ class _MyJobsPageState extends State<MyJobsPage> {
         _filter == 'Completed';
     return NexScaffold(
       title: 'My jobs',
+      onRefresh: _load,
       actions: [
         IconButton(
           onPressed: () => nexPick(
@@ -607,13 +718,17 @@ class _MyJobsPageState extends State<MyJobsPage> {
       body: Column(
         children: [
           _JobSelect(
-            _branch,
+            _branch.isEmpty ? 'All branches' : _branch,
             icon: Icons.storefront_outlined,
             onTap: () => nexPick(
               context,
               title: 'Branch',
-              options: _branches.isEmpty ? const ['No branches'] : _branches,
-              onPick: (value) => setState(() => _branch = value),
+              options: _branches.isEmpty
+                  ? const ['No branches']
+                  : ['All branches', ..._branches],
+              onPick: (value) => setState(
+                () => _branch = value == 'All branches' ? '' : value,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -1129,6 +1244,25 @@ class IncomingAssignmentPage extends StatefulWidget {
 class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
   var _rejecting = false;
   final _reason = TextEditingController();
+  late TechJob? job = widget.job;
+
+  Future<void> _load() async {
+    final id = job?.id ?? '';
+    try {
+      final repo = context.read<ErpRepository>();
+      final branchId = context.read<SessionViewModel>().branchId;
+      await loadTechJobs(repo, branchId: branchId);
+      if (!mounted) return;
+      TechJob? match;
+      for (final item in techJobs) {
+        if (item.id == id) {
+          match = item;
+          break;
+        }
+      }
+      setState(() => job = match ?? job);
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -1140,6 +1274,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
   Widget build(BuildContext context) {
     return NexScaffold(
       title: 'Incoming assignment',
+      onRefresh: _load,
       footer: _rejecting
           ? Row(
               children: [
@@ -1160,7 +1295,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                         nexToast(context, 'Add a reason before rejecting.');
                         return;
                       }
-                      final id = widget.job?.id ?? '';
+                      final id = job?.id ?? '';
                       if (id.isEmpty) {
                         nexToast(
                           context,
@@ -1177,14 +1312,14 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                             rejected: true,
                             reason: reason,
                             closeParent: true,
-                            serviceNo: widget.job?.code ?? '',
-                            devices: widget.job == null
+                            serviceNo: job?.code ?? '',
+                            devices: job == null
                                 ? const []
                                 : [
                                     AssignDevice(
-                                      id: widget.job!.id,
-                                      title: widget.job!.device,
-                                      subtitle: widget.job!.complaint,
+                                      id: job!.id,
+                                      title: job!.device,
+                                      subtitle: job!.complaint,
                                     ),
                                   ],
                           ),
@@ -1212,7 +1347,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                   child: NexButton(
                     'Accept job',
                     onPressed: () async {
-                      final id = widget.job?.id ?? '';
+                      final id = job?.id ?? '';
                       if (id.isEmpty) {
                         nexToast(
                           context,
@@ -1224,7 +1359,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                         await context.read<ErpRepository>().accept(id);
                         if (!context.mounted) return;
                         nexToast(context, 'Job accepted.');
-                        nexOpenFull(context, JobDetailsPage(job: widget.job));
+                        openTechJobFlow(context, job);
                       } catch (error) {
                         if (!context.mounted) return;
                         nexToast(context, '$error');
@@ -1253,14 +1388,14 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                widget.job?.code ?? 'Job',
+                job?.code ?? 'Job',
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
-                widget.job?.branch ?? '',
+                job?.branch ?? '',
                 style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 8),
@@ -1277,15 +1412,15 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.job?.device ?? 'Device',
+                          job?.device ?? 'Device',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
                           ),
                         ),
-                        Text(widget.job?.customer ?? 'Customer'),
+                        Text(job?.customer ?? 'Customer'),
                         Text(
-                          widget.job?.ready ?? '',
+                          job?.ready ?? '',
                           style: const TextStyle(
                             color: AppColors.muted,
                             fontSize: 12,
@@ -1305,16 +1440,15 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                 ),
               ),
               Text(
-                widget.job?.complaint.isNotEmpty == true
-                    ? widget.job!.complaint
+                job?.complaint.isNotEmpty == true
+                    ? job!.complaint
                     : 'No complaint recorded.',
               ),
               const SizedBox(height: 8),
               const Divider(),
               NexLink(
                 'View entry & history',
-                onTap: () =>
-                    nexOpenFull(context, JobDetailsPage(job: widget.job)),
+                onTap: () => openTechJobFlow(context, job),
               ),
             ],
           ),
@@ -1336,7 +1470,7 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                 children: [
                   Expanded(
                     child: Text(
-                      widget.job?.code ?? 'Job',
+                      job?.code ?? 'Job',
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
@@ -1355,18 +1489,18 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.job?.device ?? 'Device',
+                        job?.device ?? 'Device',
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                       Text(
-                        widget.job?.customer ?? 'Customer',
+                        job?.customer ?? 'Customer',
                         style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,
                         ),
                       ),
                       Text(
-                        widget.job?.branch ?? '',
+                        job?.branch ?? '',
                         style: const TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,
@@ -1378,8 +1512,8 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
               ),
               const Divider(),
               Text(
-                widget.job?.ready.isNotEmpty == true
-                    ? 'Due ${widget.job!.ready}'
+                job?.ready.isNotEmpty == true
+                    ? 'Due ${job!.ready}'
                     : 'No due date',
                 style: const TextStyle(color: AppColors.muted),
               ),
@@ -1396,8 +1530,8 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
               Text(
-                widget.job?.complaint.isNotEmpty == true
-                    ? widget.job!.complaint
+                job?.complaint.isNotEmpty == true
+                    ? job!.complaint
                     : 'No complaint recorded.',
               ),
             ],
@@ -1415,14 +1549,13 @@ class _IncomingAssignmentPageState extends State<IncomingAssignmentPage> {
                       'Collected items',
                       style: TextStyle(fontWeight: FontWeight.w800),
                     ),
-                    Text(widget.job?.device ?? 'Device'),
+                    Text(job?.device ?? 'Device'),
                   ],
                 ),
               ),
               NexLink(
                 'View entry >',
-                onTap: () =>
-                    nexOpenFull(context, JobDetailsPage(job: widget.job)),
+                onTap: () => openTechJobFlow(context, job),
               ),
             ],
           ),
@@ -1462,25 +1595,41 @@ class JobDetailsPage extends StatefulWidget {
 
 class _JobDetailsPageState extends State<JobDetailsPage> {
   late int _tab = widget.waiting ? 2 : 0;
+  late TechJob? job = widget.job;
 
   String get _jobLabel {
-    final job = widget.job;
     if (job == null) return '';
-    return '${job.code} · ${job.device}';
+    return '${job!.code} · ${job!.device}';
+  }
+
+  Future<void> _load() async {
+    final id = job?.id ?? '';
+    try {
+      final repo = context.read<ErpRepository>();
+      final branchId = context.read<SessionViewModel>().branchId;
+      await loadTechJobs(repo, branchId: branchId);
+      if (!mounted) return;
+      TechJob? match;
+      for (final item in techJobs) {
+        if (item.id == id) {
+          match = item;
+          break;
+        }
+      }
+      setState(() => job = match ?? job);
+    } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
     return NexScaffold(
       title: 'Job details',
+      onRefresh: _load,
       actions: [
         IconButton(
           onPressed: () => nexOpenFull(
             context,
-            TransferDevicePage(
-              deviceId: widget.job?.id ?? '',
-              title: _jobLabel,
-            ),
+            TransferDevicePage(deviceId: job?.id ?? '', title: _jobLabel),
           ),
           icon: const Icon(Icons.more_horiz),
         ),
@@ -1501,23 +1650,17 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
             if (value == 'Continue repair')
               nexOpenFull(
                 context,
-                RepairPage(deviceId: widget.job?.id ?? '', title: _jobLabel),
+                RepairPage(deviceId: job?.id ?? '', title: _jobLabel),
               );
             if (value == 'Send to Quality Check')
               nexOpenFull(
                 context,
-                RepairOutcomePage(
-                  deviceId: widget.job?.id ?? '',
-                  title: _jobLabel,
-                ),
+                RepairOutcomePage(deviceId: job?.id ?? '', title: _jobLabel),
               );
             if (value == 'Transfer device')
               nexOpenFull(
                 context,
-                TransferDevicePage(
-                  deviceId: widget.job?.id ?? '',
-                  title: _jobLabel,
-                ),
+                TransferDevicePage(deviceId: job?.id ?? '', title: _jobLabel),
               );
             if (value == 'Waiting for spare') setState(() => _tab = 2);
           },
@@ -1533,7 +1676,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                 Row(
                   children: [
                     Text(
-                      widget.job?.code ?? 'Job',
+                      job?.code ?? 'Job',
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     const Spacer(),
@@ -1561,14 +1704,14 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.job?.device ?? 'Device',
+                          job?.device ?? 'Device',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
                           ),
                         ),
                         Text(
-                          widget.job?.stage ?? '',
+                          job?.stage ?? '',
                           style: const TextStyle(color: AppColors.muted),
                         ),
                       ],
@@ -1582,7 +1725,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        widget.job?.customer ?? 'Customer',
+                        job?.customer ?? 'Customer',
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -1604,8 +1747,8 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 Text(
-                  widget.job?.complaint.isNotEmpty == true
-                      ? widget.job!.complaint
+                  job?.complaint.isNotEmpty == true
+                      ? job!.complaint
                       : 'No complaint recorded.',
                 ),
               ],
@@ -1635,7 +1778,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                         onPressed: () => nexOpenFull(
                           context,
                           RepairNotesPage(
-                            deviceId: widget.job?.id ?? '',
+                            deviceId: job?.id ?? '',
                             title: _jobLabel,
                           ),
                         ),
@@ -1644,8 +1787,8 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                     ],
                   ),
                   Text(
-                    widget.job?.complaint.isNotEmpty == true
-                        ? widget.job!.complaint
+                    job?.complaint.isNotEmpty == true
+                        ? job!.complaint
                         : 'No diagnosis yet.',
                   ),
                   const Divider(),
@@ -1659,8 +1802,8 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          widget.job?.ready.isNotEmpty == true
-                              ? widget.job!.ready
+                          job?.ready.isNotEmpty == true
+                              ? job!.ready
                               : 'No time recorded',
                           style: const TextStyle(color: AppColors.muted),
                         ),
@@ -1670,7 +1813,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                         onTap: () => nexOpenFull(
                           context,
                           RepairNotesPage(
-                            deviceId: widget.job?.id ?? '',
+                            deviceId: job?.id ?? '',
                             title: _jobLabel,
                           ),
                         ),
@@ -1684,10 +1827,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
             NexCard(
               onTap: () => nexOpenFull(
                 context,
-                SparePartsPage(
-                  deviceId: widget.job?.id ?? '',
-                  title: _jobLabel,
-                ),
+                SparePartsPage(deviceId: job?.id ?? '', title: _jobLabel),
               ),
               child: const Row(
                 children: [
@@ -1711,10 +1851,7 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
             NexCard(
               onTap: () => nexOpenFull(
                 context,
-                SparePartsPage(
-                  deviceId: widget.job?.id ?? '',
-                  title: _jobLabel,
-                ),
+                SparePartsPage(deviceId: job?.id ?? '', title: _jobLabel),
               ),
               child: const ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -1744,8 +1881,8 @@ class _JobDetailsPageState extends State<JobDetailsPage> {
                   const SizedBox(height: 8),
                   _Time(
                     'Opened',
-                    widget.job?.code ?? 'This job',
-                    widget.job?.ready ?? '',
+                    job?.code ?? 'This job',
+                    job?.ready ?? '',
                     active: true,
                   ),
                 ],
@@ -2098,6 +2235,7 @@ class _TransferDevicePageState extends State<TransferDevicePage> {
   Widget build(BuildContext context) {
     return NexScaffold(
       title: 'Transfer device',
+      onRefresh: _load,
       footer: NexButton(
         _handoff ? 'Send handoff' : 'Send reassignment',
         onPressed: () async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/layout/responsive.dart';
 import '../core/model/details.dart';
 import '../core/model/entities.dart';
 import '../core/model/permissions.dart';
@@ -34,18 +35,29 @@ class _ServiceConfigPageState extends State<ServiceConfigPage> {
         _branches = [for (final branch in branches) branch.name];
         if (_branch.isEmpty && _branches.isNotEmpty) _branch = _branches.first;
       });
-    } catch (_) {}
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<SessionViewModel>().user;
+    bool can(String permission) => user?.can(permission) ?? false;
+    bool canAny(Iterable<String> permissions) =>
+        user?.canAny(permissions) ?? false;
     return NexScaffold(
       title: 'Service configuration',
+      onRefresh: _load,
       body: Column(
         children: [
           Row(
             children: [
-              const Text('Location', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text(
+                'Location',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: NexSelect(
@@ -53,7 +65,9 @@ class _ServiceConfigPageState extends State<ServiceConfigPage> {
                   onTap: () => nexPick(
                     context,
                     title: 'Branch',
-                    options: _branches.isEmpty ? const ['No branches'] : _branches,
+                    options: _branches.isEmpty
+                        ? const ['No branches']
+                        : _branches,
                     onPick: (value) => setState(() => _branch = value),
                   ),
                 ),
@@ -61,14 +75,62 @@ class _ServiceConfigPageState extends State<ServiceConfigPage> {
             ],
           ),
           const SizedBox(height: 12),
-          _Cfg(Icons.laptop_mac_outlined, 'Device models', 'Brands and models', () => nexOpenFull(context, const DeviceModelsPage())),
-          _Cfg(Icons.build_outlined, 'Devices & service types', 'Complaints, QC and technicians', () => nexOpenFull(context, const DeviceTypesPage())),
-          _Cfg(Icons.payments_outlined, 'Service pricing', 'Rates by complaint', () => nexOpenFull(context, const ServicePricingPage())),
-          _Cfg(Icons.view_column_outlined, 'Racks', 'Branch storage', () => nexOpenFull(context, const RacksPage())),
-          _Cfg(Icons.qr_code_2, 'Numbering', 'Job and device IDs', () => nexOpenFull(context, const NumberingPage())),
-          _Cfg(Icons.sell_outlined, 'Stickers', 'Labels and printing', () => nexOpenFull(context, const StickerPage())),
-          _Cfg(Icons.receipt_long_outlined, 'Billing & posting', 'Ledgers, discounts and tax', () => nexOpenFull(context, const BillingPostingPage())),
-          _Cfg(Icons.account_tree_outlined, 'Workflow', 'Stages, branches and outcomes', () => nexOpenFull(context, const DefaultWorkflowPage())),
+          if (can(Perm.deviceModelRead))
+            _Cfg(
+              Icons.laptop_mac_outlined,
+              'Device models',
+              'Brands and models',
+              () => nexOpenFull(context, const DeviceModelsPage()),
+            ),
+          if (canAny(Perm.deviceTypeConfig))
+            _Cfg(
+              Icons.build_outlined,
+              'Devices & service types',
+              'Complaints, QC and technicians',
+              () => nexOpenFull(context, const DeviceTypesPage()),
+            ),
+          if (can(Perm.pricingRead))
+            _Cfg(
+              Icons.payments_outlined,
+              'Service pricing',
+              'Rates by complaint',
+              () => nexOpenFull(context, const ServicePricingPage()),
+            ),
+          if (can(Perm.rackRead))
+            _Cfg(
+              Icons.view_column_outlined,
+              'Racks',
+              'Branch storage',
+              () => nexOpenFull(context, const RacksPage()),
+            ),
+          if (can(Perm.numberingRead))
+            _Cfg(
+              Icons.qr_code_2,
+              'Numbering',
+              'Job and device IDs',
+              () => nexOpenFull(context, const NumberingPage()),
+            ),
+          if (can(Perm.stickerRead))
+            _Cfg(
+              Icons.sell_outlined,
+              'Stickers',
+              'Labels and printing',
+              () => nexOpenFull(context, const StickerPage()),
+            ),
+          if (can(Perm.billingConfigRead))
+            _Cfg(
+              Icons.receipt_long_outlined,
+              'Billing & posting',
+              'Ledgers, discounts and tax',
+              () => nexOpenFull(context, const BillingPostingPage()),
+            ),
+          if (can(Perm.config))
+            _Cfg(
+              Icons.account_tree_outlined,
+              'Workflow',
+              'Stages, branches and outcomes',
+              () => nexOpenFull(context, const DefaultWorkflowPage()),
+            ),
         ],
       ),
     );
@@ -103,8 +165,11 @@ class _DefaultWorkflowPageState extends State<DefaultWorkflowPage> {
     try {
       final repo = context.read<ErpRepository>();
       final types = _types.isEmpty ? await repo.serviceTypes() : _types;
-      final selected = typeId ?? _typeId ?? (types.isEmpty ? null : types.first.id);
-      final flow = selected == null ? null : await repo.serviceTypeFlow(selected);
+      final selected =
+          typeId ?? _typeId ?? (types.isEmpty ? null : types.first.id);
+      final flow = selected == null
+          ? null
+          : await repo.serviceTypeFlow(selected);
       if (!mounted) return;
       setState(() {
         _types = types;
@@ -130,16 +195,13 @@ class _DefaultWorkflowPageState extends State<DefaultWorkflowPage> {
 
   @override
   Widget build(BuildContext context) {
-    final canEdit = context.watch<SessionViewModel>().user?.can(Perm.workflowUpdate) ?? false;
+    final canEdit =
+        context.watch<SessionViewModel>().user?.can(Perm.workflowUpdate) ??
+        false;
     final flow = _flow;
     return NexScaffold(
       title: 'Workflow',
-      actions: [
-        IconButton(
-          onPressed: _loading ? null : () => _load(typeId: _typeId),
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
+      onRefresh: () => _load(typeId: _typeId),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -149,7 +211,12 @@ class _DefaultWorkflowPageState extends State<DefaultWorkflowPage> {
           const SizedBox(height: 10),
           if (_types.isNotEmpty)
             NexSelect(
-              value: _types.firstWhere((type) => type.id == _typeId, orElse: () => _types.first).name,
+              value: _types
+                  .firstWhere(
+                    (type) => type.id == _typeId,
+                    orElse: () => _types.first,
+                  )
+                  .name,
               onTap: () => nexPick(
                 context,
                 title: 'Service type',
@@ -168,14 +235,29 @@ class _DefaultWorkflowPageState extends State<DefaultWorkflowPage> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (_error != null)
-            Text(_error!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))
+            Text(
+              _error!,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            )
           else if (flow == null)
-            const Text('No service type workflow is available.', style: TextStyle(color: AppColors.muted))
+            const Text(
+              'No service type workflow is available.',
+              style: TextStyle(color: AppColors.muted),
+            )
           else ...[
             if (flow.templateName.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Text(flow.templateName, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+                child: Text(
+                  flow.templateName,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             for (final stage in flow.stages) ...[
               NexCard(
@@ -185,7 +267,13 @@ class _DefaultWorkflowPageState extends State<DefaultWorkflowPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(stage.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                          child: Text(
+                            stage.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
                         ),
                         NexPill(stage.type, tone: NexTone.blue),
                       ],
@@ -195,13 +283,20 @@ class _DefaultWorkflowPageState extends State<DefaultWorkflowPage> {
                       [
                         if (stage.isStart) 'Start',
                         if (stage.gate) 'Gate',
-                        if (stage.assignmentMode.isNotEmpty) 'Assign to ${stage.assignmentMode}',
-                        if (stage.deviceCount > 0) '${stage.deviceCount} device${stage.deviceCount == 1 ? '' : 's'} here',
+                        if (stage.assignmentMode.isNotEmpty)
+                          'Assign to ${stage.assignmentMode}',
+                        if (stage.deviceCount > 0)
+                          '${stage.deviceCount} device${stage.deviceCount == 1 ? '' : 's'} here',
                       ].join(' · '),
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    for (final branch in flow.transitions.where((item) => item.fromStageId == stage.id))
+                    for (final branch in flow.transitions.where(
+                      (item) => item.fromStageId == stage.id,
+                    ))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Text(
@@ -209,15 +304,22 @@ class _DefaultWorkflowPageState extends State<DefaultWorkflowPage> {
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
-                    if (flow.transitions.every((item) => item.fromStageId != stage.id))
-                      const Text('End of the flow.', style: TextStyle(color: AppColors.muted)),
+                    if (flow.transitions.every(
+                      (item) => item.fromStageId != stage.id,
+                    ))
+                      const Text(
+                        'End of the flow.',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
                   ],
                 ),
               ),
               const SizedBox(height: 8),
             ],
             if (!canEdit)
-              const NexInfo('You can view this workflow. Saving changes needs workflow update permission.'),
+              const NexInfo(
+                'You can view this workflow. Saving changes needs workflow update permission.',
+              ),
           ],
         ],
       ),
@@ -241,7 +343,24 @@ class _Cfg extends StatelessWidget {
           children: [
             Icon(icon),
             const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w800)), Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 12))])),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const Icon(Icons.chevron_right),
           ],
         ),
@@ -258,21 +377,35 @@ class DeviceModelsPage extends StatefulWidget {
 }
 
 class _SavedModel {
-  _SavedModel(this.icon, this.brand, this.model, this.type, this.active);
+  _SavedModel({
+    required this.id,
+    required this.icon,
+    required this.brand,
+    required this.brandId,
+    required this.model,
+    required this.type,
+    required this.serviceTypeId,
+    required this.active,
+  });
+  final String id;
   final IconData icon;
   final String brand;
+  final String brandId;
   final String model;
   final String type;
+  final String serviceTypeId;
   bool active;
   String get title => '$brand · $model';
 }
 
 class _DeviceModelsPageState extends State<DeviceModelsPage> {
   var _brand = 'Brand';
+  var _brandId = '';
   var _type = 'Device type';
   final _models = <String>[];
   final _search = TextEditingController();
   final _saved = <_SavedModel>[];
+  var _brandRecords = <({String id, String name})>[];
   var _brandOptions = <String>['Brand'];
   var _typeOptions = <String>['Device type'];
   var _serviceTypes = <ServiceType>[];
@@ -286,9 +419,9 @@ class _DeviceModelsPageState extends State<DeviceModelsPage> {
   Future<void> _loadModels() async {
     try {
       final repo = context.read<ErpRepository>();
-      final models = await repo.models();
+      final models = await repo.models(includeInactive: true);
       final types = await repo.serviceTypes();
-      final brands = await repo.brands();
+      final brands = await repo.brandRecords();
       if (!mounted) return;
       setState(() {
         _saved
@@ -296,16 +429,29 @@ class _DeviceModelsPageState extends State<DeviceModelsPage> {
           ..addAll([
             for (final model in models)
               _SavedModel(
-                Icons.devices_outlined,
-                model.brand.isEmpty ? 'Brand' : model.brand,
-                model.name,
-                types.cast<ServiceType?>().firstWhere((type) => type?.id == model.serviceTypeId, orElse: () => null)?.name ?? 'Device',
-                true,
+                id: model.id,
+                icon: Icons.devices_outlined,
+                brand: model.brand.isEmpty ? 'Brand' : model.brand,
+                brandId: model.brandId,
+                model: model.name,
+                type:
+                    types
+                        .cast<ServiceType?>()
+                        .firstWhere(
+                          (type) => type?.id == model.serviceTypeId,
+                          orElse: () => null,
+                        )
+                        ?.name ??
+                    'Device',
+                serviceTypeId: model.serviceTypeId,
+                active: model.isActive,
               ),
           ]);
         if (brands.isNotEmpty) {
-          _brandOptions = brands;
-          _brand = brands.first;
+          _brandRecords = brands;
+          _brandOptions = [for (final brand in brands) brand.name];
+          _brand = brands.first.name;
+          _brandId = brands.first.id;
         }
         _serviceTypes = types;
         if (types.isNotEmpty) {
@@ -313,13 +459,85 @@ class _DeviceModelsPageState extends State<DeviceModelsPage> {
           _type = types.first.name;
         }
       });
-    } catch (_) {}
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
   }
 
   @override
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleModel(_SavedModel model, bool active) async {
+    final previous = model.active;
+    setState(() => model.active = active);
+    try {
+      await context.read<ErpRepository>().saveModel(
+        id: model.id,
+        name: model.model,
+        serviceTypeId: model.serviceTypeId,
+        isActive: active,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => model.active = previous);
+      nexToast(context, '$error');
+    }
+  }
+
+  Future<void> _editModel(_SavedModel model) async {
+    final controller = TextEditingController(text: model.model);
+    final next = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Edit model'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Model name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (next == null || next.isEmpty || next == model.model || !mounted) return;
+    try {
+      await context.read<ErpRepository>().saveModel(
+        id: model.id,
+        name: next,
+        serviceTypeId: model.serviceTypeId,
+        isActive: model.active,
+      );
+      if (!mounted) return;
+      await _loadModels();
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
+  }
+
+  Future<void> _deleteModel(_SavedModel model) async {
+    try {
+      await context.read<ErpRepository>().deleteModel(model.id);
+      if (!mounted) return;
+      await _loadModels();
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
   }
 
   Future<void> _addAnother() async {
@@ -333,8 +551,19 @@ class _DeviceModelsPageState extends State<DeviceModelsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<SessionViewModel>().user;
+    final canCreate = user?.can(Perm.deviceModelCreate) ?? false;
+    final canUpdate = user?.can(Perm.deviceModelUpdate) ?? false;
+    final canDelete = user?.can(Perm.deviceModelDelete) ?? false;
     final query = _search.text.trim().toLowerCase();
-    final visible = _saved.where((model) => query.isEmpty || model.title.toLowerCase().contains(query) || model.type.toLowerCase().contains(query)).toList();
+    final visible = _saved
+        .where(
+          (model) =>
+              query.isEmpty ||
+              model.title.toLowerCase().contains(query) ||
+              model.type.toLowerCase().contains(query),
+        )
+        .toList();
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
@@ -346,152 +575,241 @@ class _DeviceModelsPageState extends State<DeviceModelsPage> {
         leadingWidth: 40,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.ink),
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+            size: 28,
+            color: AppColors.ink,
+          ),
         ),
         title: const Text(
           'Device models',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: AppColors.ink),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: AppColors.ink,
+          ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          _RackCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Add models', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
-                const SizedBox(height: 12),
-                const _ModelLabel('Brand *'),
-                _RackField(
-                  text: _brand,
-                  onTap: () => nexPick(
-                    context,
-                    title: 'Brand',
-                    options: _brandOptions,
-                    onPick: (value) => setState(() => _brand = value),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const _ModelLabel('Device type *'),
-                _RackField(
-                  text: _type,
-                  onTap: () => nexPick(
-                    context,
-                    title: 'Device type',
-                    options: _typeOptions,
-                    onPick: (value) => setState(() => _type = value),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const _ModelLabel('Model names *'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+      body: NexResponsiveBody(
+        child: NexRefresh(
+        onRefresh: _loadModels,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: NexLayout.pagePadding(context),
+          children: [
+            if (canCreate)
+              _RackCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final model in _models)
-                      _ModelChip(
-                        model,
-                        onRemove: () => setState(() => _models.remove(model)),
+                    const Text(
+                      'Add models',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
                       ),
-                    TextButton.icon(
-                      onPressed: _addAnother,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 12),
+                    const _ModelLabel('Brand *'),
+                    _RackField(
+                      text: _brand,
+                      onTap: () => nexPick(
+                        context,
+                        title: 'Brand',
+                        options: _brandOptions,
+                        onPick: (value) => setState(() {
+                          _brand = value;
+                          _brandId =
+                              _brandRecords
+                                  .cast<({String id, String name})?>()
+                                  .firstWhere(
+                                    (item) => item?.name == value,
+                                    orElse: () => null,
+                                  )
+                                  ?.id ??
+                              '';
+                        }),
                       ),
-                      icon: const Icon(Icons.add, size: 16),
-                      label: const Text('Add another'),
+                    ),
+                    const SizedBox(height: 12),
+                    const _ModelLabel('Device type *'),
+                    _RackField(
+                      text: _type,
+                      onTap: () => nexPick(
+                        context,
+                        title: 'Device type',
+                        options: _typeOptions,
+                        onPick: (value) => setState(() => _type = value),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const _ModelLabel('Model names *'),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final model in _models)
+                          _ModelChip(
+                            model,
+                            onRemove: () =>
+                                setState(() => _models.remove(model)),
+                          ),
+                        TextButton.icon(
+                          onPressed: _addAnother,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            textStyle: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          icon: const Icon(Icons.add, size: 16),
+                          label: const Text('Add another'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    FilledButton(
+                      onPressed: () async {
+                        if (_models.isEmpty) {
+                          nexToast(context, 'Add at least one model name.');
+                          return;
+                        }
+                        final type = _serviceTypes
+                            .cast<ServiceType?>()
+                            .firstWhere(
+                              (item) => item?.name == _type,
+                              orElse: () => null,
+                            );
+                        if (type == null) {
+                          nexToast(context, 'Choose a device type first.');
+                          return;
+                        }
+                        if (_brandId.isEmpty) {
+                          nexToast(context, 'Choose a brand first.');
+                          return;
+                        }
+                        try {
+                          for (final model in _models) {
+                            await context.read<ErpRepository>().saveModel(
+                              name: model,
+                              serviceTypeId: type.id,
+                              brand: _brand,
+                              brandId: _brandId,
+                            );
+                          }
+                          if (!mounted) return;
+                          setState(() => _models.clear());
+                          await _loadModels();
+                          if (!mounted) return;
+                          nexToast(context, 'Models saved under $_brand.');
+                        } catch (error) {
+                          if (!mounted) return;
+                          nexToast(context, '$error');
+                        }
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: const Text('Add models'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: () async {
-                    if (_models.isEmpty) {
-                      nexToast(context, 'Add at least one model name.');
-                      return;
-                    }
-                    final type = _serviceTypes.cast<ServiceType?>().firstWhere((item) => item?.name == _type, orElse: () => null);
-                    if (type == null) {
-                      nexToast(context, 'Choose a device type first.');
-                      return;
-                    }
-                    try {
-                      for (final model in _models) {
-                        await context.read<ErpRepository>().saveModel(
-                          name: model,
-                          serviceTypeId: type.id,
-                          brand: _brand,
-                        );
-                      }
-                      if (!mounted) return;
-                      final icon = Icons.devices_outlined;
-                      setState(() {
-                        for (final model in _models) {
-                          _saved.insert(0, _SavedModel(icon, _brand, model, _type, true));
-                        }
-                      });
-                      nexToast(context, '${_models.join(', ')} saved under $_brand.');
-                    } catch (error) {
-                      if (!mounted) return;
-                      nexToast(context, '$error');
-                    }
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(48),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                  child: const Text('Add models'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _RackCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Saved models', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 48,
-                  child: TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-                    decoration: const InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      fillColor: Colors.white,
-                      hintText: 'Search models',
-                      hintStyle: TextStyle(color: Color(0xFF9AA1AE), fontWeight: FontWeight.w500),
-                      prefixIcon: Icon(Icons.search, size: 20, color: Color(0xFF9AA1AE)),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: Color(0xFFE3E5EB))),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: Color(0xFFE3E5EB))),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: AppColors.primary, width: 1.2)),
+              ),
+            const SizedBox(height: 12),
+            _RackCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Saved models',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
                     ),
                   ),
-                ),
-                for (var i = 0; i < visible.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: Color(0xFFE7E9EF)),
-                  _ModelRow(
-                    model: visible[i],
-                    onChanged: (value) => setState(() => visible[i].active = value),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 48,
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (_) => setState(() {}),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        filled: true,
+                        fillColor: Colors.white,
+                        hintText: 'Search models',
+                        hintStyle: TextStyle(
+                          color: Color(0xFF9AA1AE),
+                          fontWeight: FontWeight.w500,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          size: 20,
+                          color: Color(0xFF9AA1AE),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderSide: BorderSide(
+                            color: AppColors.primary,
+                            width: 1.2,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
+                  for (var i = 0; i < visible.length; i++) ...[
+                    if (i > 0)
+                      const Divider(height: 1, color: Color(0xFFE7E9EF)),
+                    _ModelRow(
+                      model: visible[i],
+                      onChanged: canUpdate
+                          ? (value) => _toggleModel(visible[i], value)
+                          : null,
+                      onEdit: canUpdate ? () => _editModel(visible[i]) : null,
+                      onDelete: canDelete
+                          ? () => _deleteModel(visible[i])
+                          : null,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+        ),
       ),
     );
   }
@@ -526,7 +844,10 @@ class _AddModelDialogState extends State<_AddModelDialog> {
         onSubmitted: (_) => _submit(),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         TextButton(onPressed: _submit, child: const Text('Add')),
       ],
     );
@@ -541,7 +862,10 @@ class _ModelLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+      ),
     );
   }
 }
@@ -562,7 +886,14 @@ class _ModelChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF3A4150))),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF3A4150),
+            ),
+          ),
           const SizedBox(width: 2),
           InkWell(
             onTap: onRemove,
@@ -579,9 +910,16 @@ class _ModelChip extends StatelessWidget {
 }
 
 class _ModelRow extends StatelessWidget {
-  const _ModelRow({required this.model, required this.onChanged});
+  const _ModelRow({
+    required this.model,
+    this.onChanged,
+    this.onEdit,
+    this.onDelete,
+  });
   final _SavedModel model;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -595,27 +933,57 @@ class _ModelRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(model.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                Text(model.type, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                Text(
+                  model.title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  model.type,
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
               ],
             ),
           ),
-          const NexPill('Active', tone: NexTone.green),
-          Transform.scale(
-            scale: 0.82,
-            child: Switch(
-              value: model.active,
-              activeTrackColor: AppColors.primary,
-              onChanged: onChanged,
+          NexPill(
+            model.active ? 'Active' : 'Inactive',
+            tone: model.active ? NexTone.green : NexTone.amber,
+          ),
+          if (onChanged != null)
+            Transform.scale(
+              scale: 0.82,
+              child: Switch(
+                value: model.active,
+                activeTrackColor: AppColors.primary,
+                onChanged: onChanged,
+              ),
             ),
-          ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            onPressed: () => nexToast(context, 'Edit ${model.title}'),
-            icon: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF4B5160)),
-          ),
+          if (onEdit != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              onPressed: onEdit,
+              icon: const Icon(
+                Icons.edit_outlined,
+                size: 18,
+                color: Color(0xFF4B5160),
+              ),
+            ),
+          if (onDelete != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              onPressed: onDelete,
+              icon: const Icon(
+                Icons.delete_outline,
+                size: 18,
+                color: Color(0xFF4B5160),
+              ),
+            ),
         ],
       ),
     );
@@ -639,13 +1007,28 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
   final _items = <String>[];
   final _techs = <String>[];
   final _checks = <String>[];
-  final _fields = <String>[];
+  final _fields = <CustomFieldDef>[];
   var _loaded = <ServiceType>[];
+  final _fieldLabel = TextEditingController();
+  final _fieldOption = TextEditingController();
+  var _fieldType = 'TEXT';
+  var _fieldRequired = false;
+  final _fieldOptions = <String>[];
+  var _savingField = false;
+
+  static const _fieldTypes = ['TEXT', 'NUMBER', 'DATE', 'BOOLEAN', 'SELECT'];
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _fieldLabel.dispose();
+    _fieldOption.dispose();
+    super.dispose();
   }
 
   void _apply(ServiceType type) {
@@ -662,7 +1045,34 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
       ..addAll(type.qcTemplates);
     _fields
       ..clear()
-      ..addAll([for (final field in type.customFields) field.label]);
+      ..addAll(type.customFields);
+    _resetFieldForm();
+  }
+
+  void _resetFieldForm() {
+    _fieldLabel.clear();
+    _fieldOption.clear();
+    _fieldType = 'TEXT';
+    _fieldRequired = false;
+    _fieldOptions.clear();
+  }
+
+  String _fieldTypeLabel(String type) {
+    final value = type.trim().isEmpty ? 'TEXT' : type.trim();
+    return value[0].toUpperCase() + value.substring(1).toLowerCase();
+  }
+
+  Future<void> _loadComplaintToggles() async {
+    if (_typeId.isEmpty) return;
+    final rows = await context.read<ErpRepository>().typeComplaintRecords(
+      _typeId,
+    );
+    if (!mounted) return;
+    setState(() {
+      _complaints
+        ..clear()
+        ..addAll([for (final row in rows) (row.name, row.isActive)]);
+    });
   }
 
   Future<void> _load() async {
@@ -679,10 +1089,115 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
           ..addAll([for (final person in people) person.name]);
         if (types.isNotEmpty) _apply(types.first);
       });
+      if (types.isNotEmpty) {
+        await _loadComplaintToggles();
+        await _loadCustomFields();
+      }
     } catch (error) {
       if (!mounted) return;
       nexToast(context, '$error');
     }
+  }
+
+  Future<void> _loadCustomFields() async {
+    if (_typeId.isEmpty) return;
+    final typeId = _typeId;
+    try {
+      final rows = await context.read<ErpRepository>().typeCustomFieldRecords(
+        typeId,
+      );
+      if (!mounted || _typeId != typeId) return;
+      setState(() {
+        _fields
+          ..clear()
+          ..addAll(rows);
+      });
+    } catch (error) {
+      if (!mounted || _typeId != typeId) return;
+      nexToast(context, '$error');
+    }
+  }
+
+  Future<void> _addCustomField() async {
+    final label = _fieldLabel.text.trim();
+    if (label.isEmpty || _typeId.isEmpty || _savingField) return;
+    if (_fieldType == 'SELECT' && _fieldOptions.isEmpty) {
+      nexToast(context, 'A dropdown field needs at least one option');
+      return;
+    }
+    setState(() => _savingField = true);
+    try {
+      await context.read<ErpRepository>().createCustomField(
+        typeId: _typeId,
+        label: label,
+        fieldType: _fieldType,
+        required: _fieldRequired,
+        options: List<String>.from(_fieldOptions),
+      );
+      if (!mounted) return;
+      setState(_resetFieldForm);
+      await _loadCustomFields();
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    } finally {
+      if (mounted) setState(() => _savingField = false);
+    }
+  }
+
+  Future<void> _toggleCustomField(CustomFieldDef field, bool active) async {
+    try {
+      await context.read<ErpRepository>().updateCustomField(
+        id: field.id,
+        isActive: active,
+      );
+      if (!mounted) return;
+      await _loadCustomFields();
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
+  }
+
+  Future<void> _deleteCustomField(CustomFieldDef field) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete this field?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await context.read<ErpRepository>().deleteCustomField(field.id);
+      if (!mounted) return;
+      await _loadCustomFields();
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
+  }
+
+  void _addFieldOption([String? raw]) {
+    final parts = (raw ?? _fieldOption.text)
+        .split(',')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty);
+    setState(() {
+      for (final part in parts) {
+        if (!_fieldOptions.contains(part)) _fieldOptions.add(part);
+      }
+      _fieldOption.clear();
+    });
   }
 
   Future<String?> _ask(String title, String hint) {
@@ -691,10 +1206,223 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
-        content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(hintText: hint)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(hintText: hint),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Add')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _customFieldsBody() {
+    final user = context.watch<SessionViewModel>().user;
+    final canCreate = user?.can(Perm.customFieldConfigCreate) ?? false;
+    final canToggle = user?.can(Perm.customFieldConfigUpdate) ?? false;
+    final canDelete = user?.can(Perm.customFieldConfigDelete) ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (canCreate) ...[
+          TextField(
+            controller: _fieldLabel,
+            maxLength: 120,
+            decoration: const InputDecoration(
+              hintText: 'Field label, e.g. IMEI number',
+              counterText: '',
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 8),
+          _PriceDrop(
+            _fieldTypeLabel(_fieldType),
+            onTap: () => nexPick(
+              context,
+              title: 'Field type',
+              options: [for (final type in _fieldTypes) _fieldTypeLabel(type)],
+              onPick: (value) {
+                final match = _fieldTypes.cast<String?>().firstWhere(
+                  (type) => _fieldTypeLabel(type!) == value,
+                  orElse: () => null,
+                );
+                if (match == null) return;
+                setState(() {
+                  _fieldType = match;
+                  if (_fieldType != 'SELECT') _fieldOptions.clear();
+                });
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Required',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+              _OnSwitch(
+                on: _fieldRequired,
+                onChanged: (value) => setState(() => _fieldRequired = value),
+              ),
+            ],
+          ),
+          if (_fieldType == 'SELECT') ...[
+            const SizedBox(height: 8),
+            TextField(
+              controller: _fieldOption,
+              decoration: const InputDecoration(
+                hintText: 'Type an option and press Enter',
+              ),
+              onSubmitted: _addFieldOption,
+            ),
+            if (_fieldOptions.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final option in _fieldOptions)
+                    InputChip(
+                      label: Text(option),
+                      onDeleted: () =>
+                          setState(() => _fieldOptions.remove(option)),
+                    ),
+                ],
+              ),
+            ],
+          ],
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 40,
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: _fieldLabel.text.trim().isEmpty || _savingField
+                  ? null
+                  : _addCustomField,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: AppColors.primary, width: 1.2),
+                minimumSize: const Size.fromHeight(40),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: Text(_savingField ? 'Adding…' : 'Add field'),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (_fields.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 4),
+            child: Text('No custom fields yet. Add your first field above.'),
+          )
+        else
+          for (var i = 0; i < _fields.length; i++) ...[
+            _customFieldRow(
+              _fields[i],
+              canToggle: canToggle,
+              canDelete: canDelete,
+            ),
+            if (i != _fields.length - 1)
+              const Divider(height: 1, color: Color(0xFFE6E8EE)),
+          ],
+      ],
+    );
+  }
+
+  Widget _customFieldRow(
+    CustomFieldDef field, {
+    required bool canToggle,
+    required bool canDelete,
+  }) {
+    final subtitle = [
+      field.fieldType,
+      if (field.fieldType == 'SELECT' && field.options.isNotEmpty)
+        'Options: ${field.options.join(', ')}',
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: field.label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: field.isActive
+                              ? AppColors.ink
+                              : AppColors.muted,
+                          decoration: field.isActive
+                              ? TextDecoration.none
+                              : TextDecoration.lineThrough,
+                        ),
+                      ),
+                      if (field.required)
+                        const TextSpan(
+                          text: ' *',
+                          style: TextStyle(
+                            color: Color(0xFFEF4444),
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (canToggle)
+            _OnSwitch(
+              on: field.isActive,
+              onChanged: (value) => _toggleCustomField(field, value),
+            ),
+          if (canDelete) ...[
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () => _deleteCustomField(field),
+              icon: const Icon(Icons.delete_outline, size: 18),
+              color: const Color(0xFFEF4444),
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
         ],
       ),
     );
@@ -702,30 +1430,43 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final canUpdate =
+        context.watch<SessionViewModel>().user?.can(Perm.workflowUpdate) ??
+        false;
     return NexScaffold(
       title: 'Devices & service types',
-      footer: NexButton('Save device setup', onPressed: () async {
-        if (_type.trim().isEmpty) {
-          nexToast(context, 'Choose a device type.');
-          return;
-        }
-        try {
-          await context.read<ErpRepository>().saveServiceType(
-            id: _typeId.isEmpty ? null : _typeId,
-            name: _type,
-            complaints: [for (final item in _complaints) if (item.$2) item.$1],
-            accessories: _items,
-            qc: _checks,
-            fields: [for (final label in _fields) CustomFieldDef(id: '', label: label, required: false)],
-          );
-          if (!mounted) return;
-          nexToast(context, '$_type setup saved.');
-          Navigator.pop(context);
-        } catch (error) {
-          if (!mounted) return;
-          nexToast(context, '$error');
-        }
-      }),
+      onRefresh: _load,
+      footer: canUpdate
+          ? NexButton(
+              'Save device setup',
+              onPressed: () async {
+                if (_type.trim().isEmpty) {
+                  nexToast(context, 'Choose a device type.');
+                  return;
+                }
+                try {
+                  await context.read<ErpRepository>().saveServiceType(
+                    id: _typeId.isEmpty ? null : _typeId,
+                    name: _type,
+                    complaints: [
+                      for (final item in _complaints)
+                        if (item.$2) item.$1,
+                    ],
+                    accessories: _items,
+                    qc: _checks,
+                    fields: List<CustomFieldDef>.from(_fields),
+                  );
+                  if (!mounted) return;
+                  await _load();
+                  if (!mounted) return;
+                  nexToast(context, '$_type setup saved.');
+                } catch (error) {
+                  if (!mounted) return;
+                  nexToast(context, '$error');
+                }
+              },
+            )
+          : null,
       body: Column(
         children: [
           NexCard(
@@ -733,7 +1474,10 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Device type', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                const Text(
+                  'Device type',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -744,35 +1488,66 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
                         onTap: () => nexPick(
                           context,
                           title: 'Device type',
-                          options: _typeNames.isEmpty ? const ['No types'] : _typeNames,
-                          onPick: (value) => setState(() {
-                            final match = _loaded.cast<ServiceType?>().firstWhere((type) => type?.name == value, orElse: () => null);
-                            if (match == null) {
-                              _type = value;
-                            } else {
-                              _apply(match);
+                          options: _typeNames.isEmpty
+                              ? const ['No types']
+                              : _typeNames,
+                          onPick: (value) async {
+                            final match = _loaded
+                                .cast<ServiceType?>()
+                                .firstWhere(
+                                  (type) => type?.name == value,
+                                  orElse: () => null,
+                                );
+                            setState(() {
+                              if (match == null) {
+                                _type = value;
+                              } else {
+                                _apply(match);
+                              }
+                            });
+                            if (match != null) {
+                              await _loadComplaintToggles();
+                              await _loadCustomFields();
                             }
-                          }),
+                          },
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Container(width: 1, height: 22, color: const Color(0xFFE6E8EE)),
-                    const SizedBox(width: 8),
-                    OutlinedButton(
-                      onPressed: () => nexToast(context, 'New device type added.'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: AppColors.primary, width: 1.2),
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                      ),
-                      child: const Text('+ Add type'),
+                    Container(
+                      width: 1,
+                      height: 22,
+                      color: const Color(0xFFE6E8EE),
                     ),
+                    if (context.watch<SessionViewModel>().user?.can(
+                          Perm.serviceTypeCreate,
+                        ) ??
+                        false) ...[
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        onPressed: () =>
+                            nexToast(context, 'New device type added.'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(
+                            color: AppColors.primary,
+                            width: 1.2,
+                          ),
+                          minimumSize: const Size(0, 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        child: const Text('+ Add type'),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -784,7 +1559,10 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Default technician', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                const Text(
+                  'Default technician',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 8),
                 _PriceDrop(
                   _tech,
@@ -804,17 +1582,22 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
             'Complaints',
             Icons.assignment_outlined,
             open: _open == 'complaints',
-            onTap: () => setState(() => _open = _open == 'complaints' ? '' : 'complaints'),
+            onTap: () => setState(
+              () => _open = _open == 'complaints' ? '' : 'complaints',
+            ),
             child: Column(
               children: [
                 for (var i = 0; i < _complaints.length; i++) ...[
                   _SwitchLine(
                     _complaints[i].$1,
                     _complaints[i].$2,
-                    (v) => setState(() => _complaints[i] = (_complaints[i].$1, v)),
-                    onEdit: () => nexToast(context, 'Edit ${_complaints[i].$1}'),
+                    (v) =>
+                        setState(() => _complaints[i] = (_complaints[i].$1, v)),
+                    onEdit: () =>
+                        nexToast(context, 'Edit ${_complaints[i].$1}'),
                   ),
-                  if (i != _complaints.length - 1) const Divider(height: 1, color: Color(0xFFE6E8EE)),
+                  if (i != _complaints.length - 1)
+                    const Divider(height: 1, color: Color(0xFFE6E8EE)),
                 ],
                 const SizedBox(height: 8),
                 SizedBox(
@@ -822,17 +1605,28 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () async {
-                      final name = await _ask('Add complaint', 'Charging issue');
+                      final name = await _ask(
+                        'Add complaint',
+                        'Charging issue',
+                      );
                       if (name == null || name.isEmpty) return;
                       setState(() => _complaints.add((name, true)));
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       backgroundColor: Colors.white,
-                      side: const BorderSide(color: AppColors.primary, width: 1.2),
+                      side: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.2,
+                      ),
                       minimumSize: const Size.fromHeight(40),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     child: const Text('+ Add complaint'),
                   ),
@@ -845,16 +1639,28 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
             Icons.view_in_ar_outlined,
             subtitle: _items.isEmpty ? 'None' : _items.first,
             open: _open == 'items',
-            onTap: () => setState(() => _open = _open == 'items' ? '' : 'items'),
-            child: _NameList(_items, 'Add collected item', 'SIM tray', (name) => setState(() => _items.add(name))),
+            onTap: () =>
+                setState(() => _open = _open == 'items' ? '' : 'items'),
+            child: _NameList(
+              _items,
+              'Add collected item',
+              'SIM tray',
+              (name) => setState(() => _items.add(name)),
+            ),
           ),
           _Fold(
             'Technicians',
             Icons.groups_outlined,
             subtitle: '${_techs.length} eligible',
             open: _open == 'techs',
-            onTap: () => setState(() => _open = _open == 'techs' ? '' : 'techs'),
-            child: _NameList(_techs, 'Add technician', 'Technician name', (name) => setState(() => _techs.add(name))),
+            onTap: () =>
+                setState(() => _open = _open == 'techs' ? '' : 'techs'),
+            child: _NameList(
+              _techs,
+              'Add technician',
+              'Technician name',
+              (name) => setState(() => _techs.add(name)),
+            ),
           ),
           _Fold(
             'QC criteria',
@@ -862,15 +1668,21 @@ class _DeviceTypesPageState extends State<DeviceTypesPage> {
             subtitle: '${_checks.length} checks',
             open: _open == 'qc',
             onTap: () => setState(() => _open = _open == 'qc' ? '' : 'qc'),
-            child: _NameList(_checks, 'Add QC check', 'Power on', (name) => setState(() => _checks.add(name))),
+            child: _NameList(
+              _checks,
+              'Add QC check',
+              'Power on',
+              (name) => setState(() => _checks.add(name)),
+            ),
           ),
           _Fold(
             'Custom fields',
             Icons.tune,
-            subtitle: _fields.isEmpty ? 'None' : _fields.first,
+            subtitle: _fields.isEmpty ? 'None' : _fields.first.label,
             open: _open == 'fields',
-            onTap: () => setState(() => _open = _open == 'fields' ? '' : 'fields'),
-            child: _NameList(_fields, 'Add custom field', 'IMEI', (name) => setState(() => _fields.add(name))),
+            onTap: () =>
+                setState(() => _open = _open == 'fields' ? '' : 'fields'),
+            child: _customFieldsBody(),
           ),
         ],
       ),
@@ -893,7 +1705,13 @@ class _NameList extends StatelessWidget {
         for (final item in items)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Text(item, style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600)),
+            child: Text(
+              item,
+              style: const TextStyle(
+                color: AppColors.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         Align(
           alignment: Alignment.centerLeft,
@@ -904,10 +1722,21 @@ class _NameList extends StatelessWidget {
                 context: context,
                 builder: (dialogContext) => AlertDialog(
                   title: Text(action),
-                  content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(hintText: hint)),
+                  content: TextField(
+                    controller: controller,
+                    autofocus: true,
+                    decoration: InputDecoration(hintText: hint),
+                  ),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-                    TextButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Add')),
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.pop(dialogContext, controller.text.trim()),
+                      child: const Text('Add'),
+                    ),
                   ],
                 ),
               );
@@ -922,7 +1751,14 @@ class _NameList extends StatelessWidget {
 }
 
 class _Fold extends StatelessWidget {
-  const _Fold(this.title, this.icon, {required this.open, required this.onTap, required this.child, this.subtitle});
+  const _Fold(
+    this.title,
+    this.icon, {
+    required this.open,
+    required this.onTap,
+    required this.child,
+    this.subtitle,
+  });
   final String title;
   final IconData icon;
   final bool open;
@@ -949,20 +1785,42 @@ class _Fold extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.2)),
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            height: 1.2,
+                          ),
+                        ),
                         if (subtitle != null)
-                          Text(subtitle!, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w500, height: 1.3)),
+                          Text(
+                            subtitle!,
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              height: 1.3,
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                  Icon(open ? Icons.expand_less : Icons.expand_more, color: const Color(0xFF6B7280)),
+                  Icon(
+                    open ? Icons.expand_less : Icons.expand_more,
+                    color: const Color(0xFF6B7280),
+                  ),
                 ],
               ),
             ),
             if (open) ...[
               const SizedBox(height: 8),
               DefaultTextStyle(
-                style: const TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
                 child: child,
               ),
             ],
@@ -986,8 +1844,24 @@ class _SwitchLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink))),
-          InkWell(onTap: onEdit, child: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF9AA1AE))),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
+          ),
+          InkWell(
+            onTap: onEdit,
+            child: const Icon(
+              Icons.edit_outlined,
+              size: 16,
+              color: Color(0xFF9AA1AE),
+            ),
+          ),
           const SizedBox(width: 10),
           Container(width: 1, height: 18, color: const Color(0xFFE6E8EE)),
           const SizedBox(width: 10),
@@ -1022,7 +1896,15 @@ class _OnSwitch extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: EdgeInsets.only(left: 7),
-                  child: Text('ON', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1)),
+                  child: Text(
+                    'ON',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                    ),
+                  ),
                 ),
               ),
             AnimatedAlign(
@@ -1032,7 +1914,10 @@ class _OnSwitch extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: 20,
                 height: 20,
-                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ],
@@ -1059,7 +1944,15 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
   var _saving = false;
   List<Branch> _branches = [];
   List<DeviceModel> _models = [];
-  List<ServicePrice> _prices = [];
+  List<ServicePrice> _rates = [];
+
+  String? get _branchId {
+    if (!_branchScope) return null;
+    for (final branch in _branches) {
+      if (branch.name == _branch) return branch.id;
+    }
+    return _branches.isEmpty ? null : _branches.first.id;
+  }
 
   @override
   void initState() {
@@ -1072,14 +1965,43 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
       final repo = context.read<ErpRepository>();
       final branches = await repo.branches();
       final models = await repo.models();
-      final prices = await repo.prices();
       if (!mounted) return;
       setState(() {
         _branches = branches;
         _models = models;
-        _prices = prices;
-        if (branches.isNotEmpty) _branch = branches.first.name;
-        if (models.isNotEmpty) _selectModel(models.first);
+        if (_branch.isEmpty && branches.isNotEmpty)
+          _branch = branches.first.name;
+        if (models.isNotEmpty && _modelId.isEmpty) {
+          _model = models.first.brand.isEmpty
+              ? models.first.name
+              : '${models.first.brand} ${models.first.name}';
+          _modelId = models.first.id;
+        }
+      });
+      await _loadRates();
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
+  }
+
+  Future<void> _loadRates() async {
+    if (_modelId.isEmpty) return;
+    try {
+      final rates = await context.read<ErpRepository>().pricesForModel(
+        _modelId,
+        branchId: _branchId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _rates = rates;
+        _selectModel(
+          _models.cast<DeviceModel?>().firstWhere(
+                (item) => item?.id == _modelId,
+                orElse: () => _models.isEmpty ? null : _models.first,
+              ) ??
+              DeviceModel(id: _modelId, name: _model, serviceTypeId: ''),
+        );
       });
     } catch (error) {
       if (!mounted) return;
@@ -1091,11 +2013,44 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
     _model = model.brand.isEmpty ? model.name : '${model.brand} ${model.name}';
     _modelId = model.id;
     ServicePrice? price;
-    for (final item in _prices) {
-      if (item.modelId == model.id) price = item;
+    for (final item in _rates) {
+      if (item.modelId == model.id || item.modelId.isEmpty) price = item;
     }
     _priceId = price?.id ?? '';
     _labour = price?.labour ?? 0;
+  }
+
+  Future<void> _editRate(ServicePrice rate) async {
+    final controller = TextEditingController(
+      text: rate.labour == 0 ? '' : rate.labour.toString(),
+    );
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          rate.complaintName.isEmpty ? 'Service charge' : rate.complaintName,
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(hintText: 'Service amount'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved == null) return;
+    setState(() => rate.labour = double.tryParse(saved) ?? rate.labour);
   }
 
   Future<void> _save() async {
@@ -1105,11 +2060,27 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
     }
     setState(() => _saving = true);
     try {
-      await context.read<ErpRepository>().savePrice(
-        id: _priceId.isEmpty ? null : _priceId,
-        modelId: _modelId,
-        labour: _labour,
-      );
+      final repo = context.read<ErpRepository>();
+      if (_rates.isEmpty) {
+        await repo.savePrice(
+          id: _priceId.isEmpty ? null : _priceId,
+          modelId: _modelId,
+          labour: _labour,
+          branchId: _branchId,
+        );
+      } else {
+        for (final rate in _rates) {
+          if (rate.complaintId.isEmpty) continue;
+          await repo.savePrice(
+            id: rate.id.isEmpty ? null : rate.id,
+            modelId: _modelId,
+            labour: rate.labour,
+            complaintId: rate.complaintId,
+            spareAmount: rate.spare,
+            branchId: _branchId,
+          );
+        }
+      }
       if (!mounted) return;
       nexToast(context, 'Pricing saved for $_model.');
       Navigator.pop(context);
@@ -1123,9 +2094,18 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final canUpdate =
+        context.watch<SessionViewModel>().user?.can(Perm.pricingUpdate) ??
+        false;
     return NexScaffold(
       title: 'Service pricing',
-      footer: NexButton(_saving ? 'Saving…' : 'Save pricing', onPressed: _saving ? null : _save),
+      onRefresh: _load,
+      footer: canUpdate
+          ? NexButton(
+              _saving ? 'Saving…' : 'Save pricing',
+              onPressed: _saving ? null : _save,
+            )
+          : null,
       body: Column(
         children: [
           NexCard(
@@ -1133,13 +2113,36 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Pricing scope', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                const Text(
+                  'Pricing scope',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Expanded(child: _Scope('Company default', Icons.apartment_outlined, !_branchScope, () => setState(() => _branchScope = false))),
+                    Expanded(
+                      child: _Scope(
+                        'Company default',
+                        Icons.apartment_outlined,
+                        !_branchScope,
+                        () {
+                          setState(() => _branchScope = false);
+                          _loadRates();
+                        },
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: _Scope('Branch', Icons.storefront_outlined, _branchScope, () => setState(() => _branchScope = true))),
+                    Expanded(
+                      child: _Scope(
+                        'Branch',
+                        Icons.storefront_outlined,
+                        _branchScope,
+                        () {
+                          setState(() => _branchScope = true);
+                          _loadRates();
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -1152,15 +2155,23 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Branch', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  const Text(
+                    'Branch',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 8),
                   _PriceDrop(
                     _branch.isEmpty ? 'Branch' : _branch,
                     onTap: () => nexPick(
                       context,
                       title: 'Branch',
-                      options: _branches.isEmpty ? const ['No branches'] : [for (final branch in _branches) branch.name],
-                      onPick: (value) => setState(() => _branch = value),
+                      options: _branches.isEmpty
+                          ? const ['No branches']
+                          : [for (final branch in _branches) branch.name],
+                      onPick: (value) {
+                        setState(() => _branch = value);
+                        _loadRates();
+                      },
                     ),
                   ),
                 ],
@@ -1173,7 +2184,10 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Find brand or model', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                const Text(
+                  'Find brand or model',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 8),
                 _PriceDrop(
                   _model.isEmpty ? 'Model' : _model,
@@ -1185,17 +2199,23 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
                         ? const ['No models']
                         : [
                             for (final model in _models)
-                              model.brand.isEmpty ? model.name : '${model.brand} ${model.name}',
+                              model.brand.isEmpty
+                                  ? model.name
+                                  : '${model.brand} ${model.name}',
                           ],
                     onPick: (value) {
                       final match = _models.cast<DeviceModel?>().firstWhere(
                         (item) =>
                             item != null &&
-                            (item.brand.isEmpty ? item.name : '${item.brand} ${item.name}') == value,
+                            (item.brand.isEmpty
+                                    ? item.name
+                                    : '${item.brand} ${item.name}') ==
+                                value,
                         orElse: () => null,
                       );
                       if (match == null) return;
                       setState(() => _selectModel(match));
+                      _loadRates();
                     },
                   ),
                 ),
@@ -1209,23 +2229,34 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
               children: [
                 const Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Complaint rates', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                ),
-                _Rate(Icons.build_outlined, 'Labour', '₹${_labour.toStringAsFixed(2)}', onEdit: () => nexToast(context, 'Labour for $_model is ₹${_labour.toStringAsFixed(2)}.')),
-                const Divider(height: 1, color: Color(0xFFE6E8EE)),
-                InkWell(
-                  onTap: () => nexToast(context, 'Add a complaint rate.'),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      children: [
-                        Icon(Icons.add, size: 16, color: AppColors.primary),
-                        SizedBox(width: 4),
-                        Text('Add rate', style: TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
+                  child: Text(
+                    'Complaint rates',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                 ),
+                if (_rates.isEmpty)
+                  _Rate(
+                    Icons.build_outlined,
+                    'Labour',
+                    '₹${_labour.toStringAsFixed(2)}',
+                    onEdit: () => nexToast(
+                      context,
+                      'No complaint rates are available for this model.',
+                    ),
+                  )
+                else
+                  for (var i = 0; i < _rates.length; i++) ...[
+                    _Rate(
+                      Icons.build_outlined,
+                      _rates[i].complaintName.isEmpty
+                          ? 'Complaint'
+                          : _rates[i].complaintName,
+                      '₹${_rates[i].labour.toStringAsFixed(2)}',
+                      onEdit: () => _editRate(_rates[i]),
+                    ),
+                    if (i != _rates.length - 1)
+                      const Divider(height: 1, color: Color(0xFFE6E8EE)),
+                  ],
               ],
             ),
           ),
@@ -1233,13 +2264,23 @@ class _ServicePricingPageState extends State<ServicePricingPage> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(color: const Color(0xFFEAF2FF), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF2FF),
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: const Row(
               children: [
                 Icon(Icons.info_outline, size: 16, color: Color(0xFF3B6FD8)),
                 SizedBox(width: 8),
                 Expanded(
-                  child: Text('Parts are billed separately.', style: TextStyle(color: Color(0xFF3B6FD8), fontSize: 13, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    'Parts are billed separately.',
+                    style: TextStyle(
+                      color: Color(0xFF3B6FD8),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -1271,7 +2312,9 @@ class _Scope extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: on ? AppColors.primary : const Color(0xFFE3E5EB)),
+            border: Border.all(
+              color: on ? AppColors.primary : const Color(0xFFE3E5EB),
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1282,7 +2325,11 @@ class _Scope extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
                 ),
               ),
             ],
@@ -1320,8 +2367,20 @@ class _PriceDrop extends StatelessWidget {
                 Icon(icon, size: 16, color: const Color(0xFF3A4150)),
                 const SizedBox(width: 8),
               ],
-              Expanded(child: Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
-              const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Color(0xFF6B7280)),
+              Expanded(
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 20,
+                color: Color(0xFF6B7280),
+              ),
             ],
           ),
         ),
@@ -1346,7 +2405,10 @@ class _Rate extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(color: const Color(0xFFF3F4F6), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F4F6),
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: Icon(icon, size: 18, color: const Color(0xFF3A4150)),
           ),
           const SizedBox(width: 10),
@@ -1354,9 +2416,23 @@ class _Rate extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.2)),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    height: 1.2,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text('Service charge $price', style: const TextStyle(color: AppColors.muted, fontSize: 12, height: 1.2)),
+                Text(
+                  'Service charge $price',
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                    height: 1.2,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1367,7 +2443,14 @@ class _Rate extends StatelessWidget {
               children: [
                 Icon(Icons.edit_outlined, size: 14, color: AppColors.primary),
                 SizedBox(width: 4),
-                Text('edit', style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w700)),
+                Text(
+                  'edit',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1411,10 +2494,14 @@ class _RacksPageState extends State<RacksPage> {
         _racks
           ..clear()
           ..addAll([
-            for (final rack in racks) _Rack(rack.name, 0, rack.shelves.length, true),
+            for (final rack in racks)
+              _Rack(rack.name, rack.used, rack.free, rack.isActive),
           ]);
       });
-    } catch (_) {}
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
   }
 
   @override
@@ -1426,6 +2513,9 @@ class _RacksPageState extends State<RacksPage> {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<SessionViewModel>().user;
+    final canCreate = user?.can(Perm.rackCreate) ?? false;
+    final canUpdate = user?.can(Perm.rackConfigUpdate) ?? false;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
@@ -1437,96 +2527,160 @@ class _RacksPageState extends State<RacksPage> {
         leadingWidth: 40,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.ink),
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+            size: 28,
+            color: AppColors.ink,
+          ),
         ),
         title: const Text(
           'Racks',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: AppColors.ink),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: AppColors.ink,
+          ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          _RackField(
-            icon: Icons.storefront_outlined,
-            text: _branch,
-            onTap: () => nexPick(
-              context,
-              title: 'Branch',
-              options: _branchOptions.isEmpty ? const ['No branches'] : _branchOptions,
-              onPick: (value) => setState(() => _branch = value),
+      body: NexResponsiveBody(
+        child: NexRefresh(
+        onRefresh: _loadRacks,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: NexLayout.pagePadding(context),
+          children: [
+            _RackField(
+              icon: Icons.storefront_outlined,
+              text: _branch,
+              onTap: () => nexPick(
+                context,
+                title: 'Branch',
+                options: _branchOptions.isEmpty
+                    ? const ['No branches']
+                    : _branchOptions,
+                onPick: (value) => setState(() => _branch = value),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          _RackCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Add rack', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
-                const SizedBox(height: 12),
-                const Text('Rack name:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 6),
-                _RackInput(controller: _name),
-                const SizedBox(height: 12),
-                const Text('Capacity:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 6),
-                _RackInput(controller: _capacity, number: true),
-                const SizedBox(height: 14),
-                FilledButton.icon(
-                  onPressed: () async {
-                    final capacity = int.tryParse(_capacity.text) ?? 0;
-                    if (_name.text.trim().isEmpty || capacity <= 0) {
-                      nexToast(context, 'Enter a rack name and capacity.');
-                      return;
-                    }
-                    final branch = _branchRows.cast<Branch?>().firstWhere((item) => item?.name == _branch, orElse: () => null);
-                    if (branch == null) {
-                      nexToast(context, 'Choose a branch first.');
-                      return;
-                    }
-                    try {
-                      await context.read<ErpRepository>().saveRack(
-                        branchId: branch.id,
-                        name: _name.text.trim(),
-                        shelves: [for (var index = 1; index <= capacity; index++) 'S$index'],
-                      );
-                      if (!mounted) return;
-                      setState(() => _racks.add(_Rack(_name.text.trim(), 0, capacity, true)));
-                      nexToast(context, '${_name.text.trim()} added with capacity $capacity.');
-                    } catch (error) {
-                      if (!mounted) return;
-                      nexToast(context, '$error');
-                    }
-                  },
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add rack'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(48),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
+            if (canCreate) ...[
+              const SizedBox(height: 12),
+              _RackCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Add rack',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Rack name:',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _RackInput(controller: _name),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Capacity:',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _RackInput(controller: _capacity, number: true),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        final capacity = int.tryParse(_capacity.text) ?? 0;
+                        if (_name.text.trim().isEmpty || capacity <= 0) {
+                          nexToast(context, 'Enter a rack name and capacity.');
+                          return;
+                        }
+                        final branch = _branchRows.cast<Branch?>().firstWhere(
+                          (item) => item?.name == _branch,
+                          orElse: () => null,
+                        );
+                        if (branch == null) {
+                          nexToast(context, 'Choose a branch first.');
+                          return;
+                        }
+                        try {
+                          await context.read<ErpRepository>().saveRack(
+                            branchId: branch.id,
+                            name: _name.text.trim(),
+                            shelves: [
+                              for (var index = 1; index <= capacity; index++)
+                                'S$index',
+                            ],
+                          );
+                          if (!mounted) return;
+                          setState(
+                            () => _racks.add(
+                              _Rack(_name.text.trim(), 0, capacity, true),
+                            ),
+                          );
+                          nexToast(
+                            context,
+                            '${_name.text.trim()} added with capacity $capacity.',
+                          );
+                        } catch (error) {
+                          if (!mounted) return;
+                          nexToast(context, '$error');
+                        }
+                      },
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('Add rack'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _RackCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Storage racks', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
-                for (final rack in _racks)
-                  _RackLine(
-                    rack: rack,
-                    onChanged: (value) => setState(() => rack.active = value),
+              ),
+            ],
+            const SizedBox(height: 12),
+            _RackCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Storage racks',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
                   ),
-              ],
+                  for (final rack in _racks)
+                    _RackLine(
+                      rack: rack,
+                      canUpdate: canUpdate,
+                      onChanged: (value) => setState(() => rack.active = value),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+        ),
       ),
     );
   }
@@ -1572,15 +2726,28 @@ class _RackInput extends StatelessWidget {
       child: TextField(
         controller: controller,
         keyboardType: number ? TextInputType.number : TextInputType.text,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.ink),
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: AppColors.ink,
+        ),
         decoration: const InputDecoration(
           isDense: true,
           filled: true,
           fillColor: Colors.white,
           contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: Color(0xFFE3E5EB))),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: Color(0xFFE3E5EB))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: AppColors.primary, width: 1.2)),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderSide: BorderSide(color: AppColors.primary, width: 1.2),
+          ),
         ),
       ),
     );
@@ -1614,8 +2781,20 @@ class _RackField extends StatelessWidget {
                 Icon(icon, size: 18, color: const Color(0xFF4B5160)),
                 const SizedBox(width: 8),
               ],
-              Expanded(child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
-              const Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: Color(0xFF6B7280)),
+              Expanded(
+                child: Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 22,
+                color: Color(0xFF6B7280),
+              ),
             ],
           ),
         ),
@@ -1625,9 +2804,14 @@ class _RackField extends StatelessWidget {
 }
 
 class _RackLine extends StatelessWidget {
-  const _RackLine({required this.rack, required this.onChanged});
+  const _RackLine({
+    required this.rack,
+    required this.onChanged,
+    this.canUpdate = false,
+  });
   final _Rack rack;
   final ValueChanged<bool> onChanged;
+  final bool canUpdate;
 
   @override
   Widget build(BuildContext context) {
@@ -1639,7 +2823,11 @@ class _RackLine extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.view_column_outlined, size: 28, color: Color(0xFF3A4150)),
+            child: Icon(
+              Icons.view_column_outlined,
+              size: 28,
+              color: Color(0xFF3A4150),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1648,19 +2836,31 @@ class _RackLine extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(rack.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-                    const NexPill('Active', tone: NexTone.green),
-                    Transform.scale(
-                      scale: 0.85,
-                      child: Switch(
-                        value: rack.active,
-                        activeTrackColor: AppColors.primary,
-                        onChanged: onChanged,
+                    Expanded(
+                      child: Text(
+                        rack.name,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
+                    const NexPill('Active', tone: NexTone.green),
+                    if (canUpdate)
+                      Transform.scale(
+                        scale: 0.85,
+                        child: Switch(
+                          value: rack.active,
+                          activeTrackColor: AppColors.primary,
+                          onChanged: onChanged,
+                        ),
+                      ),
                   ],
                 ),
-                Text('${rack.used} used · ${rack.free} free', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                Text(
+                  '${rack.used} used · ${rack.free} free',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -1676,14 +2876,28 @@ class _RackLine extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text('Capacity ${rack.capacity}', style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                      onPressed: () => nexToast(context, 'Edit ${rack.name}'),
-                      icon: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF4B5160)),
+                    Text(
+                      'Capacity ${rack.capacity}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF6B7280),
+                      ),
                     ),
+                    if (canUpdate)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 28,
+                          minHeight: 28,
+                        ),
+                        onPressed: () => nexToast(context, 'Edit ${rack.name}'),
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: Color(0xFF4B5160),
+                        ),
+                      ),
                   ],
                 ),
               ],
@@ -1715,7 +2929,10 @@ class _NumberChoice extends StatelessWidget {
               color: selected ? AppColors.primary : const Color(0xFFC5CAD3),
             ),
             const SizedBox(width: 10),
-            Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),
@@ -1749,9 +2966,13 @@ class _NumberingPageState extends State<NumberingPage> {
       setState(() {
         _prefix.text = config.prefix;
         _start.text = '${config.nextNumber}';
-        _suffix = config.includeBranchPrefix;
+        _pad.text = '${config.padding}';
+        _suffix = config.deviceMode != 'SERIES';
       });
-    } catch (_) {}
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    }
   }
 
   @override
@@ -1768,6 +2989,9 @@ class _NumberingPageState extends State<NumberingPage> {
     final sample = '${_prefix.text}${_start.text.padLeft(width, '0')}';
     final device1 = _suffix ? '$sample-1' : 'DEV-0001';
     final device2 = _suffix ? '$sample-2' : 'DEV-0002';
+    final canUpdate =
+        context.watch<SessionViewModel>().user?.can(Perm.numberingUpdate) ??
+        false;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
@@ -1779,117 +3003,170 @@ class _NumberingPageState extends State<NumberingPage> {
         leadingWidth: 40,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.ink),
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+            size: 28,
+            color: AppColors.ink,
+          ),
         ),
         title: const Text(
           'Service numbering',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: AppColors.ink),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: AppColors.ink,
+          ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        children: [
-          _NumberCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const _NumberLabel('Prefix'),
-                _NumberInput(controller: _prefix, onChanged: (_) => setState(() {})),
-                const SizedBox(height: 14),
-                const _NumberLabel('Start number'),
-                _NumberInput(controller: _start, number: true, onChanged: (_) => setState(() {})),
-                const SizedBox(height: 14),
-                const _NumberLabel('Zero-pad width'),
-                _NumberInput(controller: _pad, number: true, onChanged: (_) => setState(() {})),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _NumberCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Device number style', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                _NumberChoice('Suffix of the job card', _suffix, () => setState(() => _suffix = true)),
-                _NumberChoice('Own running series', !_suffix, () => setState(() => _suffix = false)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _NumberCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Live preview', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE6E8EE)),
+      body: NexResponsiveBody(
+        child: NexRefresh(
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: NexLayout.pagePadding(context, bottom: 16),
+          children: [
+            _NumberCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _NumberLabel('Prefix'),
+                  _NumberInput(
+                    controller: _prefix,
+                    onChanged: (_) => setState(() {}),
                   ),
-                  child: Column(
-                    children: [
-                      _Preview('Job card', sample),
-                      const Divider(height: 1, color: Color(0xFFE6E8EE)),
-                      _Preview('Device 1', device1),
-                      const Divider(height: 1, color: Color(0xFFE6E8EE)),
-                      _Preview('Device 2', device2),
-                    ],
+                  const SizedBox(height: 14),
+                  const _NumberLabel('Start number'),
+                  _NumberInput(
+                    controller: _start,
+                    number: true,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 14),
+                  const _NumberLabel('Zero-pad width'),
+                  _NumberInput(
+                    controller: _pad,
+                    number: true,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _NumberCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Device number style',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  _NumberChoice(
+                    'Suffix of the job card',
+                    _suffix,
+                    () => setState(() => _suffix = true),
+                  ),
+                  _NumberChoice(
+                    'Own running series',
+                    !_suffix,
+                    () => setState(() => _suffix = false),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _NumberCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Live preview',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE6E8EE)),
+                    ),
+                    child: Column(
+                      children: [
+                        _Preview('Job card', sample),
+                        const Divider(height: 1, color: Color(0xFFE6E8EE)),
+                        _Preview('Device 1', device1),
+                        const Divider(height: 1, color: Color(0xFFE6E8EE)),
+                        _Preview('Device 2', device2),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Row(
+              children: [
+                Icon(Icons.info_outline, size: 16, color: Color(0xFF9AA1AE)),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Only new entries will use these settings.',
+                    style: TextStyle(
+                      color: Color(0xFF8B919C),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          const Row(
-            children: [
-              Icon(Icons.info_outline, size: 16, color: Color(0xFF9AA1AE)),
-              SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Only new entries will use these settings.',
-                  style: TextStyle(color: Color(0xFF8B919C), fontSize: 13, fontWeight: FontWeight.w500),
+          ],
+        ),
+        ),
+      ),
+      bottomNavigationBar: canUpdate
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton(
+                  onPressed: () async {
+                    try {
+                      await context.read<ErpRepository>().saveNumbering(
+                        NumberConfig(
+                          prefix: _prefix.text.trim(),
+                          nextNumber: int.tryParse(_start.text) ?? 1,
+                          includeBranchPrefix: _suffix,
+                          padding: int.tryParse(_pad.text) ?? 4,
+                          deviceMode: _suffix ? 'SUFFIX' : 'SERIES',
+                        ),
+                      );
+                      if (!mounted) return;
+                      nexToast(context, 'New entries will start at $sample.');
+                      Navigator.pop(context);
+                    } catch (error) {
+                      if (!mounted) return;
+                      nexToast(context, '$error');
+                    }
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(50),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  child: const Text('Save numbering'),
                 ),
               ),
-            ],
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton(
-            onPressed: () async {
-              try {
-                await context.read<ErpRepository>().saveNumbering(
-                  NumberConfig(
-                    prefix: _prefix.text.trim(),
-                    nextNumber: int.tryParse(_start.text) ?? 1,
-                    includeBranchPrefix: _suffix,
-                  ),
-                );
-                if (!mounted) return;
-                nexToast(context, 'New entries will start at $sample.');
-                Navigator.pop(context);
-              } catch (error) {
-                if (!mounted) return;
-                nexToast(context, '$error');
-              }
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(50),
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            child: const Text('Save numbering'),
-          ),
-        ),
-      ),
+            )
+          : null,
     );
   }
 }
@@ -1921,13 +3198,24 @@ class _NumberLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.2)),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          height: 1.2,
+        ),
+      ),
     );
   }
 }
 
 class _NumberInput extends StatelessWidget {
-  const _NumberInput({required this.controller, this.onChanged, this.number = false});
+  const _NumberInput({
+    required this.controller,
+    this.onChanged,
+    this.number = false,
+  });
 
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
@@ -1941,7 +3229,11 @@ class _NumberInput extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         keyboardType: number ? TextInputType.number : TextInputType.text,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink),
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: AppColors.ink,
+        ),
         decoration: const InputDecoration(
           isDense: true,
           filled: true,
@@ -1977,11 +3269,26 @@ class _Preview extends StatelessWidget {
         children: [
           const Icon(Icons.sell_outlined, size: 18, color: Color(0xFF4B5160)),
           const SizedBox(width: 10),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+          ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: const Color(0xFFE7F8EE), borderRadius: BorderRadius.circular(999)),
-            child: Text(value, style: const TextStyle(color: Color(0xFF15803D), fontSize: 13, fontWeight: FontWeight.w700)),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE7F8EE),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: Color(0xFF15803D),
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -2061,13 +3368,31 @@ class _StickerPageState extends State<StickerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final canUpdate =
+        context.watch<SessionViewModel>().user?.can(Perm.stickerUpdate) ??
+        false;
     return NexScaffold(
       title: 'Sticker settings',
+      onRefresh: _load,
       footer: Row(
         children: [
-          Expanded(child: NexButton('Test print', outline: true, onPressed: () => nexToast(context, 'Test sticker sent to the printer.'))),
-          const SizedBox(width: 8),
-          Expanded(child: NexButton(_saving ? 'Saving…' : 'Save sticker', onPressed: _saving ? null : _save)),
+          Expanded(
+            child: NexButton(
+              'Test print',
+              outline: true,
+              onPressed: () =>
+                  nexToast(context, 'Test sticker sent to the printer.'),
+            ),
+          ),
+          if (canUpdate) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              child: NexButton(
+                _saving ? 'Saving…' : 'Save sticker',
+                onPressed: _saving ? null : _save,
+              ),
+            ),
+          ],
         ],
       ),
       body: Column(
@@ -2077,7 +3402,11 @@ class _StickerPageState extends State<StickerPage> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.ink, width: 1.4)),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.ink, width: 1.4),
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -2086,7 +3415,10 @@ class _StickerPageState extends State<StickerPage> {
                       for (final entry in _fields.entries)
                         if (entry.value) entry.key,
                     ].join('\n'),
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
                 const Icon(Icons.qr_code_2, size: 48),
@@ -2094,24 +3426,37 @@ class _StickerPageState extends State<StickerPage> {
             ),
           ),
           const SizedBox(height: 8),
-          NexTabs(tabs: const ['Fields', 'Print settings'], index: _tab, onChanged: (v) => setState(() => _tab = v)),
+          NexTabs(
+            tabs: const ['Fields', 'Print settings'],
+            index: _tab,
+            onChanged: (v) => setState(() => _tab = v),
+          ),
           const SizedBox(height: 8),
           if (_tab == 0)
             NexCard(
               child: Column(
                 children: [
                   for (final entry in _fields.entries)
-                    NexCheckRow(label: entry.key, value: entry.value, onChanged: (v) => setState(() => _fields[entry.key] = v)),
+                    NexCheckRow(
+                      label: entry.key,
+                      value: entry.value,
+                      onChanged: (v) => setState(() => _fields[entry.key] = v),
+                    ),
                   NexMenuTile(
                     icon: Icons.more_horiz,
                     title: 'More fields',
-                    onTap: () => nexToast(context, 'Serial, branch and technician can be added from numbering.'),
+                    onTap: () => nexToast(
+                      context,
+                      'Serial, branch and technician can be added from numbering.',
+                    ),
                   ),
                 ],
               ),
             )
           else
-            const NexCard(child: Text('Printer: Counter desk\nCopies: 1\nDensity: Medium')),
+            const NexCard(
+              child: Text('Printer: Counter desk\nCopies: 1\nDensity: Medium'),
+            ),
           const SizedBox(height: 8),
           NexCard(
             child: NexMenuTile(
@@ -2123,7 +3468,8 @@ class _StickerPageState extends State<StickerPage> {
                 context,
                 title: 'Sticker size',
                 options: const ['70 × 40 mm', '50 × 30 mm', '100 × 50 mm'],
-                onPick: (value) => nexToast(context, 'Sticker size set to $value.'),
+                onPick: (value) =>
+                    nexToast(context, 'Sticker size set to $value.'),
               ),
             ),
           ),
@@ -2133,7 +3479,10 @@ class _StickerPageState extends State<StickerPage> {
               icon: Icons.settings_outlined,
               title: 'Advanced options',
               showDivider: false,
-              onTap: () => nexToast(context, 'Copies, density and printer stay on the counter desk.'),
+              onTap: () => nexToast(
+                context,
+                'Copies, density and printer stay on the counter desk.',
+              ),
             ),
           ),
         ],
@@ -2152,6 +3501,7 @@ class BillingPostingPage extends StatefulWidget {
 class _BillingPostingPageState extends State<BillingPostingPage> {
   var _branch = '';
   var _branches = <String>[];
+  var _branchRows = <Branch>[];
   var _discountOn = 'Parts and service charges';
   var _scope = 'All branches';
   var _tax = '';
@@ -2159,14 +3509,10 @@ class _BillingPostingPageState extends State<BillingPostingPage> {
   var _saving = false;
   LedgerConfig? _loaded;
   final _ledgers = <String, String>{
-    'Service income': 'SERVICE_INC',
-    'Spare parts sales': 'SPARE_SALES',
-    'Discount allowed': 'SVC_DISC_ALL',
-    'Customer advances': 'CUST_ADV',
-    'Return spare expense': 'RET_SP_EXP',
-    'Damaged spare loss': 'DAM_SP_LOSS',
-    'Warranty receivable': 'WRNTY_CLAIM',
-    'Service stock': 'SVC_STOCK',
+    'Service income': '',
+    'Spare parts sales': '',
+    'Discount allowed': '',
+    'Customer advances': '',
   };
 
   static const _icons = <String, IconData>{
@@ -2174,11 +3520,47 @@ class _BillingPostingPageState extends State<BillingPostingPage> {
     'Spare parts sales': Icons.inventory_2_outlined,
     'Discount allowed': Icons.sell_outlined,
     'Customer advances': Icons.currency_rupee,
-    'Return spare expense': Icons.undo,
-    'Damaged spare loss': Icons.inventory_outlined,
-    'Warranty receivable': Icons.shield_outlined,
-    'Service stock': Icons.layers_outlined,
   };
+
+  String? get _branchId {
+    for (final branch in _branchRows) {
+      if (branch.name == _branch) return branch.id;
+    }
+    return _branchRows.isEmpty ? null : _branchRows.first.id;
+  }
+
+  List<String> _optionsFor(String label) {
+    final ledger = _loaded;
+    if (ledger == null) return const [];
+    final options = switch (label) {
+      'Service income' => ledger.serviceIncomeOptions,
+      'Spare parts sales' => ledger.spareIncomeOptions,
+      'Discount allowed' => ledger.discountOptions,
+      'Customer advances' => ledger.advanceOptions,
+      _ => const <LedgerOption>[],
+    };
+    return [for (final option in options) option.label];
+  }
+
+  String _accountIdFor(String label, String selected) {
+    final ledger = _loaded;
+    if (ledger == null) return '';
+    final options = switch (label) {
+      'Service income' => ledger.serviceIncomeOptions,
+      'Spare parts sales' => ledger.spareIncomeOptions,
+      'Discount allowed' => ledger.discountOptions,
+      'Customer advances' => ledger.advanceOptions,
+      _ => const <LedgerOption>[],
+    };
+    for (final option in options) {
+      if (option.label == selected ||
+          option.name == selected ||
+          option.code == selected) {
+        return option.id;
+      }
+    }
+    return '';
+  }
 
   @override
   void initState() {
@@ -2190,18 +3572,26 @@ class _BillingPostingPageState extends State<BillingPostingPage> {
     try {
       final repo = context.read<ErpRepository>();
       final branches = await repo.branches();
-      final ledger = await repo.ledgers();
       if (!mounted) return;
       setState(() {
-        _loaded = ledger;
+        _branchRows = branches;
         _branches = [for (final branch in branches) branch.name];
-        if (_branches.isNotEmpty) {
+        if (_branch.isEmpty && _branches.isNotEmpty) {
           _branch = _branches.first;
           _scope = _branches.first;
         }
-        _ledgers['Service income'] = ledger.serviceIncomeCode.isEmpty ? ledger.serviceIncomeName : ledger.serviceIncomeCode;
-        _ledgers['Spare parts sales'] = ledger.spareIncomeCode.isEmpty ? ledger.spareIncomeName : ledger.spareIncomeCode;
-        _tax = ledger.taxRate > 0 ? '${ledger.taxName} ${ledger.taxRate.toStringAsFixed(0)}%' : ledger.taxName;
+      });
+      final ledger = await repo.ledgers(branchId: _branchId);
+      if (!mounted) return;
+      setState(() {
+        _loaded = ledger;
+        _ledgers['Service income'] = ledger.serviceIncomeName;
+        _ledgers['Spare parts sales'] = ledger.spareIncomeName;
+        _ledgers['Discount allowed'] = ledger.discountName;
+        _ledgers['Customer advances'] = ledger.cashName;
+        _tax = ledger.taxRate > 0
+            ? '${ledger.taxName} ${ledger.taxRate.toStringAsFixed(0)}%'
+            : ledger.taxName;
         _taxRate = ledger.taxRate;
       });
     } catch (error) {
@@ -2220,14 +3610,43 @@ class _BillingPostingPageState extends State<BillingPostingPage> {
     try {
       await context.read<ErpRepository>().saveLedgers(
         LedgerConfig(
-          serviceIncomeName: current.serviceIncomeName,
-          serviceIncomeCode: _ledgers['Service income'] ?? current.serviceIncomeCode,
-          spareIncomeName: current.spareIncomeName,
-          spareIncomeCode: _ledgers['Spare parts sales'] ?? current.spareIncomeCode,
-          cashName: current.cashName,
-          cashCode: current.cashCode,
+          branchId: _branchId ?? current.branchId,
+          serviceIncomeName:
+              _ledgers['Service income'] ?? current.serviceIncomeName,
+          serviceIncomeCode:
+              _ledgers['Service income'] ?? current.serviceIncomeCode,
+          serviceIncomeAccountId: _accountIdFor(
+            'Service income',
+            _ledgers['Service income'] ?? '',
+          ),
+          spareIncomeName:
+              _ledgers['Spare parts sales'] ?? current.spareIncomeName,
+          spareIncomeCode:
+              _ledgers['Spare parts sales'] ?? current.spareIncomeCode,
+          spareIncomeAccountId: _accountIdFor(
+            'Spare parts sales',
+            _ledgers['Spare parts sales'] ?? '',
+          ),
+          discountName: _ledgers['Discount allowed'] ?? current.discountName,
+          discountCode: _ledgers['Discount allowed'] ?? current.discountCode,
+          discountAccountId: _accountIdFor(
+            'Discount allowed',
+            _ledgers['Discount allowed'] ?? '',
+          ),
+          cashName: _ledgers['Customer advances'] ?? current.cashName,
+          cashCode: _ledgers['Customer advances'] ?? current.cashCode,
+          advanceAccountId: _accountIdFor(
+            'Customer advances',
+            _ledgers['Customer advances'] ?? '',
+          ),
           taxName: current.taxName,
           taxRate: _taxRate,
+          taxGroupId: current.taxGroupId,
+          taxGroups: current.taxGroups,
+          serviceIncomeOptions: current.serviceIncomeOptions,
+          spareIncomeOptions: current.spareIncomeOptions,
+          discountOptions: current.discountOptions,
+          advanceOptions: current.advanceOptions,
           autoGenerateOnCollect: current.autoGenerateOnCollect,
         ),
       );
@@ -2242,19 +3661,11 @@ class _BillingPostingPageState extends State<BillingPostingPage> {
     }
   }
 
-  static const _ledgerOptions = [
-    'SERVICE_INC',
-    'SPARE_SALES',
-    'SVC_DISC_ALL',
-    'CUST_ADV',
-    'RET_SP_EXP',
-    'DAM_SP_LOSS',
-    'WRNTY_CLAIM',
-    'SVC_STOCK',
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final canUpdate =
+        context.watch<SessionViewModel>().user?.can(Perm.billingConfigUpdate) ??
+        false;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
@@ -2266,126 +3677,178 @@ class _BillingPostingPageState extends State<BillingPostingPage> {
         leadingWidth: 40,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.ink),
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+            size: 28,
+            color: AppColors.ink,
+          ),
         ),
         title: const Text(
           'Billing & posting',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: AppColors.ink),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: AppColors.ink,
+          ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                flex: 4,
-                child: _PostField(icon: Icons.storefront_outlined, value: 'Branch'),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 6,
-                child: _PostField(
-                  value: _branch,
-                  onTap: () => nexPick(
-                    context,
-                    title: 'Branch',
-                    options: _branches.isEmpty ? const ['No branches'] : _branches,
-                    onPick: (value) => setState(() => _branch = value),
+      body: NexResponsiveBody(
+        child: NexRefresh(
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: NexLayout.pagePadding(context, bottom: 16),
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  flex: 4,
+                  child: _PostField(
+                    icon: Icons.storefront_outlined,
+                    value: 'Branch',
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _PostCard(
-            title: 'Posting ledgers',
-            child: Column(
-              children: [
-                for (final entry in _ledgers.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: _PostRow(
-                      icon: _icons[entry.key]!,
-                      label: entry.key,
-                      value: entry.value,
-                      onTap: () => nexPick(
-                        context,
-                        title: entry.key,
-                        options: _ledgerOptions,
-                        onPick: (value) => setState(() => _ledgers[entry.key] = value),
-                      ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 6,
+                  child: _PostField(
+                    value: _branch,
+                    onTap: () => nexPick(
+                      context,
+                      title: 'Branch',
+                      options: _branches.isEmpty
+                          ? const ['No branches']
+                          : _branches,
+                      onPick: (value) {
+                        setState(() => _branch = value);
+                        _load();
+                      },
                     ),
                   ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          _PostCard(
-            title: 'Bill discount',
-            child: Column(
-              children: [
-                _PostRow(
-                  icon: Icons.sell_outlined,
-                  label: 'Discount on',
-                  value: _discountOn,
-                  onTap: () => nexPick(
-                    context,
-                    title: 'Discount on',
-                    options: const ['Parts and service charges', 'Service charges only', 'Parts only'],
-                    onPick: (value) => setState(() => _discountOn = value),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _PostRow(
-                  icon: Icons.storefront_outlined,
-                  label: 'Scope',
-                  value: _scope,
-                  onTap: () => nexPick(
-                    context,
-                    title: 'Scope',
-                    options: _branches.isEmpty ? const ['All branches'] : ['All branches', ..._branches],
-                    onPick: (value) => setState(() => _scope = value),
-                  ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 10),
-          _PostCard(
-            title: 'Service tax group',
-            child: _PostRow(
-              icon: Icons.account_balance_wallet_outlined,
-              label: 'Service tax group',
-              value: _tax,
-              onTap: () => nexPick(
-                context,
-                title: 'Service tax group',
-                options: const ['GST 18%', 'GST 12%', 'GST 5%'],
-                onPick: (value) => setState(() => _tax = value),
+            const SizedBox(height: 12),
+            _PostCard(
+              title: 'Posting ledgers',
+              child: Column(
+                children: [
+                  for (final entry in _ledgers.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: _PostRow(
+                        icon: _icons[entry.key]!,
+                        label: entry.key,
+                        value: entry.value,
+                        onTap: () => nexPick(
+                          context,
+                          title: entry.key,
+                          options: _optionsFor(entry.key).isEmpty
+                              ? [entry.value]
+                              : _optionsFor(entry.key),
+                          onPick: (value) =>
+                              setState(() => _ledgers[entry.key] = value),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton(
-            onPressed: _saving ? null : _save,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(50),
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            const SizedBox(height: 10),
+            _PostCard(
+              title: 'Bill discount',
+              child: Column(
+                children: [
+                  _PostRow(
+                    icon: Icons.sell_outlined,
+                    label: 'Discount on',
+                    value: _discountOn,
+                    onTap: () => nexPick(
+                      context,
+                      title: 'Discount on',
+                      options: const [
+                        'Parts and service charges',
+                        'Service charges only',
+                        'Parts only',
+                      ],
+                      onPick: (value) => setState(() => _discountOn = value),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _PostRow(
+                    icon: Icons.storefront_outlined,
+                    label: 'Scope',
+                    value: _scope,
+                    onTap: () => nexPick(
+                      context,
+                      title: 'Scope',
+                      options: _branches.isEmpty
+                          ? const ['All branches']
+                          : ['All branches', ..._branches],
+                      onPick: (value) => setState(() => _scope = value),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Text(_saving ? 'Saving…' : 'Save settings'),
-          ),
+            const SizedBox(height: 10),
+            _PostCard(
+              title: 'Service tax group',
+              child: _PostRow(
+                icon: Icons.account_balance_wallet_outlined,
+                label: 'Service tax group',
+                value: _tax,
+                onTap: () => nexPick(
+                  context,
+                  title: 'Service tax group',
+                  options:
+                      (_loaded?.taxGroups ?? const <TaxGroupOption>[]).isEmpty
+                      ? const ['No tax groups']
+                      : [for (final group in _loaded!.taxGroups) group.label],
+                  onPick: (value) => setState(() {
+                    _tax = value;
+                    for (final group
+                        in _loaded?.taxGroups ?? const <TaxGroupOption>[]) {
+                      if (group.label == value || group.name == value) {
+                        _loaded!.taxGroupId = group.id;
+                        _loaded!.taxName = group.name;
+                        _taxRate = group.rate;
+                      }
+                    }
+                  }),
+                ),
+              ),
+            ),
+          ],
+        ),
         ),
       ),
+      bottomNavigationBar: canUpdate
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(50),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  child: Text(_saving ? 'Saving…' : 'Save settings'),
+                ),
+              ),
+            )
+          : null,
     );
   }
 }
@@ -2409,7 +3872,14 @@ class _PostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
           const SizedBox(height: 4),
           child,
         ],
@@ -2419,7 +3889,12 @@ class _PostCard extends StatelessWidget {
 }
 
 class _PostRow extends StatelessWidget {
-  const _PostRow({required this.icon, required this.label, required this.value, required this.onTap});
+  const _PostRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -2442,7 +3917,10 @@ class _PostRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Expanded(flex: 6, child: _PostField(value: value, onTap: onTap)),
+        Expanded(
+          flex: 6,
+          child: _PostField(value: value, onTap: onTap),
+        ),
       ],
     );
   }
@@ -2483,11 +3961,20 @@ class _PostField extends StatelessWidget {
                   child: Text(
                     value,
                     maxLines: 1,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
               ),
-              if (onTap != null) const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Color(0xFF6B7280)),
+              if (onTap != null)
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: Color(0xFF6B7280),
+                ),
             ],
           ),
         ),

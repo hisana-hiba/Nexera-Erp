@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
@@ -53,7 +54,7 @@ class _DashboardViewState extends State<DashboardView> {
             onRefresh: () => _model.load(silent: true),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+              padding: NexLayout.pagePadding(context, bottom: 28),
               children: [
                 if (_model.error != null) ...[
                   ErrorBanner(message: _model.error!, onClose: _model.clearError),
@@ -66,7 +67,16 @@ class _DashboardViewState extends State<DashboardView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Hello, ${user.name}!', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                          Text(
+                            'Hello, ${user.name}!',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: NexLayout.isCompact(context) ? 22 : 26,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
                           const Text('Welcome to Technician Portal', style: TextStyle(color: AppColors.muted)),
                         ],
                       ),
@@ -229,13 +239,21 @@ class _StatGrid extends StatelessWidget {
       (WorkBucket.waitingSpare, Icons.schedule, 'Waiting spare', waiting, AppColors.info),
       (WorkBucket.overdue, Icons.error_outline, 'Overdue', overdue, AppColors.danger),
     ];
-    return GridView.count(
-      crossAxisCount: 2,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = NexLayout.columnsFor(
+          constraints.maxWidth,
+          minTile: 140,
+          min: 2,
+          max: 4,
+        );
+        return GridView.count(
+      crossAxisCount: columns,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
-      childAspectRatio: 2.15,
+      childAspectRatio: columns > 2 ? 2.4 : (constraints.maxWidth < 360 ? 1.85 : 2.15),
       children: [
         for (final tile in tiles)
           _StatTile(
@@ -247,6 +265,8 @@ class _StatGrid extends StatelessWidget {
             onTap: () => onSelect(tile.$1),
           ),
       ],
+        );
+      },
     );
   }
 }
@@ -290,7 +310,7 @@ class _StatTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600)),
                     Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.1)),
                   ],
                 ),

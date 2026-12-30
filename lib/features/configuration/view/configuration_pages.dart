@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
+import '../../../core/model/permissions.dart';
+import '../../../core/session/session_view_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/util/format.dart';
 import '../../../core/widgets/common_widgets.dart';
@@ -14,11 +17,15 @@ class ModelsConfigPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<ConfigurationViewModel>();
+    final user = context.watch<SessionViewModel>().user;
+    final canCreate = user?.can(Perm.deviceModelCreate) ?? false;
+    final canUpdate = user?.can(Perm.deviceModelUpdate) ?? false;
+    final canDelete = user?.can(Perm.deviceModelDelete) ?? false;
     return _Page(
       title: 'Device models',
       error: model.error,
       onClear: model.clearError,
-      onAdd: () => _editModel(context, model),
+      onAdd: canCreate ? () => _editModel(context, model) : null,
       child: _records(
         empty: 'No device models yet.',
         children: [
@@ -27,8 +34,10 @@ class ModelsConfigPage extends StatelessWidget {
               icon: Icons.devices_outlined,
               title: item.name,
               subtitle: '${item.brand} · ${model.typeName(item.serviceTypeId)}',
-              onTap: () => _editModel(context, model, existing: item),
-              onDelete: () => model.save(() => model.repo.deleteModel(item.id)),
+              onTap: canUpdate ? () => _editModel(context, model, existing: item) : null,
+              onDelete: canDelete
+                  ? () => model.save(() => model.repo.deleteModel(item.id))
+                  : null,
             ),
         ],
       ),
@@ -42,11 +51,14 @@ class TypesConfigPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<ConfigurationViewModel>();
+    final canCreate =
+        context.watch<SessionViewModel>().user?.can(Perm.serviceTypeCreate) ??
+        false;
     return _Page(
       title: 'Service types',
       error: model.error,
       onClear: model.clearError,
-      onAdd: () => _editType(context, model),
+      onAdd: canCreate ? () => _editType(context, model) : null,
       child: _records(
         empty: 'No service types yet.',
         children: [
@@ -55,7 +67,12 @@ class TypesConfigPage extends StatelessWidget {
               icon: Icons.category_outlined,
               title: type.name,
               subtitle: '${type.complaintTemplates.length} complaints · ${type.qcTemplates.length} QC checks',
-              onTap: () => _editType(context, model, existing: type),
+              onTap: (context.watch<SessionViewModel>().user?.can(
+                        Perm.workflowUpdate,
+                      ) ??
+                      false)
+                  ? () => _editType(context, model, existing: type)
+                  : null,
             ),
         ],
       ),
@@ -69,21 +86,30 @@ class PricingConfigPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<ConfigurationViewModel>();
+    final user = context.watch<SessionViewModel>().user;
+    final canUpdate = user?.can(Perm.pricingUpdate) ?? false;
+    final canDelete = user?.can(Perm.pricingDelete) ?? false;
     return _Page(
       title: 'Service pricing',
       error: model.error,
       onClear: model.clearError,
-      onAdd: () => _editPrice(context, model),
+      onAdd: canUpdate ? () => _editPrice(context, model) : null,
       child: _records(
         empty: 'No labour prices yet.',
         children: [
           for (final price in model.prices)
             _Record(
               icon: Icons.sell_outlined,
-              title: model.modelName(price.modelId),
+              title: price.complaintName.isEmpty
+                  ? model.modelName(price.modelId)
+                  : '${model.modelName(price.modelId)} · ${price.complaintName}',
               subtitle: money(price.labour),
-              onTap: () => _editPrice(context, model, existing: price),
-              onDelete: () => model.save(() => model.repo.deletePrice(price.id)),
+              onTap: canUpdate
+                  ? () => _editPrice(context, model, existing: price)
+                  : null,
+              onDelete: canDelete
+                  ? () => model.save(() => model.repo.deletePrice(price.id))
+                  : null,
             ),
         ],
       ),
@@ -97,11 +123,15 @@ class RacksConfigPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<ConfigurationViewModel>();
+    final user = context.watch<SessionViewModel>().user;
+    final canCreate = user?.can(Perm.rackCreate) ?? false;
+    final canUpdate = user?.can(Perm.rackConfigUpdate) ?? false;
+    final canDelete = user?.can(Perm.rackDelete) ?? false;
     return _Page(
       title: 'Racks',
       error: model.error,
       onClear: model.clearError,
-      onAdd: () => _editRack(context, model),
+      onAdd: canCreate ? () => _editRack(context, model) : null,
       child: _records(
         empty: 'No racks yet.',
         children: [
@@ -109,9 +139,14 @@ class RacksConfigPage extends StatelessWidget {
             _Record(
               icon: Icons.inventory_2_outlined,
               title: rack.name,
-              subtitle: '${model.branchName(rack.branchId)} · ${rack.shelves.join(', ')}',
-              onTap: () => _editRack(context, model, existing: rack),
-              onDelete: () => model.save(() => model.repo.deleteRack(rack.id)),
+              subtitle:
+                  '${model.branchName(rack.branchId)} · ${rack.used}/${rack.capacity} used · ${rack.free} free',
+              onTap: canUpdate
+                  ? () => _editRack(context, model, existing: rack)
+                  : null,
+              onDelete: canDelete
+                  ? () => model.save(() => model.repo.deleteRack(rack.id))
+                  : null,
             ),
         ],
       ),
@@ -176,6 +211,8 @@ class _NumberingConfigPageState extends State<NumberingConfigPage> {
               ).preview(model.branches.first),
             ),
           ],
+          if (context.watch<SessionViewModel>().user?.can(Perm.numberingUpdate) ??
+              false) ...[
           const SizedBox(height: 16),
           PrimaryButton(
             label: 'Save numbering',
@@ -183,8 +220,12 @@ class _NumberingConfigPageState extends State<NumberingConfigPage> {
               prefix: _prefix.text,
               nextNumber: int.tryParse(_next.text) ?? 1,
               includeBranchPrefix: _branch,
+              padding: model.numbering?.padding ?? 4,
+              deviceMode: _branch ? 'SUFFIX' : 'SERIES',
+              deviceSequenceStart: model.numbering?.deviceSequenceStart ?? 1,
             ))),
           ),
+          ],
         ],
       ),
     );
@@ -253,7 +294,9 @@ class _StickerConfigPageState extends State<StickerConfigPage> {
                 onChanged: (value) => draft.footer = value,
               ),
               const SizedBox(height: 16),
-              PrimaryButton(label: 'Save sticker', onPressed: () => model.save(() => model.repo.saveSticker(draft))),
+              if (context.watch<SessionViewModel>().user?.can(Perm.stickerUpdate) ??
+                  false)
+                PrimaryButton(label: 'Save sticker', onPressed: () => model.save(() => model.repo.saveSticker(draft))),
             ],
           ),
         ],
@@ -288,6 +331,19 @@ class _LedgerConfigPageState extends State<LedgerConfigPage> {
             taxName: source.taxName,
             taxRate: source.taxRate,
             autoGenerateOnCollect: source.autoGenerateOnCollect,
+            branchId: source.branchId,
+            serviceIncomeAccountId: source.serviceIncomeAccountId,
+            spareIncomeAccountId: source.spareIncomeAccountId,
+            discountAccountId: source.discountAccountId,
+            discountName: source.discountName,
+            discountCode: source.discountCode,
+            advanceAccountId: source.advanceAccountId,
+            taxGroupId: source.taxGroupId,
+            serviceIncomeOptions: source.serviceIncomeOptions,
+            spareIncomeOptions: source.spareIncomeOptions,
+            discountOptions: source.discountOptions,
+            advanceOptions: source.advanceOptions,
+            taxGroups: source.taxGroups,
           );
     final draft = _draft;
     if (draft == null) return const Scaffold(backgroundColor: AppColors.bg, body: LoadingBlock());
@@ -338,7 +394,11 @@ class _LedgerConfigPageState extends State<LedgerConfigPage> {
                 onChanged: (value) => setState(() => draft.autoGenerateOnCollect = value),
               ),
               const SizedBox(height: 8),
-              PrimaryButton(label: 'Save ledgers', onPressed: () => model.save(() => model.repo.saveLedgers(draft))),
+              if (context.watch<SessionViewModel>().user?.can(
+                    Perm.billingConfigUpdate,
+                  ) ??
+                  false)
+                PrimaryButton(label: 'Save ledgers', onPressed: () => model.save(() => model.repo.saveLedgers(draft))),
             ],
           ),
         ],
@@ -404,7 +464,7 @@ class _Page extends StatelessWidget {
             ),
       body: PageFrame(
         child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, onAdd == null ? 24 : 96),
+          padding: NexLayout.pagePadding(context, top: 8, bottom: onAdd == null ? 24 : 96),
           children: [
             if (error != null) ...[ErrorBanner(message: error!, onClose: onClear), const SizedBox(height: 12)],
             child,
@@ -434,14 +494,14 @@ class _Record extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.onTap,
+    this.onTap,
     this.onDelete,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final VoidCallback? onDelete;
 
   @override
@@ -632,7 +692,7 @@ Future<void> _editModel(BuildContext context, ConfigurationViewModel model, {Dev
     ],
   );
   if (saved != true || typeId == null) return;
-  await model.save(() => model.repo.saveModel(id: existing?.id, name: name.text, serviceTypeId: typeId!, brand: brand.text));
+  await model.save(() => model.repo.saveModel(id: existing?.id, name: name.text, serviceTypeId: typeId!, brand: brand.text, brandId: existing?.brandId ?? ''));
 }
 
 Future<void> _editType(BuildContext context, ConfigurationViewModel model, {ServiceType? existing}) async {
@@ -640,7 +700,14 @@ Future<void> _editType(BuildContext context, ConfigurationViewModel model, {Serv
   final complaints = TextEditingController(text: existing?.complaintTemplates.join('\n') ?? '');
   final accessories = TextEditingController(text: existing?.accessoryTemplates.join('\n') ?? '');
   final qc = TextEditingController(text: existing?.qcTemplates.join('\n') ?? '');
-  final fields = TextEditingController(text: existing?.customFields.map((field) => field.required ? '*${field.label}' : field.label).join('\n') ?? '');
+  var records = existing?.customFields ?? const <CustomFieldDef>[];
+  if (existing != null) {
+    try {
+      records = await model.repo.typeCustomFieldRecords(existing.id);
+    } catch (_) {}
+  }
+  if (!context.mounted) return;
+  final fields = TextEditingController(text: records.map((field) => field.required ? '*${field.label}' : field.label).join('\n'));
   final saved = await _popup(
     context,
     title: existing == null ? 'Service type' : existing.name,
@@ -653,12 +720,28 @@ Future<void> _editType(BuildContext context, ConfigurationViewModel model, {Serv
     ],
   );
   if (saved != true) return;
+  final byLabel = {for (final field in records) field.label: field};
   final defs = <CustomFieldDef>[];
   for (final line in fields.text.split('\n')) {
     final raw = line.trim();
     if (raw.isEmpty) continue;
     final required = raw.startsWith('*');
-    defs.add(CustomFieldDef(id: 'cf-${raw.hashCode}', label: required ? raw.substring(1) : raw, required: required));
+    final label = required ? raw.substring(1).trim() : raw;
+    if (label.isEmpty) continue;
+    final prior = byLabel[label];
+    defs.add(
+      prior == null
+          ? CustomFieldDef(id: '', label: label, required: required)
+          : CustomFieldDef(
+              id: prior.id,
+              label: prior.label,
+              required: required,
+              fieldKey: prior.fieldKey,
+              fieldType: prior.fieldType,
+              options: prior.options,
+              isActive: prior.isActive,
+            ),
+    );
   }
   await model.save(() => model.repo.saveServiceType(
     id: existing?.id,
@@ -691,7 +774,14 @@ Future<void> _editPrice(BuildContext context, ConfigurationViewModel model, {Ser
     ],
   );
   if (saved != true || modelId == null) return;
-  await model.save(() => model.repo.savePrice(id: existing?.id, modelId: modelId!, labour: double.tryParse(amount.text) ?? 0));
+  await model.save(() => model.repo.savePrice(
+    id: existing?.id,
+    modelId: modelId!,
+    labour: double.tryParse(amount.text) ?? 0,
+    complaintId: existing?.complaintId ?? '',
+    spareAmount: existing?.spare,
+    branchId: existing?.branchId,
+  ));
 }
 
 Future<void> _editRack(BuildContext context, ConfigurationViewModel model, {StorageRack? existing}) async {

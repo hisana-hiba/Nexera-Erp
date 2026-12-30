@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/session/session_view_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../ui/kit.dart';
@@ -13,6 +15,21 @@ String normalizeDomain(String raw) {
   const suffix = '.nexeraerp.com';
   if (value.endsWith(suffix)) value = value.substring(0, value.length - suffix.length);
   return value;
+}
+
+/// Keeps the editable field to the host only. The screen already shows `https://`.
+class _DomainHostFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var text = newValue.text.replaceFirst(RegExp(r'^https?://', caseSensitive: false), '');
+    final slash = text.indexOf('/');
+    if (slash >= 0) text = text.substring(0, slash);
+    if (text == newValue.text) return newValue;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
 }
 
 class DomainView extends StatefulWidget {
@@ -55,11 +72,17 @@ class _DomainViewState extends State<DomainView> {
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 56, 20, 24),
+        child: NexResponsiveBody(
+          child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            NexLayout.gutter(context) + 4,
+            NexLayout.isCompact(context) ? 32 : 56,
+            NexLayout.gutter(context) + 4,
+            24,
+          ),
           children: [
             const Center(child: _DomainMark()),
-            const SizedBox(height: 44),
+            SizedBox(height: NexLayout.isCompact(context) ? 28 : 44),
             const Text(
               'Connect to Server',
               style: TextStyle(
@@ -85,6 +108,7 @@ class _DomainViewState extends State<DomainView> {
               keyboardType: TextInputType.url,
               textInputAction: TextInputAction.done,
               autocorrect: false,
+              inputFormatters: [_DomainHostFormatter()],
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },
@@ -95,7 +119,7 @@ class _DomainViewState extends State<DomainView> {
                 color: AppColors.ink,
               ),
               decoration: const InputDecoration(
-                hintText: 'Domain',
+                hintText: 'yourcompany.com',
                 hintStyle: TextStyle(
                   color: Color(0xFF9AA1AE),
                   fontWeight: FontWeight.w400,
@@ -104,8 +128,25 @@ class _DomainViewState extends State<DomainView> {
                 filled: true,
                 fillColor: Colors.white,
                 isDense: true,
-                prefixIcon: Icon(Icons.language_outlined, size: 22, color: Color(0xFF9AA1AE)),
-                prefixIconConstraints: BoxConstraints(minWidth: 48, minHeight: 48),
+                prefixIcon: Padding(
+                  padding: EdgeInsets.only(left: 14, right: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.language_outlined, size: 22, color: Color(0xFF9AA1AE)),
+                      SizedBox(width: 8),
+                      Text(
+                        'https://',
+                        style: TextStyle(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 48),
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                 border: fieldBorder,
                 enabledBorder: fieldBorder,
@@ -133,6 +174,7 @@ class _DomainViewState extends State<DomainView> {
               child: Text(checking ? 'Checking…' : 'Continue'),
             ),
           ],
+        ),
         ),
       ),
     );

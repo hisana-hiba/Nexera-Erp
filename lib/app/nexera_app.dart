@@ -14,7 +14,8 @@ import '../features/shell/view/app_shell.dart';
 
 Widget buildApp({http.Client? httpClient, SessionStore? sessionStore}) {
   final repository = ErpRepository(ApiClient(httpClient: httpClient));
-  final session = SessionViewModel(repository, sessionStore ?? MemorySessionStore());
+  final session =
+      SessionViewModel(repository, sessionStore ?? MemorySessionStore());
   repository.onSessionExpired = session.expire;
   return MultiProvider(
     providers: [
@@ -38,16 +39,28 @@ class NexeraApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       scrollBehavior: const AppScrollBehavior(),
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: media.textScaler.clamp(
+              minScaleFactor: 0.9,
+              maxScaleFactor: 1.2,
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: !session.ready
           ? const Scaffold(
               backgroundColor: AppColors.bg,
               body: Center(child: CircularProgressIndicator()),
             )
           : signedIn
-          ? const AppShell()
-          : session.domain == null
-              ? const DomainView()
-              : LoginView(notice: session.message, domain: session.domain!),
+              ? const AppShell()
+              : session.domain == null
+                  ? const DomainView()
+                  : LoginView(notice: session.message, domain: session.domain!),
     );
   }
 }

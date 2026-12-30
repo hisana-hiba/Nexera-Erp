@@ -101,7 +101,8 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
     ];
   }
 
-  int _count(String status) => _items.where((item) => item.status == status).length;
+  int _count(String status) =>
+      _items.where((item) => item.status == status).length;
 
   @override
   void initState() {
@@ -120,7 +121,10 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
       final rows = await repo.listBookings(query: _query);
       if (!mounted) return;
       setState(() {
-        _branchOptions = ['All branches', for (final branch in branches) branch.name];
+        _branchOptions = [
+          'All branches',
+          for (final branch in branches) branch.name
+        ];
         _items
           ..clear()
           ..addAll([for (final row in rows) ServiceBooking.fromRecord(row)]);
@@ -137,16 +141,13 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final canCreate = context.watch<SessionViewModel>().user?.can(Perm.bookingCreate) ?? false;
+    final canCreate =
+        context.watch<SessionViewModel>().user?.can(Perm.bookingCreate) ??
+            false;
     final visible = _visible;
     return NexScaffold(
       title: 'Service bookings',
-      actions: [
-        IconButton(
-          onPressed: _load,
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
+      onRefresh: _load,
       footer: canCreate
           ? NexButton(
               'New booking',
@@ -164,7 +165,8 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
         children: [
           const Text(
             'Appointments that can be converted into a service entry.',
-            style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+            style:
+                TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           Row(
@@ -177,7 +179,9 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: _Stat('${_count('Confirmed') + _count('In Progress')}', 'Confirmed')),
+              Expanded(
+                  child: _Stat('${_count('Confirmed') + _count('In Progress')}',
+                      'Confirmed')),
               const SizedBox(width: 8),
               Expanded(child: _Stat('${_count('Converted')}', 'Converted')),
             ],
@@ -229,7 +233,13 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
                   onTap: () => nexPick(
                     context,
                     title: 'Priority',
-                    options: const ['All priorities', 'Low', 'Medium', 'High', 'Urgent'],
+                    options: const [
+                      'All priorities',
+                      'Low',
+                      'Medium',
+                      'High',
+                      'Urgent'
+                    ],
                     onPick: (value) => setState(() => _priority = value),
                   ),
                 ),
@@ -237,7 +247,7 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
             ],
           ),
           const SizedBox(height: 12),
-          if (_loading)
+                    if (_loading)
             const Padding(
               padding: EdgeInsets.only(top: 28),
               child: Center(child: CircularProgressIndicator()),
@@ -255,7 +265,8 @@ class _ServiceBookingsPageState extends State<ServiceBookingsPage> {
                 item: item,
                 onOpen: () async {
                   await Navigator.of(context).push<void>(
-                    MaterialPageRoute(builder: (_) => BookingDetailPage(bookingId: item.id)),
+                    MaterialPageRoute(
+                        builder: (_) => BookingDetailPage(bookingId: item.id)),
                   );
                   if (mounted) await _load();
                 },
@@ -281,8 +292,14 @@ class _Stat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(label,
+              style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -307,7 +324,7 @@ class _BookingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+                    Row(
             children: [
               Text(item.code, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               const Spacer(),
@@ -315,14 +332,20 @@ class _BookingCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(item.customer, style: const TextStyle(fontWeight: FontWeight.w700)),
-          Text(item.phone, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          Text(item.customer,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(item.phone,
+              style: const TextStyle(color: AppColors.muted, fontSize: 13)),
           const SizedBox(height: 6),
-          Text(item.device, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(item.device,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
           Text(item.complaint, style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 6),
-          Text(item.schedule, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          Text('${item.branch} · ${item.priority}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          Text(item.schedule,
+              style:
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text('${item.branch} · ${item.priority}',
+              style: const TextStyle(color: AppColors.muted, fontSize: 12)),
         ],
       ),
     );
@@ -354,7 +377,8 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
       _error = null;
     });
     try {
-      final booking = await context.read<ErpRepository>().getBooking(widget.bookingId);
+      final booking =
+          await context.read<ErpRepository>().getBooking(widget.bookingId);
       if (!mounted) return;
       setState(() {
         _booking = booking;
@@ -371,7 +395,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
 
   Future<void> _setStatus(String status) async {
     try {
-      final updated = await context.read<ErpRepository>().updateBooking(widget.bookingId, {'status': status});
+      final updated = await context
+          .read<ErpRepository>()
+          .updateBooking(widget.bookingId, {'status': status});
       if (!mounted) return;
       setState(() => _booking = updated);
       nexToast(context, 'Status updated to ${updated.status}.');
@@ -388,8 +414,12 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         title: const Text('Delete booking'),
         content: const Text('Delete this appointment booking?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Keep')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete')),
         ],
       ),
     );
@@ -410,10 +440,13 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     final booking = _booking;
     final canUpdate = user?.can(Perm.bookingUpdate) ?? false;
     final canDelete = user?.can(Perm.bookingDelete) ?? false;
-    final canConvert = (user?.can(Perm.bookingUpdate) ?? false) && (user?.can(Perm.entryCreate) ?? false);
-    final converted = booking?.statusCode == 'CONVERTED_TO_INTAKE' || booking?.statusCode == 'CONVERTED';
+    final canConvert = (user?.can(Perm.bookingUpdate) ?? false) &&
+        (user?.can(Perm.entryCreate) ?? false);
+    final converted = booking?.statusCode == 'CONVERTED_TO_INTAKE' ||
+        booking?.statusCode == 'CONVERTED';
     return NexScaffold(
       title: booking?.code ?? 'Booking',
+      onRefresh: _load,
       actions: [
         if (canDelete && booking?.statusCode == 'PENDING')
           IconButton(
@@ -428,9 +461,12 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                   'Open service entry',
                   onPressed: booking.intakeId.isEmpty
                       ? null
-                      : () => nexOpenFull(context, EntryOverviewPage(entryId: booking.intakeId)),
+                      : () => nexOpenFull(context,
+                          EntryOverviewPage(entryId: booking.intakeId)),
                 )
-              : canConvert && (booking.statusCode == 'PENDING' || booking.statusCode == 'CONFIRMED')
+              : canConvert &&
+                      (booking.statusCode == 'PENDING' ||
+                          booking.statusCode == 'CONFIRMED')
                   ? NexButton(
                       'Convert to Service Intake',
                       onPressed: () => nexOpenFull(
@@ -438,7 +474,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                         NewEntryPage(
                           customer: booking.customer,
                           customerId: booking.customerId,
-                          notes: booking.notes.isEmpty ? booking.complaint : booking.notes,
+                          notes: booking.notes.isEmpty
+                              ? booking.complaint
+                              : booking.notes,
                           bookingId: booking.id,
                           branchId: booking.branchId,
                         ),
@@ -448,7 +486,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Text(_error!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))
+              ? Text(_error!,
+                  style: const TextStyle(
+                      color: AppColors.primary, fontWeight: FontWeight.w600))
               : booking == null
                   ? const Text('Booking not found.')
                   : Column(
@@ -460,23 +500,36 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                             children: [
                               Row(
                                 children: [
-                                  Expanded(child: Text(booking.customer, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-                                  NexPill(booking.status, tone: booking.status == 'Converted' ? NexTone.green : booking.status == 'Confirmed' ? NexTone.blue : NexTone.amber),
+                                  Expanded(
+                                      child: Text(booking.customer,
+                                          style: const TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w800))),
+                                  NexPill(booking.status,
+                                      tone: booking.status == 'Converted'
+                                          ? NexTone.green
+                                          : booking.status == 'Confirmed'
+                                              ? NexTone.blue
+                                              : NexTone.amber),
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(booking.phone, style: const TextStyle(color: AppColors.muted)),
+                              Text(booking.phone,
+                                  style:
+                                      const TextStyle(color: AppColors.muted)),
                               const Divider(),
                               _Line('Device', booking.device),
                               _Line('Complaint', booking.complaint),
                               _Line('Schedule', booking.schedule),
                               _Line('Branch', booking.branch),
                               _Line('Priority', booking.priority),
-                              if (booking.notes.isNotEmpty) _Line('Notes', booking.notes),
+                              if (booking.notes.isNotEmpty)
+                                _Line('Notes', booking.notes),
                             ],
                           ),
                         ),
-                        if (canUpdate && booking.statusCode != 'CONVERTED_TO_INTAKE') ...[
+                        if (canUpdate &&
+                            booking.statusCode != 'CONVERTED_TO_INTAKE') ...[
                           const SizedBox(height: 10),
                           const NexLabel('Change booking status'),
                           NexSelect(
@@ -484,7 +537,13 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                             onTap: () => nexPick(
                               context,
                               title: 'Status',
-                              options: const ['Pending', 'Confirmed', 'In Progress', 'Cancelled', 'Completed'],
+                              options: const [
+                                'Pending',
+                                'Confirmed',
+                                'In Progress',
+                                'Cancelled',
+                                'Completed'
+                              ],
                               onPick: (value) {
                                 final code = switch (value) {
                                   'Confirmed' => 'CONFIRMED',
@@ -499,7 +558,8 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                           ),
                         ],
                         const SizedBox(height: 10),
-                        const NexInfo('Converting a booking starts intake. The appointment is marked converted after the entry is saved.'),
+                        const NexInfo(
+                            'Converting a booking starts intake. The appointment is marked converted after the entry is saved.'),
                       ],
                     ),
     );
@@ -518,8 +578,14 @@ class _Line extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 92, child: Text(label, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600))),
-          Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w700))),
+          SizedBox(
+              width: 92,
+              child: Text(label,
+                  style: const TextStyle(
+                      color: AppColors.muted, fontWeight: FontWeight.w600))),
+          Expanded(
+              child: Text(value,
+                  style: const TextStyle(fontWeight: FontWeight.w700))),
         ],
       ),
     );
@@ -544,8 +610,7 @@ class _NewBookingPageState extends State<NewBookingPage> {
   var _brandId = '';
   var _model = '';
   var _modelId = '';
-  var _complaintLabel = 'Pick a saved complaint or type a new one';
-  var _complaintId = '';
+  final _selectedComplaints = <String>[];
   var _preferred = DateTime.now();
   var _timeSlot = '10:00 AM - 12:00 PM';
   var _branch = '';
@@ -591,6 +656,10 @@ class _NewBookingPageState extends State<NewBookingPage> {
         if (types.isNotEmpty) {
           _deviceType = types.first.name;
           _deviceTypeId = types.first.id;
+          _complaints = [
+            for (final name in types.first.complaintTemplates)
+              (id: '', name: name),
+          ];
         }
       });
       if (_deviceTypeId.isNotEmpty) await _loadComplaints(_deviceTypeId);
@@ -602,10 +671,35 @@ class _NewBookingPageState extends State<NewBookingPage> {
 
   Future<void> _loadComplaints(String typeId) async {
     try {
-      final complaints = await context.read<ErpRepository>().typeComplaints(typeId);
+      final complaints =
+          await context.read<ErpRepository>().typeComplaints(typeId);
       if (!mounted) return;
-      setState(() => _complaints = complaints);
-    } catch (_) {}
+      if (complaints.isNotEmpty) {
+        setState(() => _complaints = complaints);
+        return;
+      }
+      final type = _types
+          .cast<ServiceType?>()
+          .firstWhere((item) => item?.id == typeId, orElse: () => null);
+      setState(() {
+        _complaints = [
+          for (final name in type?.complaintTemplates ?? const <String>[])
+            (id: '', name: name),
+        ];
+      });
+    } catch (error) {
+      if (!mounted) return;
+      final type = _types
+          .cast<ServiceType?>()
+          .firstWhere((item) => item?.id == typeId, orElse: () => null);
+      setState(() {
+        _complaints = [
+          for (final name in type?.complaintTemplates ?? const <String>[])
+            (id: '', name: name),
+        ];
+      });
+      if (_complaints.isEmpty) nexToast(context, '$error');
+    }
   }
 
   Future<void> _pickCustomer() async {
@@ -623,26 +717,33 @@ class _NewBookingPageState extends State<NewBookingPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setSheet) {
             return Padding(
-              padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(context).bottom),
               child: SizedBox(
                 height: 420,
                 child: Column(
                   children: [
                     const SizedBox(height: 12),
-                    const Text('Customer', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const Text('Customer',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 16)),
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: TextField(
                         controller: query,
-                        decoration: const InputDecoration(hintText: 'Search customer'),
+                        decoration:
+                            const InputDecoration(hintText: 'Search customer'),
                         onChanged: (value) async {
                           try {
-                            final rows = await sheetContext.read<ErpRepository>().searchCustomers(value);
+                            final rows = await sheetContext
+                                .read<ErpRepository>()
+                                .searchCustomers(value);
                             setSheet(() => results = rows);
                           } catch (_) {}
                         },
@@ -655,7 +756,8 @@ class _NewBookingPageState extends State<NewBookingPage> {
                             ListTile(
                               title: Text(customer.name),
                               subtitle: Text(customer.phone),
-                              onTap: () => Navigator.pop(sheetContext, customer),
+                              onTap: () =>
+                                  Navigator.pop(sheetContext, customer),
                             ),
                         ],
                       ),
@@ -683,29 +785,97 @@ class _NewBookingPageState extends State<NewBookingPage> {
     super.dispose();
   }
 
+  Future<void> _onAddComplaint() async {
+    if (_complaint.text.trim().isNotEmpty) {
+      _addComplaint();
+      return;
+    }
+    await _pickSavedComplaint();
+  }
+
+  Future<void> _pickSavedComplaint() async {
+    if (_deviceTypeId.isEmpty) {
+      nexToast(context, 'Choose a device type first.');
+      return;
+    }
+    if (_complaints.isEmpty) await _loadComplaints(_deviceTypeId);
+    if (!mounted) return;
+    final options = [
+      for (final item in _complaints)
+        if (!_selectedComplaints
+            .any((added) => added.toLowerCase() == item.name.toLowerCase()))
+          item.name,
+    ];
+    if (options.isEmpty) {
+      nexToast(context, 'No saved complaints. Type a new one.');
+      return;
+    }
+    await nexPick(
+      context,
+      title: 'Complaint',
+      options: options,
+      onPick: (value) => _addComplaint(value),
+    );
+  }
+
+  void _addComplaint([String? raw]) {
+    final value = (raw ?? _complaint.text).trim();
+    if (value.isEmpty) {
+      nexToast(context, 'Enter a complaint.');
+      return;
+    }
+    final exists = _selectedComplaints
+        .any((item) => item.toLowerCase() == value.toLowerCase());
+    setState(() {
+      if (!exists) _selectedComplaints.add(value);
+      _complaint.clear();
+    });
+  }
+
+  List<String> get _pendingComplaints {
+    final pending = _complaint.text.trim();
+    return [
+      ..._selectedComplaints,
+      if (pending.isNotEmpty &&
+          !_selectedComplaints
+              .any((item) => item.toLowerCase() == pending.toLowerCase()))
+        pending,
+    ];
+  }
+
   Future<void> _save() async {
-    final complaintText = _complaint.text.trim().isEmpty ? (_complaintId.isEmpty ? '' : _complaintLabel) : _complaint.text.trim();
-    if (_customer == null || _branchId.isEmpty || _deviceTypeId.isEmpty || _brandId.isEmpty || _modelId.isEmpty || complaintText.isEmpty) {
-      nexToast(context, 'Customer, branch, device type, brand, model and complaint are required.');
+    final complaints = _pendingComplaints;
+    if (_customer == null ||
+        _branchId.isEmpty ||
+        _deviceTypeId.isEmpty ||
+        _brandId.isEmpty ||
+        _modelId.isEmpty ||
+        complaints.isEmpty) {
+      nexToast(context,
+          'Customer, branch, device type, brand, model and complaint are required.');
       return;
     }
     setState(() => _saving = true);
     try {
       final created = await context.read<ErpRepository>().createBooking(
-        customerId: _customer!.id,
-        branchId: _branchId,
-        preferredDate: _isoDate(_preferred),
-        serviceTypeId: _deviceTypeId,
-        brandId: _brandId,
-        brand: _brand,
-        modelId: _modelId,
-        modelNo: _model,
-        complaintIds: [if (_complaintId.isNotEmpty) _complaintId],
-        complaints: [complaintText],
-        notes: _notes.text.trim(),
-        priority: _priority.toUpperCase(),
-        timeSlot: _timeSlot,
-      );
+            customerId: _customer!.id,
+            branchId: _branchId,
+            preferredDate: _isoDate(_preferred),
+            serviceTypeId: _deviceTypeId,
+            brandId: _brandId,
+            brand: _brand,
+            modelId: _modelId,
+            modelNo: _model,
+            complaintIds: [
+              for (final name in complaints)
+                for (final saved in _complaints)
+                  if (saved.name.toLowerCase() == name.toLowerCase()) saved.id,
+            ],
+            complaints: complaints,
+            notes: _notes.text.trim(),
+            priority: _priority.toUpperCase(),
+            timeSlot: _timeSlot,
+          );
       if (!mounted) return;
       nexToast(context, '${created.code} saved.');
       Navigator.pop(context);
@@ -728,11 +898,14 @@ class _NewBookingPageState extends State<NewBookingPage> {
     final models = [
       for (final model in _models)
         if ((_deviceTypeId.isEmpty || model.serviceTypeId == _deviceTypeId) &&
-            (_brandId.isEmpty || model.brandId == _brandId || model.brand == _brand))
+            (_brandId.isEmpty ||
+                model.brandId == _brandId ||
+                model.brand == _brand))
           model,
     ];
     return NexScaffold(
       title: 'New booking',
+      onRefresh: _load,
       footer: NexButton('Confirm Booking', onPressed: _saving ? null : _save),
       body: Column(
         children: [
@@ -749,7 +922,9 @@ class _NewBookingPageState extends State<NewBookingPage> {
                     title: 'Branch',
                     options: [for (final branch in _branches) branch.name],
                     onPick: (value) {
-                      final branch = _branches.cast<Branch?>().firstWhere((item) => item?.name == value, orElse: () => null);
+                      final branch = _branches.cast<Branch?>().firstWhere(
+                          (item) => item?.name == value,
+                          orElse: () => null);
                       setState(() {
                         _branch = value;
                         _branchId = branch?.id ?? '';
@@ -767,22 +942,31 @@ class _NewBookingPageState extends State<NewBookingPage> {
                 const SizedBox(height: 12),
                 const NexLabel('Device Type'),
                 NexSelect(
-                  value: _deviceType.isEmpty ? 'Select device type' : _deviceType,
+                  value:
+                      _deviceType.isEmpty ? 'Select device type' : _deviceType,
                   onTap: () => nexPick(
                     context,
                     title: 'Device type',
                     options: [for (final type in _types) type.name],
                     onPick: (value) async {
-                      final type = _types.cast<ServiceType?>().firstWhere((item) => item?.name == value, orElse: () => null);
+                      final type = _types.cast<ServiceType?>().firstWhere(
+                          (item) => item?.name == value,
+                          orElse: () => null);
                       setState(() {
                         _deviceType = value;
                         _deviceTypeId = type?.id ?? '';
                         _model = '';
                         _modelId = '';
-                        _complaintId = '';
-                        _complaintLabel = 'Pick a saved complaint or type a new one';
+                        _selectedComplaints.clear();
+                        _complaint.clear();
+                        _complaints = [
+                          for (final name
+                              in type?.complaintTemplates ?? const <String>[])
+                            (id: '', name: name),
+                        ];
                       });
-                      if (_deviceTypeId.isNotEmpty) await _loadComplaints(_deviceTypeId);
+                      if (_deviceTypeId.isNotEmpty)
+                        await _loadComplaints(_deviceTypeId);
                     },
                   ),
                 ),
@@ -795,7 +979,10 @@ class _NewBookingPageState extends State<NewBookingPage> {
                     title: 'Brand',
                     options: [for (final brand in _brands) brand.name],
                     onPick: (value) {
-                      final brand = _brands.cast<({String id, String name})?>().firstWhere((item) => item?.name == value, orElse: () => null);
+                      final brand = _brands
+                          .cast<({String id, String name})?>()
+                          .firstWhere((item) => item?.name == value,
+                              orElse: () => null);
                       setState(() {
                         _brand = value;
                         _brandId = brand?.id ?? '';
@@ -813,9 +1000,13 @@ class _NewBookingPageState extends State<NewBookingPage> {
                   onTap: () => nexPick(
                     context,
                     title: 'Model',
-                    options: models.isEmpty ? const ['No models'] : [for (final model in models) model.name],
+                    options: models.isEmpty
+                        ? const ['No models']
+                        : [for (final model in models) model.name],
                     onPick: (value) {
-                      final model = models.cast<DeviceModel?>().firstWhere((item) => item?.name == value, orElse: () => null);
+                      final model = models.cast<DeviceModel?>().firstWhere(
+                          (item) => item?.name == value,
+                          orElse: () => null);
                       setState(() {
                         _model = model?.name ?? '';
                         _modelId = model?.id ?? '';
@@ -829,24 +1020,55 @@ class _NewBookingPageState extends State<NewBookingPage> {
                 ),
                 const SizedBox(height: 12),
                 const NexLabel('Complaints *'),
-                NexSelect(
-                  value: _complaintLabel,
-                  onTap: () => nexPick(
-                    context,
-                    title: 'Complaint',
-                    options: _complaints.isEmpty ? const ['No saved complaints'] : [for (final complaint in _complaints) complaint.name],
-                    onPick: (value) {
-                      final complaint = _complaints.cast<({String id, String name})?>().firstWhere((item) => item?.name == value, orElse: () => null);
-                      setState(() {
-                        _complaintLabel = value;
-                        _complaintId = complaint?.id ?? '';
-                        _complaint.text = value;
-                      });
-                    },
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _complaint,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (value) => _addComplaint(value),
+                        decoration: const InputDecoration(
+                            hintText:
+                                'Pick a saved complaint or type a new one + Enter'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      height: 52,
+                      child: OutlinedButton(
+                        onPressed: _onAddComplaint,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(
+                              color: AppColors.primary, width: 1.2),
+                          minimumSize: const Size(0, 52),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14)),
+                          textStyle: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
+                        child: const Text('Add'),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                TextField(controller: _complaint, decoration: const InputDecoration(hintText: 'Or type a complaint')),
+                if (_selectedComplaints.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final item in _selectedComplaints)
+                        InputChip(
+                          label: Text(item),
+                          onDeleted: () =>
+                              setState(() => _selectedComplaints.remove(item)),
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 12),
                 const NexLabel('Preferred Date'),
                 NexSelect(
@@ -887,7 +1109,12 @@ class _NewBookingPageState extends State<NewBookingPage> {
                 ),
                 const SizedBox(height: 12),
                 const NexLabel('Internal Notes (optional)'),
-                TextField(controller: _notes, maxLines: 2, decoration: const InputDecoration(hintText: 'Any special customer requests or delivery notes...')),
+                TextField(
+                    controller: _notes,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                        hintText:
+                            'Any special customer requests or delivery notes...')),
               ],
             ),
           ),

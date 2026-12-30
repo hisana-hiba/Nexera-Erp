@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/layout/responsive.dart';
+import '../core/model/collect_bill.dart';
 import '../core/model/details.dart';
 import '../core/model/entities.dart';
 import '../core/repository/erp_repository.dart';
@@ -9,7 +11,9 @@ import '../features/billing/viewmodel/billing_view_model.dart';
 import '../core/theme/app_theme.dart';
 import '../core/util/format.dart';
 import 'cash_pages.dart';
+import 'collect_bill_view.dart';
 import 'kit.dart';
+import 'posted_bill_widgets.dart';
 import 'return_pages.dart';
 
 class ServiceBillsPage extends StatefulWidget {
@@ -72,6 +76,7 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
   }
 
   String _status(ServiceBill bill) {
+    if (bill.fullyReversed) return 'Reversed';
     switch (bill.paymentStatus) {
       case BillPaymentStatus.paid:
         return 'Paid';
@@ -100,37 +105,46 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = [for (final bill in _bills) if (_visible(bill)) bill];
-    final body = ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      children: [
-        NexCard(
-          onTap: () => nexOpenFull(context, const CreateBillPage()),
-          child: Row(
-            children: [
-              const Icon(Icons.laptop_mac, color: AppColors.primary),
+    final visible = [
+      for (final bill in _bills)
+        if (_visible(bill)) bill,
+    ];
+    final body = NexRefresh(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: NexLayout.pagePadding(context),
+        children: [
+          NexCard(
+            onTap: () => nexOpenFull(context, const CreateBillPage()),
+            child: Row(
+              children: [
+                              const Icon(Icons.laptop_mac, color: AppColors.primary),
               const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$_readyDevices devices ready to bill',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    Text(
-                      '$_readyCustomers customers',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$_readyDevices devices ready to bill',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        '$_readyCustomers customers',
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
+                const Icon(Icons.chevron_right),
+              ],
+            ),
           ),
-        ),
-        if (_searchOpen) ...[
-          const SizedBox(height: 10),
+          if (_searchOpen) ...[
+            const SizedBox(height: 10),
           TextField(
             controller: _search,
             autofocus: true,
@@ -141,17 +155,36 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
               filled: true,
               fillColor: Colors.white,
               hintText: 'Bill number or customer',
-              hintStyle: TextStyle(color: Color(0xFF9AA1AE), fontWeight: FontWeight.w500),
-              prefixIcon: Icon(Icons.search, size: 20, color: Color(0xFF9AA1AE)),
-              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: Color(0xFFE3E5EB))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: Color(0xFFE3E5EB))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: AppColors.primary, width: 1.2)),
+              hintStyle: TextStyle(
+                color: Color(0xFF9AA1AE),
+                fontWeight: FontWeight.w500,
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                size: 20,
+                color: Color(0xFF9AA1AE),
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: Color(0xFFE3E5EB)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: AppColors.primary, width: 1.2),
+              ),
             ),
           ),
-        ],
-        const SizedBox(height: 10),
-        if (_loading)
+          ],
+          const SizedBox(height: 10),
+                  if (_loading)
           const Padding(
             padding: EdgeInsets.only(top: 28),
             child: Center(child: CircularProgressIndicator()),
@@ -159,42 +192,59 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
         else if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 28),
-            child: Text(_error!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+            child: Text(
+              _error!,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           )
         else if (visible.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 28),
-            child: Text('No bills match.', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
-          )
-        else
-          for (final bill in visible)
-            _BillRow(
-              bill.bill.billNo,
-              billId: bill.bill.id,
-              _status(bill.bill),
-              switch (bill.bill.paymentStatus) {
-                BillPaymentStatus.paid => NexTone.green,
-                BillPaymentStatus.partial => NexTone.amber,
-                BillPaymentStatus.unpaid => NexTone.red,
-              },
-              bill.customerName,
-              formatDate(bill.bill.createdAt),
-              money(bill.bill.total),
-              money(bill.bill.outstanding),
-              bill.bill.paymentStatus == BillPaymentStatus.paid ? const Color(0xFF16A34A) : AppColors.primary,
-              onTap: () => nexOpenFull(
-                context,
-                CollectCashPage(
-                  billId: bill.bill.id,
-                  code: bill.bill.billNo,
-                  customer: bill.customerName,
-                  total: bill.bill.total,
-                  paid: bill.bill.paid,
-                  outstanding: bill.bill.outstanding,
-                ),
+            child: Text(
+              'No bills match.',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
               ),
             ),
-      ],
+          )
+          else
+            for (final bill in visible)
+              _BillRow(
+                bill.bill.billNo,
+                billId: bill.bill.id,
+                _status(bill.bill),
+                bill.bill.fullyReversed
+                    ? NexTone.amber
+                    : switch (bill.bill.paymentStatus) {
+                        BillPaymentStatus.paid => NexTone.green,
+                        BillPaymentStatus.partial => NexTone.amber,
+                        BillPaymentStatus.unpaid => NexTone.red,
+                      },
+                bill.customerName,
+                formatDate(bill.bill.createdAt),
+                money(bill.bill.total),
+                money(bill.bill.outstanding),
+                bill.bill.paymentStatus == BillPaymentStatus.paid
+                    ? const Color(0xFF16A34A)
+                    : AppColors.primary,
+                onTap: () => nexOpenFull(
+                  context,
+                  CollectCashPage(
+                    billId: bill.bill.id,
+                    code: bill.bill.billNo,
+                    customer: bill.customerName,
+                    total: bill.bill.total,
+                    paid: bill.bill.paid,
+                    outstanding: bill.bill.outstanding,
+                  ),
+                ),
+              ),
+        ],
+      ),
     );
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -202,18 +252,28 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
         automaticallyImplyLeading: !widget.embedded,
         title: const Text('Service bills'),
         actions: [
-          FilledButton.icon(
-            onPressed: () => nexOpenFull(context, const CreateBillPage()),
-            icon: const Icon(Icons.add, size: 16),
-            label: const Text('Create bill'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 34),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          if (MediaQuery.sizeOf(context).width < 400)
+            IconButton(
+              tooltip: 'Create bill',
+              onPressed: () => nexOpenFull(context, const CreateBillPage()),
+              icon: const Icon(Icons.add),
+            )
+          else
+            FilledButton.icon(
+              onPressed: () => nexOpenFull(context, const CreateBillPage()),
+              icon: const Icon(Icons.add, size: 16),
+              label: const Text('Create bill'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 34),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
           IconButton(
             tooltip: 'Search',
             visualDensity: VisualDensity.compact,
@@ -222,7 +282,10 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
               _searchOpen = !_searchOpen;
               if (!_searchOpen) _search.clear();
             }),
-            icon: Icon(Icons.search, color: _searchOpen ? AppColors.primary : AppColors.ink),
+            icon: Icon(
+              Icons.search,
+              color: _searchOpen ? AppColors.primary : AppColors.ink,
+            ),
           ),
           IconButton(
             tooltip: 'Filter',
@@ -235,22 +298,40 @@ class _ServiceBillsPageState extends State<ServiceBillsPage> {
                 context,
                 title: 'Filter bills',
                 options: const ['All', 'Unpaid', 'Partial', 'Paid'],
-                onPick: (value) => setState(() => _tab = const ['All', 'Unpaid', 'Partial', 'Paid'].indexOf(value)),
+                onPick: (value) => setState(
+                  () => _tab = const [
+                    'All',
+                    'Unpaid',
+                    'Partial',
+                    'Paid',
+                  ].indexOf(value),
+                ),
               );
             },
-            icon: Icon(Icons.filter_alt_outlined, color: _tab == 0 ? AppColors.ink : AppColors.primary),
+            icon: Icon(
+              Icons.filter_alt_outlined,
+              color: _tab == 0 ? AppColors.ink : AppColors.primary,
+            ),
           ),
         ],
       ),
-      body: body,
+      body: NexResponsiveBody(child: body),
       bottomNavigationBar: widget.embedded
           ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: NexResponsiveBody(
+                expand: false,
+                child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  NexLayout.gutter(context),
+                  0,
+                  NexLayout.gutter(context),
+                  8,
+                ),
                 child: NexButton(
                   'Cash collection',
                   icon: Icons.account_balance_wallet_outlined,
                   onPressed: () => nexOpen(context, const CashCollectionPage()),
+                ),
                 ),
               ),
             )
@@ -379,7 +460,20 @@ class _CreateBillPageState extends State<CreateBillPage> {
   ReadyCustomerRow? _selectedCustomer;
   final _selectedIds = <String>{};
 
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   @override
   void initState() {
@@ -422,9 +516,9 @@ class _CreateBillPageState extends State<CreateBillPage> {
   List<ReadyDevice> get _devices => _selectedCustomer?.devices ?? const [];
 
   List<ReadyDevice> get _picked => [
-    for (final device in _devices)
-      if (_selectedIds.contains(device.id)) device,
-  ];
+        for (final device in _devices)
+          if (_selectedIds.contains(device.id)) device,
+      ];
 
   @override
   void dispose() {
@@ -432,7 +526,8 @@ class _CreateBillPageState extends State<CreateBillPage> {
     super.dispose();
   }
 
-  String get _dateLabel => '${_date.day} ${_months[_date.month - 1]} ${_date.year}';
+  String get _dateLabel =>
+      '${_date.day} ${_months[_date.month - 1]} ${_date.year}';
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -463,216 +558,344 @@ class _CreateBillPageState extends State<CreateBillPage> {
         leadingWidth: 40,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.ink),
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+            size: 28,
+            color: AppColors.ink,
+          ),
         ),
         title: const Text(
           'Create service bill',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: AppColors.ink),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+            color: AppColors.ink,
+          ),
         ),
       ),
-      body: Column(
+      body: NexResponsiveBody(
+        child: Column(
         children: [
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE7E9EF)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Customer', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      Container(
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE3E5EB)),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _customer,
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink),
-                                decoration: const InputDecoration(
-                                  isCollapsed: true,
-                                  filled: false,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 12),
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                              onPressed: () => nexPick(
-                                context,
-                                title: 'Customer',
-                                options: _customers.isEmpty
-                                    ? const ['No customers ready']
-                                    : [for (final customer in _customers) customer.label],
-                                onPick: (value) {
-                                  final match = _customers.cast<ReadyCustomerRow?>().firstWhere(
-                                    (item) => item?.label == value,
-                                    orElse: () => null,
-                                  );
-                                  if (match == null) return;
-                                  setState(() => _choose(match));
-                                },
-                              ),
-                              icon: const Icon(Icons.search, size: 20, color: Color(0xFF6B7280)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Invoice branch', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                                const SizedBox(height: 6),
-                                _BillBox(
-                                  onTap: () => nexPick(
-                                    context,
-                                    title: 'Invoice branch',
-                                    options: _branches.isEmpty ? const ['No branches'] : [for (final branch in _branches) branch.name],
-                                    onPick: (value) => setState(() => _branch = value),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(child: Text(_branch, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-                                      const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Color(0xFF6B7280)),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Bill date', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                                const SizedBox(height: 6),
-                                _BillBox(
-                                  onTap: _pickDate,
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF6B7280)),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          _dateLabel,
-                                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Column(
+            child: NexRefresh(
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: NexLayout.pagePadding(context, bottom: 16),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE7E9EF)),
+                    ),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Ready to bill',
-                          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 15),
+                          'Customer',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Container(
-                          width: 108,
-                          height: 3,
-                          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(99)),
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFFE3E5EB)),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _customer,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.ink,
+                                  ),
+                                  decoration: const InputDecoration(
+                                    isCollapsed: true,
+                                    filled: false,
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints(
+                                  minWidth: 36,
+                                  minHeight: 36,
+                                ),
+                                onPressed: () => nexPick(
+                                  context,
+                                  title: 'Customer',
+                                  options: _customers.isEmpty
+                                      ? const ['No customers ready']
+                                      : [
+                                          for (final customer in _customers)
+                                            customer.label,
+                                        ],
+                                  onPick: (value) {
+                                    final match = _customers
+                                        .cast<ReadyCustomerRow?>()
+                                        .firstWhere(
+                                          (item) => item?.label == value,
+                                          orElse: () => null,
+                                        );
+                                    if (match == null) return;
+                                    setState(() => _choose(match));
+                                  },
+                                ),
+                                icon: const Icon(
+                                  Icons.search,
+                                  size: 20,
+                                  color: Color(0xFF6B7280),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Invoice branch',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  _BillBox(
+                                    onTap: () => nexPick(
+                                      context,
+                                      title: 'Invoice branch',
+                                      options: _branches.isEmpty
+                                          ? const ['No branches']
+                                          : [
+                                              for (final branch in _branches)
+                                                branch.name,
+                                            ],
+                                      onPick: (value) =>
+                                          setState(() => _branch = value),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _branch,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          size: 20,
+                                          color: Color(0xFF6B7280),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Bill date',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  _BillBox(
+                                    onTap: _pickDate,
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.calendar_today_outlined,
+                                          size: 16,
+                                          color: Color(0xFF6B7280),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _dateLabel,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () => setState(() {
-                        _selectedIds
-                          ..clear()
-                          ..addAll(_devices.map((device) => device.id));
-                      }),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                      child: const Text('Select all'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (_loading)
-                  const Padding(padding: EdgeInsets.only(top: 24), child: Center(child: CircularProgressIndicator()))
-                else if (_error != null)
-                  Text(_error!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))
-                else if (_devices.isEmpty)
-                  const Text('No devices are ready to bill.', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600))
-                else
-                  for (final device in _devices) ...[
-                    _JobCard(
-                      onTap: () => setState(() {
-                        if (_selectedIds.contains(device.id)) {
-                          _selectedIds.remove(device.id);
-                        } else {
-                          _selectedIds.add(device.id);
-                        }
-                      }),
-                      child: Row(
+                  ),
+                  const SizedBox(height: 16),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final title = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _BillCheck(_selectedIds.contains(device.id)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  device.serviceNo.isEmpty ? device.label : device.serviceNo,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                                ),
-                                Text(
-                                  device.complaint.isEmpty ? device.label : '${device.label} · ${device.complaint}',
-                                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
-                                ),
-                              ],
+                          const Text(
+                            'Ready to bill',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
                             ),
                           ),
-                          NexPill(money(device.amount), tone: NexTone.amber),
+                          const SizedBox(height: 6),
+                          Container(
+                            width: 108,
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
                         ],
+                      );
+                      final selectAll = TextButton(
+                        onPressed: () => setState(() {
+                          _selectedIds
+                            ..clear()
+                            ..addAll(_devices.map((device) => device.id));
+                        }),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          textStyle: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        child: const Text('Select all'),
+                      );
+                      if (constraints.maxWidth < 280) {
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.end,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [title, selectAll],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(child: title),
+                          selectAll,
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 24),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_error != null)
+                    Text(
+                      _error!,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-              ],
+                    )
+                  else if (_devices.isEmpty)
+                    const Text(
+                      'No devices are ready to bill.',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  else
+                    for (final device in _devices) ...[
+                      _JobCard(
+                        onTap: () => setState(() {
+                          if (_selectedIds.contains(device.id)) {
+                            _selectedIds.remove(device.id);
+                          } else {
+                            _selectedIds.add(device.id);
+                          }
+                        }),
+                        child: Row(
+                          children: [
+                            _BillCheck(_selectedIds.contains(device.id)),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    device.serviceNo.isEmpty
+                                        ? device.label
+                                        : device.serviceNo,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    device.complaint.isEmpty
+                                        ? device.label
+                                        : '${device.label} · ${device.complaint}',
+                                    style: const TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            NexPill(money(device.amount), tone: NexTone.amber),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                ],
+              ),
             ),
           ),
           Material(
@@ -690,9 +913,19 @@ class _CreateBillPageState extends State<CreateBillPage> {
                         children: [
                           Text(
                             '$devices $deviceLabel · $devices $jobLabel',
-                            style: const TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w500),
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                          Text(money(total), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                          Text(
+                            money(total),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -700,25 +933,38 @@ class _CreateBillPageState extends State<CreateBillPage> {
                       onPressed: devices == 0 || _selectedCustomer == null
                           ? null
                           : () => nexOpenFull(
-                              context,
-                              BillPreviewPage(
-                                customerId: _selectedCustomer!.id,
-                                branchId: _selectedCustomer!.branchId.isNotEmpty
-                                    ? _selectedCustomer!.branchId
-                                    : _branches.cast<Branch?>().firstWhere((item) => item?.name == _branch, orElse: () => null)?.id ?? '',
-                                customerName: _selectedCustomer!.name,
-                                branchName: _branch,
-                                devices: picked,
+                                context,
+                                BillPreviewPage(
+                                  customerId: _selectedCustomer!.id,
+                                  branchId: _selectedCustomer!
+                                          .branchId.isNotEmpty
+                                      ? _selectedCustomer!.branchId
+                                      : _branches
+                                              .cast<Branch?>()
+                                              .firstWhere(
+                                                (item) => item?.name == _branch,
+                                                orElse: () => null,
+                                              )
+                                              ?.id ??
+                                          '',
+                                  customerName: _selectedCustomer!.name,
+                                  branchName: _branch,
+                                  devices: picked,
+                                ),
                               ),
-                            ),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 22),
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       child: const Text('Review bill'),
                     ),
@@ -728,6 +974,7 @@ class _CreateBillPageState extends State<CreateBillPage> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -772,7 +1019,10 @@ class _BillCheck extends StatelessWidget {
       decoration: BoxDecoration(
         color: on ? AppColors.primary : Colors.white,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: on ? AppColors.primary : const Color(0xFFD0D5DD), width: 1.4),
+        border: Border.all(
+          color: on ? AppColors.primary : const Color(0xFFD0D5DD),
+          width: 1.4,
+        ),
       ),
       child: on ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
     );
@@ -973,7 +1223,10 @@ class _EditChargesPageState extends State<EditChargesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Summary', style: TextStyle(fontWeight: FontWeight.w800)),
+                const Text(
+                  'Summary',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
                 _Line('Subtotal', money(0)),
                 _Line('Tax', money(0)),
                 const Divider(),
@@ -1070,7 +1323,10 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
     final entryId = widget.devices.isEmpty ? '' : widget.devices.first.entryId;
     if (entryId.isEmpty) return;
     try {
-      final preview = await context.read<ErpRepository>().previewBill(entryId, 0);
+      final preview = await context.read<ErpRepository>().previewBill(
+            entryId,
+            0,
+          );
       if (!mounted) return;
       setState(() => _preview = preview);
     } catch (_) {}
@@ -1084,7 +1340,8 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
 
   double get _discountAmount {
     if (_discount == 1) return double.tryParse(_flat.text.trim()) ?? 0;
-    if (_discount == 2) return _subtotal * ((double.tryParse(_flat.text.trim()) ?? 0) / 100);
+    if (_discount == 2)
+      return _subtotal * ((double.tryParse(_flat.text.trim()) ?? 0) / 100);
     return 0;
   }
 
@@ -1098,19 +1355,21 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
   }
 
   Future<void> _generate() async {
-    if (widget.customerId.isEmpty || widget.branchId.isEmpty || widget.devices.isEmpty) {
+    if (widget.customerId.isEmpty ||
+        widget.branchId.isEmpty ||
+        widget.devices.isEmpty) {
       nexToast(context, 'Choose a customer, branch and at least one device.');
       return;
     }
     setState(() => _saving = true);
     try {
       final bill = await context.read<ErpRepository>().generateConsolidated(
-        customerId: widget.customerId,
-        branchId: widget.branchId,
-        itemIds: [for (final device in widget.devices) device.id],
-        discount: _discountAmount,
-        discountType: _discount == 2 ? 'PERCENT' : 'FLAT',
-      );
+            customerId: widget.customerId,
+            branchId: widget.branchId,
+            itemIds: [for (final device in widget.devices) device.id],
+            discount: _discountAmount,
+            discountType: _discount == 2 ? 'PERCENT' : 'FLAT',
+          );
       if (!mounted) return;
       nexOpenFull(context, BillDetailPage(code: bill.billNo, billId: bill.id));
     } catch (error) {
@@ -1140,188 +1399,300 @@ class _BillPreviewPageState extends State<BillPreviewPage> {
         leadingWidth: 40,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.ink),
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+            size: 28,
+            color: AppColors.ink,
+          ),
         ),
         title: const Text(
           'Bill preview',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: AppColors.ink),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: AppColors.ink,
+          ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        children: [
-          _PreviewCard(
-            child: Row(
-              children: [
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundColor: Color(0xFFFFE4EC),
-                  child: Icon(Icons.person, size: 18, color: AppColors.primary),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${widget.customerName.isEmpty ? 'Customer' : widget.customerName}${widget.branchName.isEmpty ? '' : ' · ${widget.branchName}'}',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.devices.isEmpty
-                            ? 'No devices selected'
-                            : widget.devices.map((device) => device.serviceNo.isEmpty ? device.label : '${device.serviceNo} · ${device.label}').join(', '),
-                        style: const TextStyle(color: AppColors.muted, fontSize: 13),
-                      ),
-                    ],
+      body: NexResponsiveBody(
+        child: NexRefresh(
+        onRefresh: _loadPreview,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: NexLayout.pagePadding(context, bottom: 16),
+          children: [
+            _PreviewCard(
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 18,
+                    backgroundColor: Color(0xFFFFE4EC),
+                    child:
+                        Icon(Icons.person, size: 18, color: AppColors.primary),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          _PreviewCard(
-            child: Column(
-              children: [
-                if (_preview != null && _preview!.devices.isNotEmpty)
-                  for (final device in _preview!.devices)
-                    for (final line in device.lines) ...[
-                      _ChargeRow(Icons.build_outlined, line.label, money(line.amount)),
-                      const SizedBox(height: 10),
-                    ]
-                else
-                  for (final device in widget.devices) ...[
-                    _ChargeRow(
-                      Icons.devices_outlined,
-                      device.serviceNo.isEmpty ? device.label : '${device.serviceNo} · ${device.label}',
-                      money(device.amount),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${widget.customerName.isEmpty ? 'Customer' : widget.customerName}${widget.branchName.isEmpty ? '' : ' · ${widget.branchName}'}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.devices.isEmpty
+                              ? 'No devices selected'
+                              : widget.devices
+                                  .map(
+                                    (device) => device.serviceNo.isEmpty
+                                        ? device.label
+                                        : '${device.serviceNo} · ${device.label}',
+                                  )
+                                  .join(', '),
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                  ],
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  child: Divider(height: 1, color: Color(0xFFE7E9EF)),
-                ),
-                _MoneyLine('Subtotal', money(_subtotal), bold: true),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          _PreviewCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Discount', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                Container(
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE3E5EB)),
-                  ),
-                  child: Row(
-                    children: [
-                      _DiscountSeg('None', _discount == 0, () => setState(() => _discount = 0)),
-                      if (_discount != 0 && _discount != 1) const _SegDivider(),
-                      _DiscountSeg('Flat', _discount == 1, () => setState(() => _discount = 1)),
-                      if (_discount != 1 && _discount != 2) const _SegDivider(),
-                      _DiscountSeg('%', _discount == 2, () => setState(() => _discount = 2)),
-                    ],
-                  ),
-                ),
-                if (_discount != 0) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _flat,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(hintText: _discount == 2 ? 'Percent' : 'Amount'),
                   ),
                 ],
-                const SizedBox(height: 12),
-                const Text('Loyalty coupon', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
-                _BillBox(
-                  onTap: () => nexPick(
-                    context,
-                    title: 'Loyalty coupon',
-                    options: const ['None'],
-                    onPick: (value) => setState(() => _coupon = value),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(_coupon, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-                      const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Color(0xFF6B7280)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          _PreviewCard(
-            onTap: () => nexOpenFull(context, const WarrantyPage()),
-            child: const Row(
-              children: [
-                Icon(Icons.shield_outlined, size: 20, color: Color(0xFF3A4150)),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text('Warranty & return coverage', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                ),
-                Text('Manage', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 14)),
-                Icon(Icons.chevron_right, size: 18, color: AppColors.primary),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          _PreviewCard(
-            child: Column(
-              children: [
-                _MoneyLine(_preview?.taxName.isNotEmpty == true ? _preview!.taxName : 'Tax', money(_tax)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF1F5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                const Expanded(child: Text('Bill total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-                Text(money(_total), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.muted),
-              const SizedBox(width: 6),
-              Text(
-                '${widget.devices.length} device${widget.devices.length == 1 ? '' : 's'} · ${formatDate(DateTime.now())}',
-                style: const TextStyle(color: AppColors.muted, fontSize: 13, fontWeight: FontWeight.w500),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _saving ? null : _generate,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(48),
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
-            child: Text(_saving ? 'Generating…' : 'Generate bill'),
-          ),
-        ],
+            const SizedBox(height: 10),
+            _PreviewCard(
+              child: Column(
+                children: [
+                  if (_preview != null && _preview!.devices.isNotEmpty)
+                    for (final device in _preview!.devices)
+                      for (final line in device.lines) ...[
+                        _ChargeRow(
+                          Icons.build_outlined,
+                          line.label,
+                          money(line.amount),
+                        ),
+                        const SizedBox(height: 10),
+                      ]
+                  else
+                    for (final device in widget.devices) ...[
+                      _ChargeRow(
+                        Icons.devices_outlined,
+                        device.serviceNo.isEmpty
+                            ? device.label
+                            : '${device.serviceNo} · ${device.label}',
+                        money(device.amount),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(height: 1, color: Color(0xFFE7E9EF)),
+                  ),
+                  _MoneyLine('Subtotal', money(_subtotal), bold: true),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            _PreviewCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Discount',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE3E5EB)),
+                    ),
+                    child: Row(
+                      children: [
+                        _DiscountSeg(
+                          'None',
+                          _discount == 0,
+                          () => setState(() => _discount = 0),
+                        ),
+                        if (_discount != 0 && _discount != 1)
+                          const _SegDivider(),
+                        _DiscountSeg(
+                          'Flat',
+                          _discount == 1,
+                          () => setState(() => _discount = 1),
+                        ),
+                        if (_discount != 1 && _discount != 2)
+                          const _SegDivider(),
+                        _DiscountSeg(
+                          '%',
+                          _discount == 2,
+                          () => setState(() => _discount = 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_discount != 0) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _flat,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: _discount == 2 ? 'Percent' : 'Amount',
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Loyalty coupon',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 6),
+                  _BillBox(
+                    onTap: () => nexPick(
+                      context,
+                      title: 'Loyalty coupon',
+                      options: const ['None'],
+                      onPick: (value) => setState(() => _coupon = value),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _coupon,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            _PreviewCard(
+              onTap: () => nexOpenFull(context, const WarrantyPage()),
+              child: const Row(
+                children: [
+                  Icon(Icons.shield_outlined,
+                      size: 20, color: Color(0xFF3A4150)),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Warranty & return coverage',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Text(
+                    'Manage',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, size: 18, color: AppColors.primary),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            _PreviewCard(
+              child: Column(
+                children: [
+                  _MoneyLine(
+                    _preview?.taxName.isNotEmpty == true
+                        ? _preview!.taxName
+                        : 'Tax',
+                    money(_tax),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF1F5),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Bill total',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Text(
+                    money(_total),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 14,
+                  color: AppColors.muted,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${widget.devices.length} device${widget.devices.length == 1 ? '' : 's'} · ${formatDate(DateTime.now())}',
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _saving ? null : _generate,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(48),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: Text(_saving ? 'Generating…' : 'Generate bill'),
+            ),
+          ],
+        ),
+        ),
       ),
     );
   }
@@ -1348,7 +1719,11 @@ class _PreviewCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(16),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(16), child: box),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: box,
+      ),
     );
   }
 }
@@ -1365,8 +1740,16 @@ class _ChargeRow extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: const Color(0xFF4B5160)),
         const SizedBox(width: 10),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-        Text(amount, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ),
+        Text(
+          amount,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
       ],
     );
   }
@@ -1390,7 +1773,10 @@ class _DiscountSeg extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? const Color(0xFFFFF1F5) : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: selected ? AppColors.primary : Colors.transparent, width: 1.2),
+            border: Border.all(
+              color: selected ? AppColors.primary : Colors.transparent,
+              width: 1.2,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1401,7 +1787,13 @@ class _DiscountSeg extends StatelessWidget {
                 color: selected ? AppColors.primary : const Color(0xFFC5CAD3),
               ),
               const SizedBox(width: 6),
-              Text(label, style: TextStyle(fontSize: 14, fontWeight: selected ? FontWeight.w700 : FontWeight.w600)),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),
@@ -1505,97 +1897,134 @@ class _EntryBillingPageState extends State<EntryBillingPage> {
     final paid = _bills.fold<double>(0, (sum, bill) => sum + bill.paid);
     final due = _bills.fold<double>(0, (sum, bill) => sum + bill.outstanding);
     return NexScaffold(
-      title: widget.serviceNo.isEmpty ? 'Billing' : 'Billing ${widget.serviceNo}',
+      title:
+          widget.serviceNo.isEmpty ? 'Billing' : 'Billing ${widget.serviceNo}',
+      onRefresh: _load,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Text(_error!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                NexCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Billing', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Generate and collect bills per device',
-                        style: TextStyle(color: AppColors.muted, fontSize: 12),
-                      ),
-                      const SizedBox(height: 10),
-                      _BillFact('Billed', money(billed)),
-                      _BillFact('Paid', money(paid)),
-                      _BillFact('Due', money(due)),
-                    ],
+              ? Text(
+                  _error!,
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
                   ),
-                ),
-                const SizedBox(height: 10),
-                if (_billable.isNotEmpty)
-                  NexCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Devices', style: TextStyle(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 8),
-                        for (final device in _billable)
-                          _BillFact(
-                            device.label.trim().isEmpty || device.label == 'Device'
-                                ? (widget.serviceNo.isEmpty ? 'Device' : widget.serviceNo)
-                                : device.label,
-                            device.canBill ? 'Ready to bill' : (device.reason.isEmpty ? 'Billed' : device.reason),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NexCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Billing',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
                           ),
-                      ],
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Generate and collect bills per device',
+                            style:
+                                TextStyle(color: AppColors.muted, fontSize: 12),
+                          ),
+                          const SizedBox(height: 10),
+                          _BillFact('Billed', money(billed)),
+                          _BillFact('Paid', money(paid)),
+                          _BillFact('Due', money(due)),
+                        ],
+                      ),
                     ),
-                  ),
-                const SizedBox(height: 10),
-                if (_bills.isEmpty)
-                  const Text('No bills yet.', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600))
-                else
-                  for (final bill in _bills)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: NexCard(
-                        onTap: () => nexOpenFull(
-                          context,
-                          BillDetailPage(code: bill.billNo, billId: bill.id),
-                        ),
+                    const SizedBox(height: 10),
+                    if (_billable.isNotEmpty)
+                      NexCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    bill.billNo,
-                                    style: const TextStyle(fontWeight: FontWeight.w800),
-                                  ),
-                                ),
-                                NexPill(
-                                  _status(bill),
-                                  tone: bill.fullyReversed
-                                      ? NexTone.amber
-                                      : bill.paymentStatus == BillPaymentStatus.paid
-                                      ? NexTone.green
-                                      : bill.paymentStatus == BillPaymentStatus.partial
-                                      ? NexTone.amber
-                                      : NexTone.red,
-                                ),
-                              ],
+                            const Text(
+                              'Devices',
+                              style: TextStyle(fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 8),
-                            _BillFact('Invoice total', money(bill.total)),
-                            _BillFact('Paid', money(bill.paid)),
-                            _BillFact('Balance due', money(bill.outstanding)),
-                            if (bill.lines.isNotEmpty)
-                              for (final line in bill.lines)
-                                _BillFact(line.label, money(line.amount)),
+                            for (final device in _billable)
+                              _BillFact(
+                                device.label.trim().isEmpty ||
+                                        device.label == 'Device'
+                                    ? (widget.serviceNo.isEmpty
+                                        ? 'Device'
+                                        : widget.serviceNo)
+                                    : device.label,
+                                device.canBill
+                                    ? 'Ready to bill'
+                                    : (device.reason.isEmpty
+                                        ? 'Billed'
+                                        : device.reason),
+                              ),
                           ],
                         ),
                       ),
+                    const SizedBox(height: 10),
+                                    if (_bills.isEmpty)
+                  const Text(
+                    'No bills yet.',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
                     ),
-              ],
-            ),
+                  )
+                    else
+                      for (final bill in _bills)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: NexCard(
+                            onTap: () => nexOpenFull(
+                              context,
+                              BillDetailPage(
+                                  code: bill.billNo, billId: bill.id),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        bill.billNo,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    NexPill(
+                                      _status(bill),
+                                      tone: bill.fullyReversed
+                                          ? NexTone.amber
+                                          : bill.paymentStatus ==
+                                                  BillPaymentStatus.paid
+                                              ? NexTone.green
+                                              : bill.paymentStatus ==
+                                                      BillPaymentStatus.partial
+                                                  ? NexTone.amber
+                                                  : NexTone.red,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                _BillFact('Invoice total', money(bill.total)),
+                                _BillFact('Paid', money(bill.paid)),
+                                _BillFact(
+                                    'Balance due', money(bill.outstanding)),
+                                if (bill.lines.isNotEmpty)
+                                  for (final line in bill.lines)
+                                    _BillFact(line.label, money(line.amount)),
+                              ],
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
     );
   }
 }
@@ -1611,7 +2040,12 @@ class _BillFact extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 13))),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+          ),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ],
       ),
@@ -1630,11 +2064,16 @@ class BillDetailPage extends StatefulWidget {
 
 class _BillDetailPageState extends State<BillDetailPage> {
   late final BillDetailViewModel _model;
+  var _billReload = 0;
 
   @override
   void initState() {
     super.initState();
-    _model = BillDetailViewModel(context.read<ErpRepository>(), widget.billId, code: widget.code);
+    _model = BillDetailViewModel(
+      context.read<ErpRepository>(),
+      widget.billId,
+      code: widget.code,
+    );
     _model.addListener(_onModel);
     _model.load();
   }
@@ -1654,134 +2093,117 @@ class _BillDetailPageState extends State<BillDetailPage> {
   Widget build(BuildContext context) {
     final detail = _model.detail;
     final bill = detail?.bill;
-    final title = bill == null || bill.billNo.isEmpty ? widget.code : bill.billNo;
+    final title =
+        bill == null || bill.billNo.isEmpty ? widget.code : bill.billNo;
+    final deviceId = _billDeviceId(bill);
+    final canOpenCollect = bill != null &&
+        (bill.entryId.isNotEmpty || detail?.serviceNo.isNotEmpty == true);
     return NexScaffold(
-      title: title.isEmpty ? 'Bill' : 'Bill $title',
-      footer: NexButton(
-        'Collect cash',
-        onPressed: bill == null
-            ? null
-            : () => nexOpenFull(
-                context,
-                CollectCashPage(
-                  billId: bill.id,
-                  code: bill.billNo,
-                  customer: detail?.customerName ?? '',
-                  branch: detail?.branchName ?? '',
-                  total: bill.total,
-                  paid: bill.paid,
-                  outstanding: bill.outstanding,
-                ),
-              ),
-      ),
+      title: title.isEmpty ? 'Collect & Bill' : 'Bill $title',
+      onRefresh: () async {
+        await _model.load(silent: true);
+        if (mounted) setState(() => _billReload++);
+      },
       body: _model.loading
           ? const Center(child: CircularProgressIndicator())
           : _model.error != null || detail == null || bill == null
-          ? Text(_model.error ?? 'This bill could not be found.', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))
-          : Column(
-              children: [
-                NexCard(
-                  child: Row(
-                    children: [
-                      const Icon(Icons.person_outline),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(detail.customerName.isEmpty ? bill.customerName : detail.customerName, style: const TextStyle(fontWeight: FontWeight.w800)),
-                            if (detail.customerPhone.isNotEmpty)
-                              Text(detail.customerPhone, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                            if (detail.customerAddress.isNotEmpty)
-                              Text(detail.customerAddress, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                            Text(
-                              '${formatDate(bill.createdAt)}${detail.branchName.isEmpty ? '' : ' · ${detail.branchName}'}',
-                              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              ? Text(
+                  _model.error ?? 'This bill could not be found.',
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              : Column(
+                  children: [
+                    NexCard(
+                      child: Row(
+                        children: [
+                          const Icon(Icons.person_outline),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  detail.customerName.isEmpty
+                                      ? bill.customerName
+                                      : detail.customerName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                if (detail.customerPhone.isNotEmpty)
+                                  Text(
+                                    detail.customerPhone,
+                                    style: const TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                if (detail.customerAddress.isNotEmpty)
+                                  Text(
+                                    detail.customerAddress,
+                                    style: const TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                Text(
+                                  '${formatDate(bill.createdAt)}${detail.branchName.isEmpty ? '' : ' · ${detail.branchName}'}',
+                                  style: const TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          NexPill(
+                            billStatusLabel(bill),
+                            tone: bill.fullyReversed
+                                ? NexTone.amber
+                                : bill.paymentStatus == BillPaymentStatus.paid
+                                    ? NexTone.green
+                                    : bill.paymentStatus ==
+                                            BillPaymentStatus.partial
+                                        ? NexTone.amber
+                                        : NexTone.red,
+                          ),
+                        ],
                       ),
-                      NexPill(
-                        bill.fullyReversed
-                            ? 'Reversed'
-                            : bill.paymentStatus == BillPaymentStatus.paid
-                            ? 'Paid'
-                            : bill.paymentStatus == BillPaymentStatus.partial
-                            ? 'Partially paid'
-                            : 'Unpaid',
-                        tone: bill.fullyReversed
-                            ? NexTone.amber
-                            : bill.paymentStatus == BillPaymentStatus.paid
-                            ? NexTone.green
-                            : bill.paymentStatus == BillPaymentStatus.partial
-                            ? NexTone.amber
-                            : NexTone.red,
-                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    if (canOpenCollect)
+                      CollectBillView(
+                        deviceId: deviceId,
+                        entryId: bill.entryId,
+                        serviceNo: detail.serviceNo,
+                        title: detail.deviceLabels.isEmpty
+                            ? ''
+                            : detail.deviceLabels.first,
+                        customer: detail.customerName,
+                        branch: detail.branchName,
+                        showSummary: true,
+                        onChanged: () async => _model.load(),
+                        reloadToken: _billReload,
+                      )
+                    else ...[
+                      PostedBillCard(bill: bill),
+                      const SizedBox(height: 8),
+                      WarrantyDetailsCard(bill: bill),
                     ],
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                NexCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        detail.deviceLabels.isEmpty
-                            ? detail.serviceNo
-                            : detail.serviceNo.isEmpty
-                            ? detail.deviceLabels.join(', ')
-                            : '${detail.serviceNo} · ${detail.deviceLabels.join(', ')}',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      for (final line in bill.lines) ...[
-                        _Line(line.label, money(line.amount), bold: true),
-                        _Line('Qty', '${line.qty}'),
-                        _Line('Rate', money(line.unitPrice)),
-                        _Line('Tax', money(line.taxAmount)),
-                        _Line('Total', money(line.amount)),
-                      ],
-                      const Divider(),
-                      _Line('Subtotal', money(bill.subtotal), bold: true),
-                      if (bill.discount > 0) _Line('Discount', money(bill.discount)),
-                      if (bill.taxRows.isEmpty)
-                        _Line(bill.taxName.isEmpty ? 'Tax' : bill.taxName, money(bill.taxAmount))
-                      else
-                        for (final tax in bill.taxRows) _Line(tax.name, money(tax.taxAmount)),
-                      const Divider(),
-                      _Line('Grand total', money(bill.total), bold: true),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                NexCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Payment', style: TextStyle(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 6),
-                      NexInfo('Amount paid ${money(bill.paid)}', tone: NexTone.green, icon: Icons.check_circle),
-                      const SizedBox(height: 6),
-                      NexInfo('Balance due ${money(bill.outstanding)}', tone: NexTone.red, icon: Icons.error_outline),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                NexCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Payment history', style: TextStyle(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 6),
-                      if (bill.payments.isEmpty)
-                        const Text('No payments yet.', style: TextStyle(color: AppColors.muted))
-                      else
-                        for (final payment in bill.payments)
-                          _Line('${formatDate(payment.at)} · ${payment.receivedBy}', money(payment.amount)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
     );
+  }
+
+  String _billDeviceId(ServiceBill? bill) {
+    if (bill == null) return '';
+    for (final line in bill.lines) {
+      if (line.itemId.isNotEmpty) return line.itemId;
+    }
+    if (bill.deviceIds.isNotEmpty) return bill.deviceIds.first;
+    return '';
   }
 }

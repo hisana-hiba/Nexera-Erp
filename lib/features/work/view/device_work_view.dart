@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/entities.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
@@ -64,7 +65,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                     child: ErrorBanner(message: _model.error ?? 'Device unavailable.'),
                   )
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                    padding: NexLayout.pagePadding(context, bottom: 28),
                     children: [
                       if (_model.error != null) ...[
                         ErrorBanner(message: _model.error!, onClose: _model.clearError),
@@ -591,7 +592,7 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
-            Expanded(child: Text(check.label, style: const TextStyle(fontWeight: FontWeight.w700))),
+            Expanded(child: Text(check.isGate ? '${check.label} · Required' : check.label, style: const TextStyle(fontWeight: FontWeight.w700))),
             TextButton(onPressed: () { check.passed = true; _model.refresh(); }, child: Text('Pass', style: TextStyle(color: check.passed == true ? AppColors.success : AppColors.muted, fontWeight: FontWeight.w800))),
             TextButton(onPressed: () { check.passed = false; _model.refresh(); }, child: Text('Fail', style: TextStyle(color: check.passed == false ? AppColors.danger : AppColors.muted, fontWeight: FontWeight.w800))),
           ],
@@ -754,6 +755,11 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
   Future<void> _submitQc() async {
     final device = _model.detail?.device;
     if (device == null) return;
+    if (device.qcDraft.any((check) => check.passed == null)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Complete every quality check.')));
+      return;
+    }
     final failed = device.qcDraft.any((check) => check.passed == false);
     var remarks = '';
     if (failed) {
@@ -765,11 +771,20 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
   }
 
   Future<void> _rack(dynamic detail) async {
-    final racks = await _model.repo.racks();
-    final branchRacks = racks.where((rack) => rack.branchId == detail.branch.id).toList();
+    final racks = await _model.repo.racks(branchId: detail.branch.id);
+    final currentRackId = detail.device.rackId ?? '';
+    final branchRacks = racks
+        .where((rack) =>
+            rack.isActive &&
+            (rack.free > 0 || rack.id == currentRackId) &&
+            rack.branchId == detail.branch.id)
+        .toList();
     if (!mounted || branchRacks.isEmpty) return;
-    StorageRack? rack = branchRacks.first;
-    String? shelf = rack.shelves.isEmpty ? null : rack.shelves.first;
+    StorageRack? rack = branchRacks.cast<StorageRack?>().firstWhere(
+          (item) => item?.id == currentRackId,
+          orElse: () => branchRacks.first,
+        );
+    final shelf = TextEditingController(text: detail.device.shelf ?? '');
     final saved = await showModalBottomSheet<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -784,15 +799,16 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
                 items: [for (final item in branchRacks) DropdownMenuItem(value: item.id, child: Text(item.name))],
                 onChanged: (value) => setLocal(() {
                   rack = branchRacks.firstWhere((item) => item.id == value);
-                  shelf = rack!.shelves.isEmpty ? null : rack!.shelves.first;
                 }),
               ),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: shelf,
-                decoration: const InputDecoration(labelText: 'Shelf'),
-                items: [for (final item in rack?.shelves ?? <String>[]) DropdownMenuItem(value: item, child: Text(item))],
-                onChanged: (value) => setLocal(() => shelf = value),
+              TextField(
+                controller: shelf,
+                maxLength: 80,
+                decoration: const InputDecoration(
+                  labelText: 'Shelf (optional)',
+                  hintText: 'e.g. Middle, Top, Row 2',
+                ),
               ),
               const SizedBox(height: 12),
               PrimaryButton(label: 'Save location', onPressed: () => Navigator.pop(context, true)),
@@ -801,8 +817,18 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
         ),
       ),
     );
-    if (saved != true || rack == null || shelf == null) return;
-    await _model.run(() => _model.repo.setRack(detail.device.id, rack!.id, shelf!));
+    final typedShelf = shelf.text.trim();
+    shelf.dispose();
+    if (saved != true || rack == null) return;
+    await _model.run(
+      () => _model.repo.setRack(
+        detail.device.id,
+        rack!.id,
+        typedShelf,
+        branchId: detail.branch.id,
+        entryId: detail.entry.id,
+      ),
+    );
   }
 
   Future<void> _outcome(dynamic detail) async {
@@ -821,6 +847,15 @@ class _DeviceWorkViewState extends State<DeviceWorkView> {
       ),
     );
     if (!mounted || choice == null) return;
+    final pendingSpares = [
+      for (final request in detail.spareRequests)
+        if (request.status == SpareRequestStatus.pending) request,
+    ];
+    if (pendingSpares.isNotEmpty && (choice == 'repaired' || choice == 'cannot')) {
+      _model.error = 'Resolve pending spare requests before moving to Quality Check.';
+      _model.refresh();
+      return;
+    }
     if (choice == 'repaired') {
       await _model.run(() => _model.repo.submitRepaired(detail.device.id));
       return;

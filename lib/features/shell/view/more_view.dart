@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/session/session_view_model.dart';
 import '../../../core/theme/app_theme.dart';
@@ -24,19 +25,34 @@ class MoreView extends StatelessWidget {
         _MoreItem('Request approval', 'Spares, complaints and purchases', const ApprovalsView()),
       if (user.can(Perm.returns))
         _MoreItem('Service returns', 'Devices coming back after service', const ReturnsView()),
-      if (user.can(Perm.config))
+      if (user.canAny(Perm.configMenu))
         _MoreItem('Service configuration', 'Models, pricing, racks, billing setup', const ConfigurationView()),
       _MoreItem('Profile', 'Account, role and branches', const ProfileView()),
     ];
     return PageFrame(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        padding: NexLayout.pagePadding(context, top: 8, bottom: 28),
         children: [
           const Text('MORE', style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w800, color: AppColors.muted)),
           const SizedBox(height: 4),
-          Text(user.name, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.8, height: 1.05)),
+          Text(
+            user.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: NexLayout.isCompact(context) ? 26 : 32,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.8,
+              height: 1.05,
+            ),
+          ),
           const SizedBox(height: 6),
-          Text('${user.role} · ${user.email}', style: const TextStyle(color: AppColors.muted)),
+          Text(
+            '${user.role} · ${user.email}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.muted),
+          ),
           const SizedBox(height: 18),
           Material(
             color: Colors.white,

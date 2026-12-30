@@ -37,6 +37,8 @@ class DeviceDraft {
   bool inWarranty = false;
   String warrantyNote = '';
   String? technicianId;
+  String? securityType;
+  String securityValue = '';
 }
 
 class EntryDraft {

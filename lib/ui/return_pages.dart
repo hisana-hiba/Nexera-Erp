@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/model/collect_bill.dart';
 import '../core/model/details.dart';
 import '../core/model/drafts.dart';
 import '../core/model/entities.dart';
@@ -13,12 +14,16 @@ class WarrantyPage extends StatefulWidget {
   const WarrantyPage({
     super.key,
     this.deviceId = '',
+    this.entryId = '',
+    this.serviceNo = '',
     this.title = '',
     this.complaint = '',
     this.sourceIds = const [],
   });
 
   final String deviceId;
+  final String entryId;
+  final String serviceNo;
   final String title;
   final String complaint;
   final List<String> sourceIds;
@@ -32,26 +37,151 @@ class _WarrantyPageState extends State<WarrantyPage> {
   var _parts = true;
   var _complaintDays = '30 days';
   var _partsDays = '90 days';
+  var _loading = false;
+  String? _error;
+  final _devices = <_WarrantyDevice>[];
+
+  bool get _entryWarranty =>
+      widget.deviceId.trim().isNotEmpty ||
+      widget.entryId.trim().isNotEmpty ||
+      widget.serviceNo.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_entryWarranty) _load();
+  }
+
+  bool _inCollectBill(DeviceContext item) {
+    final stage = item.device.stage;
+    return item.device.cantRepair ||
+        stage == DeviceStage.collectBill ||
+        stage == DeviceStage.completed;
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final repo = context.read<ErpRepository>();
+      final detail = await repo.resolveEntry(
+        id: widget.entryId,
+        serviceNo: widget.serviceNo,
+      );
+      final devices = <_WarrantyDevice>[];
+      for (final item in detail.devices) {
+        try {
+          applyCantRepairActivity(
+            item.device,
+            await repo.itemActivity(item.device.id),
+          );
+        } catch (_) {}
+        var status = '';
+        try {
+          final workflow = await repo.itemWorkflow(item.device.id);
+          status = workflow.status.toUpperCase();
+          if (status.contains('CANT_REPAIR') ||
+              status.contains('CANNOT_REPAIR')) {
+            item.device.cantRepair = true;
+          }
+          if (status.contains('DELIVER')) {
+            item.device.stage = DeviceStage.completed;
+          } else if (workflow.currentStageType.toUpperCase() == 'DELIVERY') {
+            item.device.stage = item.device.stage == DeviceStage.completed
+                ? DeviceStage.completed
+                : DeviceStage.collectBill;
+          }
+        } catch (_) {}
+        if (!_inCollectBill(item)) continue;
+        final work = await repo.itemBillingWork(item.device.id);
+        devices.add(
+          _WarrantyDevice.from(item, work, detail.entry.serviceNo, status),
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _devices
+          ..clear()
+          ..addAll(devices);
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = '$error';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _saveDevice(_WarrantyDevice device) async {
+    if (!device.editable) {
+      nexToast(context, 'Warranty cannot be changed after handover.');
+      return;
+    }
+    if (device.claims.values.any(
+      (claim) =>
+          claim.isWarrantyClaim &&
+          ((claim.warrantyPeriodValue ?? 0) < 1 ||
+              (claim.warrantyPeriodUnit ?? '').isEmpty),
+    )) {
+      nexToast(
+        context,
+        'Set the warranty period for each selected warranty item',
+      );
+      return;
+    }
+    setState(() => device.saving = true);
+    try {
+      await context.read<ErpRepository>().saveWarrantyClaims(
+            device.id,
+            device.claims.values.toList(),
+          );
+      if (!mounted) return;
+      setState(() {
+        device.dirty = false;
+        device.saving = false;
+      });
+      nexToast(context, 'Warranty saved for ${device.label}');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => device.saving = false);
+      nexToast(context, '$error');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_entryWarranty) return _entryWarrantyPage();
     return NexScaffold(
       title: 'Manage warranty',
       footer: NexButton(
         'Save coverage',
         onPressed: () async {
           if (widget.deviceId.isEmpty) {
-            nexToast(context, 'Open warranty from a device on the service entry.');
+            nexToast(
+              context,
+              'Open warranty from a device on the service entry.',
+            );
             return;
           }
-          final sourceIds = widget.sourceIds.where((id) => id.isNotEmpty).toList();
+          final sourceIds =
+              widget.sourceIds.where((id) => id.isNotEmpty).toList();
           if (sourceIds.isEmpty) {
-            nexToast(context, 'This device has no warranty claim lines to save.');
+            nexToast(
+              context,
+              'This device has no warranty claim lines to save.',
+            );
             return;
           }
           try {
-            await context.read<ErpRepository>().saveBillingWarranty(widget.deviceId, [
-              for (final id in sourceIds) (sourceId: id, isWarrantyClaim: _complaint || _parts),
+            await context
+                .read<ErpRepository>()
+                .saveBillingWarranty(widget.deviceId, [
+              for (final id in sourceIds)
+                (sourceId: id, isWarrantyClaim: _complaint || _parts),
             ]);
             if (!context.mounted) return;
             nexToast(context, 'Warranty coverage saved.');
@@ -177,6 +307,341 @@ class _WarrantyPageState extends State<WarrantyPage> {
       ),
     );
   }
+
+  Widget _entryWarrantyPage() {
+    return NexScaffold(
+      title: 'Manage warranty',
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _error!,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    NexButton('Retry', outline: true, onPressed: _load),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Set warranty coverage separately for each device in Collect & Bill',
+                      style: TextStyle(color: AppColors.muted, fontSize: 13),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_devices.isEmpty)
+                      const NexCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'No devices in Collect & Bill',
+                              style: TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Warranty can be managed here once a device reaches Collect & Bill.',
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      for (final device in _devices) ...[
+                        _deviceCard(device),
+                        const SizedBox(height: 10),
+                      ],
+                  ],
+                ),
+    );
+  }
+
+  Widget _deviceCard(_WarrantyDevice device) {
+    final empty = device.spares.isEmpty && device.complaints.isEmpty;
+    return NexCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      device.code,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      device.label,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const NexPill('Collect & Bill', tone: NexTone.blue),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (empty)
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'No warranty items',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'This device has no parts or resolved complaints available for warranty.',
+                  style: TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
+              ],
+            )
+          else ...[
+            if (!device.editable) ...[
+              const Text(
+                'Warranty cannot be changed after handover.',
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+            ],
+            for (final spare in device.spares)
+              _claimRow(
+                device: device,
+                kind: 'Product',
+                title: spare.productName,
+                sourceId: spare.id,
+              ),
+            for (final complaint in device.complaints)
+              _claimRow(
+                device: device,
+                kind: 'Complaint',
+                title: complaint.title,
+                sourceId: complaint.id,
+              ),
+            if (device.editable)
+              Align(
+                alignment: Alignment.centerRight,
+                child: NexButton(
+                  device.dirty ? 'Save warranty' : 'Warranty saved',
+                  expand: false,
+                  onPressed: !device.dirty || device.saving
+                      ? null
+                      : () => _saveDevice(device),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _claimRow({
+    required _WarrantyDevice device,
+    required String kind,
+    required String title,
+    required String sourceId,
+  }) {
+    final claim = device.claims[sourceId];
+    final on = claim?.isWarrantyClaim ?? false;
+    final value = claim?.warrantyPeriodValue ?? 1;
+    final unit = (claim?.warrantyPeriodUnit ?? 'MONTH').toUpperCase();
+    final until = warrantyUntil(DateTime.now(), value, unit);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              NexPill(
+                kind,
+                tone: kind == 'Product' ? NexTone.blue : NexTone.amber,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              Checkbox(
+                value: on,
+                onChanged: !device.editable
+                    ? null
+                    : (checked) {
+                        setState(() {
+                          device.claims[sourceId] = WarrantyClaim(
+                            sourceId: sourceId,
+                            isWarrantyClaim: checked ?? false,
+                            warrantyPeriodValue: value,
+                            warrantyPeriodUnit: unit,
+                          );
+                          device.dirty = true;
+                        });
+                      },
+              ),
+              const Text('Covered'),
+            ],
+          ),
+          Row(
+            children: [
+              SizedBox(
+                width: 64,
+                child: TextFormField(
+                  enabled: on && device.editable,
+                  initialValue: '$value',
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (text) {
+                    final next = int.tryParse(text) ?? 1;
+                    setState(() {
+                      device.claims[sourceId] = WarrantyClaim(
+                        sourceId: sourceId,
+                        isWarrantyClaim: true,
+                        warrantyPeriodValue: next < 1 ? 1 : next,
+                        warrantyPeriodUnit: unit,
+                      );
+                      device.dirty = true;
+                    });
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              DropdownButton<String>(
+                value: ['DAY', 'WEEK', 'MONTH', 'YEAR'].contains(unit)
+                    ? unit
+                    : 'MONTH',
+                onChanged: !on || !device.editable
+                    ? null
+                    : (next) {
+                        if (next == null) return;
+                        setState(() {
+                          device.claims[sourceId] = WarrantyClaim(
+                            sourceId: sourceId,
+                            isWarrantyClaim: true,
+                            warrantyPeriodValue: value,
+                            warrantyPeriodUnit: next,
+                          );
+                          device.dirty = true;
+                        });
+                      },
+                items: const [
+                  DropdownMenuItem(value: 'DAY', child: Text('Day')),
+                  DropdownMenuItem(value: 'WEEK', child: Text('Week')),
+                  DropdownMenuItem(value: 'MONTH', child: Text('Month')),
+                  DropdownMenuItem(value: 'YEAR', child: Text('Year')),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                formatDate(until),
+                style: TextStyle(
+                  color: on ? AppColors.ink : AppColors.muted,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WarrantyDevice {
+  _WarrantyDevice({
+    required this.id,
+    required this.code,
+    required this.label,
+    required this.spares,
+    required this.complaints,
+    required this.claims,
+    this.editable = true,
+  });
+
+  final String id;
+  final String code;
+  final String label;
+  final List<BillingSpare> spares;
+  final List<DeviceComplaint> complaints;
+  final Map<String, WarrantyClaim> claims;
+  final bool editable;
+  var dirty = false;
+  var saving = false;
+
+  factory _WarrantyDevice.from(
+    DeviceContext item,
+    BillingWork work,
+    String entryNo,
+    String status,
+  ) {
+    final device = item.device;
+    final saved = {
+      for (final claim in work.warrantyClaims) claim.sourceId: claim,
+    };
+    final period = device.warrantyPeriodValue ?? 1;
+    final unit = device.warrantyPeriodUnit.trim().isEmpty
+        ? 'MONTH'
+        : device.warrantyPeriodUnit.trim().toUpperCase();
+    final claims = <String, WarrantyClaim>{};
+    for (final spare in work.spares) {
+      final existing = saved[spare.id];
+      claims[spare.id] = WarrantyClaim(
+        sourceId: spare.id,
+        isWarrantyClaim: existing?.isWarrantyClaim ?? device.inWarranty,
+        warrantyPeriodValue: existing?.warrantyPeriodValue ?? period,
+        warrantyPeriodUnit: existing?.warrantyPeriodUnit ?? unit,
+      );
+    }
+    final complaints = [
+      for (final complaint in device.complaints)
+        if (complaint.resolved && complaint.id.isNotEmpty) complaint,
+    ];
+    for (final complaint in complaints) {
+      final existing = saved[complaint.id];
+      final fromIntake = device.inWarranty ||
+          complaint.warrantyStatus == 'COVERED' ||
+          complaint.warrantyStatus == 'MANUAL';
+      claims[complaint.id] = WarrantyClaim(
+        sourceId: complaint.id,
+        isWarrantyClaim: existing?.isWarrantyClaim ?? fromIntake,
+        warrantyPeriodValue: existing?.warrantyPeriodValue ?? period,
+        warrantyPeriodUnit: existing?.warrantyPeriodUnit ?? unit,
+      );
+    }
+    final label = item.label.trim().isEmpty ? 'Device' : item.label.trim();
+    final locked = device.stage == DeviceStage.completed ||
+        status.contains('DELIVER') ||
+        status.contains('CLOSED') ||
+        status.contains('CANCEL');
+    return _WarrantyDevice(
+      id: device.id,
+      code: entryNo.trim().isEmpty ? label : entryNo.trim(),
+      label: label,
+      spares: work.spares,
+      complaints: complaints,
+      claims: claims,
+      editable: !locked,
+    );
+  }
 }
 
 class ServiceReturnsPage extends StatefulWidget {
@@ -211,9 +676,9 @@ class _ServiceReturnsPageState extends State<ServiceReturnsPage> {
       final repo = context.read<ErpRepository>();
       final branches = _branches.isEmpty ? await repo.branches() : _branches;
       final selected = branches.cast<Branch?>().firstWhere(
-        (branch) => branch?.id == _branchId || branch?.name == _branch,
-        orElse: () => branches.isEmpty ? null : branches.first,
-      );
+            (branch) => branch?.id == _branchId || branch?.name == _branch,
+            orElse: () => branches.isEmpty ? null : branches.first,
+          );
       final returns = await repo.listReturns(branchId: selected?.id);
       if (!mounted) return;
       setState(() {
@@ -252,6 +717,7 @@ class _ServiceReturnsPageState extends State<ServiceReturnsPage> {
     ];
     return NexScaffold(
       title: 'Service returns',
+      onRefresh: _load,
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
@@ -284,9 +750,9 @@ class _ServiceReturnsPageState extends State<ServiceReturnsPage> {
                   : [for (final branch in _branches) branch.name],
               onPick: (value) {
                 final match = _branches.cast<Branch?>().firstWhere(
-                  (branch) => branch?.name == value,
-                  orElse: () => null,
-                );
+                      (branch) => branch?.name == value,
+                      orElse: () => null,
+                    );
                 if (match == null || match.id == _branchId) return;
                 setState(() {
                   _branch = match.name;
@@ -713,9 +1179,11 @@ class _NewReturnPageState extends State<NewReturnPage> {
   var _refund = true;
   var _loading = true;
   var _factsLoading = false;
+  var _creating = false;
   List<ReturnEligibility> _eligible = [];
   ReturnEligibility? _selected;
   ReturnFormFacts? _facts;
+  var _savedComplaints = <({String id, String name})>[];
   final Set<String> _pickedIssues = {};
   final Map<String, String> _issueWarranty = {};
   final _complaint = TextEditingController();
@@ -737,9 +1205,9 @@ class _NewReturnPageState extends State<NewReturnPage> {
       var match = initial == null
           ? (rows.isEmpty ? null : rows.first)
           : rows.cast<ReturnEligibility?>().firstWhere(
-              (item) => item != null && sameReturnEntry(item, initial),
-              orElse: () => initial,
-            );
+                (item) => item != null && sameReturnEntry(item, initial),
+                orElse: () => initial,
+              );
       if (match != null &&
           match.deviceId.isEmpty &&
           initial != null &&
@@ -763,20 +1231,45 @@ class _NewReturnPageState extends State<NewReturnPage> {
       _selected = match;
       _facts = null;
       _factsLoading = true;
+      _savedComplaints = [];
       _pickedIssues.clear();
       _issueWarranty.clear();
     });
     try {
       final facts = await repo.returnFormFacts(match);
+      var complaints = <({String id, String name})>[];
+      if (facts.serviceTypeId.isNotEmpty) {
+        try {
+          complaints = await repo.typeComplaints(facts.serviceTypeId);
+        } catch (_) {}
+      }
       if (!mounted) return;
       setState(() {
         _facts = facts;
         _selected = facts.eligibility;
+        _savedComplaints = complaints;
         _factsLoading = false;
       });
     } catch (_) {
       if (mounted) setState(() => _factsLoading = false);
     }
+  }
+
+  Future<void> _pickComplaint() async {
+    final options = [
+      for (final item in _savedComplaints)
+        if (item.name.trim().isNotEmpty) item.name,
+    ];
+    if (options.isEmpty) {
+      nexToast(context, 'No saved complaints for this device type.');
+      return;
+    }
+    await nexPick(
+      context,
+      title: 'Complaint',
+      options: options,
+      onPick: (value) => setState(() => _complaint.text = value),
+    );
   }
 
   @override
@@ -786,60 +1279,71 @@ class _NewReturnPageState extends State<NewReturnPage> {
     super.dispose();
   }
 
+  Future<void> _createReturn() async {
+    if (_creating) return;
+    final selected = _selected;
+    if (selected == null) {
+      nexToast(context, 'No completed device is eligible for return.');
+      return;
+    }
+    final issues = _facts?.complaints ?? const <ReturnIssue>[];
+    final picked = [
+      for (final issue in issues)
+        if (_pickedIssues.contains(issue.id)) issue,
+    ];
+    final typed = _complaint.text.trim();
+    if (picked.isEmpty && typed.isEmpty) {
+      nexToast(context, 'Select an original complaint.');
+      return;
+    }
+    final drafts = [
+      for (final issue in picked)
+        ReturnComplaintDraft(
+          text: issue.text,
+          warrantyStatus: _issueWarranty[issue.id] ?? issue.defaultWarranty,
+          originalComplaintId: issue.id,
+          complaintId: issue.complaintId,
+        ),
+      if (typed.isNotEmpty)
+        ReturnComplaintDraft(text: typed, warrantyStatus: 'NOT_COVERED'),
+    ];
+    final draft = ReturnDraft()
+      ..deviceId = selected.deviceId
+      ..reason = _reason.text.trim().isNotEmpty
+          ? _reason.text.trim()
+          : drafts.map((item) => item.text).join(', ')
+      ..underWarranty = drafts.any((item) => item.warrantyStatus == 'COVERED')
+      ..refund =
+          _refund && selected.paidAmount > 0 ? selected.paidAmount : null;
+    draft.complaintDrafts.addAll(drafts);
+    setState(() => _creating = true);
+    try {
+      final created = await context.read<ErpRepository>().createReturn(draft);
+      if (!mounted) return;
+      nexToast(
+        context,
+        '${created.returnNo.isEmpty ? 'Return' : created.returnNo} created.',
+      );
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const ServiceReturnsPage()),
+        (route) => route.isFirst,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      nexToast(context, '$error');
+    } finally {
+      if (mounted) setState(() => _creating = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return NexScaffold(
       title: 'New service return',
+      onRefresh: _load,
       footer: NexButton(
-        'Review return',
-        onPressed: () {
-          final selected = _selected;
-          if (selected == null) {
-            nexToast(context, 'No completed device is eligible for return.');
-            return;
-          }
-          final issues = _facts?.complaints ?? const <ReturnIssue>[];
-          final picked = [
-            for (final issue in issues)
-              if (_pickedIssues.contains(issue.id)) issue,
-          ];
-          final typed = _complaint.text.trim();
-          if (picked.isEmpty && typed.isEmpty) {
-            nexToast(context, 'Select an original complaint.');
-            return;
-          }
-          final drafts = [
-            for (final issue in picked)
-              ReturnComplaintDraft(
-                text: issue.text,
-                warrantyStatus:
-                    _issueWarranty[issue.id] ?? issue.defaultWarranty,
-                originalComplaintId: issue.id,
-                complaintId: issue.complaintId,
-              ),
-            if (typed.isNotEmpty)
-              ReturnComplaintDraft(text: typed, warrantyStatus: 'NOT_COVERED'),
-          ];
-          final facts = _facts;
-          final deviceNo = facts == null || facts.itemNo.isEmpty
-              ? selected.serviceNo
-              : facts.itemNo;
-          nexOpenFull(
-            context,
-            ReviewReturnPage(
-              deviceId: selected.deviceId,
-              customer: selected.customerName,
-              device: selected.deviceLabel,
-              serviceNo: deviceNo,
-              billNo: selected.billNo ?? '',
-              complaint: drafts.map((item) => item.text).join(', '),
-              reason: _reason.text.trim(),
-              warranty: drafts.any((item) => item.warrantyStatus == 'COVERED'),
-              complaintDrafts: drafts,
-              amount: _refund ? selected.paidAmount : 0,
-            ),
-          );
-        },
+        _creating ? 'Creating…' : 'Create return service',
+        onPressed: _creating ? null : _createReturn,
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -979,8 +1483,12 @@ class _NewReturnPageState extends State<NewReturnPage> {
             const NexLabel('New complaint'),
             TextField(
               controller: _complaint,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Select or type a new return complaint',
+                suffixIcon: IconButton(
+                  onPressed: _factsLoading ? null : _pickComplaint,
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -1039,8 +1547,8 @@ class _CustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = (facts?.eligibility.customerName ?? selected.customerName)
-        .trim();
+    final name =
+        (facts?.eligibility.customerName ?? selected.customerName).trim();
     final code = facts?.customerCode.trim() ?? '';
     final phone = facts?.customerPhone.trim() ?? '';
     final email = facts?.customerEmail.trim() ?? '';
@@ -1203,8 +1711,8 @@ class _ReturnDetailPageState extends State<ReturnDetailPage> {
   Future<void> _load() async {
     try {
       final detail = await context.read<ErpRepository>().getReturn(
-        widget.summary,
-      );
+            widget.summary,
+          );
       if (!mounted) return;
       setState(() {
         _item = detail;
@@ -1232,13 +1740,13 @@ class _ReturnDetailPageState extends State<ReturnDetailPage> {
       _text(item.creditNoteNo, summary.creditNoteNo),
       _text(item.returnNo, summary.returnNo),
     );
-    final total =
-        item.creditNoteTotal ??
+    final total = item.creditNoteTotal ??
         summary.creditNoteTotal ??
         item.refund ??
         summary.refund;
     return NexScaffold(
       title: creditNote.isEmpty ? 'Service return' : creditNote,
+      onRefresh: _load,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1359,8 +1867,8 @@ class ReviewReturnPage extends StatelessWidget {
           }
           try {
             final created = await context.read<ErpRepository>().createReturn(
-              draft,
-            );
+                  draft,
+                );
             if (!context.mounted) return;
             nexToast(
               context,

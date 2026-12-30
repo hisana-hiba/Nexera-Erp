@@ -10,6 +10,7 @@ import 'session_store.dart';
 
 class SessionViewModel extends ChangeNotifier {
   SessionViewModel(this._repository, this._store) {
+    _repository.onTokensChanged = persistTokens;
     final savedDomain = _store.domain?.trim().toLowerCase();
     if (savedDomain != null && savedDomain.isNotEmpty) {
       domain = savedDomain;
@@ -20,11 +21,14 @@ class SessionViewModel extends ChangeNotifier {
       }
     }
     final savedToken = _store.token?.trim();
-    if (savedToken == null || savedToken.isEmpty || domain == null) {
+    final savedRefresh = _store.refreshToken?.trim();
+    final hasAccess = savedToken != null && savedToken.isNotEmpty;
+    final hasRefresh = savedRefresh != null && savedRefresh.isNotEmpty;
+    if ((!hasAccess && !hasRefresh) || domain == null) {
       ready = true;
       return;
     }
-    _repository.restoreToken(savedToken);
+    _repository.restoreSession(accessToken: savedToken, refreshToken: savedRefresh);
     unawaited(_resume());
   }
 
@@ -109,11 +113,7 @@ class SessionViewModel extends ChangeNotifier {
       user = signedIn;
       message = null;
       branchId = signedIn.branchIds.length == 1 ? signedIn.branchIds.first : null;
-      final savedDomain = domain;
-      final savedToken = _repository.accessToken;
-      if (savedDomain != null && savedToken != null && savedToken.isNotEmpty) {
-        await _store.saveSession(domain: savedDomain, token: savedToken);
-      }
+      await persistTokens(_repository.accessToken, _repository.refreshToken);
       notifyListeners();
       return null;
     } on ApiException catch (error) {
@@ -132,10 +132,25 @@ class SessionViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> persistTokens(String? accessToken, String? refreshToken) async {
+    final savedDomain = domain;
+    final savedToken = accessToken?.trim();
+    if (savedDomain == null || savedToken == null || savedToken.isEmpty) {
+      await _store.clearToken();
+      return;
+    }
+    await _store.saveSession(
+      domain: savedDomain,
+      token: savedToken,
+      refreshToken: refreshToken,
+    );
+  }
+
   void expire(String message) {
     user = null;
     branchId = null;
     this.message = message;
+    _repository.forgetLocalSession();
     unawaited(_store.clearToken());
     notifyListeners();
   }
@@ -143,5 +158,12 @@ class SessionViewModel extends ChangeNotifier {
   void setBranch(String? id) {
     branchId = id;
     notifyListeners();
+  }
+
+  Future<void> refreshUser() async {
+    try {
+      user = await _repository.me();
+      notifyListeners();
+    } catch (_) {}
   }
 }

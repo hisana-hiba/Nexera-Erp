@@ -19,14 +19,44 @@ class ConfigurationViewModel extends AppViewModel {
     loading = true;
     refresh();
     try {
-      models = await repo.models();
-      types = await repo.serviceTypes();
-      prices = await repo.prices();
-      racks = await repo.racks();
       branches = await repo.branches();
-      numbering = await repo.numbering();
-      sticker = await repo.sticker();
-      ledgers = await repo.ledgers();
+      try {
+        models = await repo.models(includeInactive: true);
+      } catch (_) {
+        models = [];
+      }
+      try {
+        types = await repo.serviceTypes();
+      } catch (_) {
+        types = [];
+      }
+      try {
+        prices = await repo.prices();
+      } catch (_) {
+        prices = [];
+      }
+      try {
+        racks = await repo.racks();
+      } catch (_) {
+        racks = [];
+      }
+      try {
+        numbering = await repo.numbering();
+      } catch (_) {
+        numbering = null;
+      }
+      try {
+        sticker = await repo.sticker();
+      } catch (_) {
+        sticker = null;
+      }
+      try {
+        ledgers = await repo.ledgers(
+          branchId: branches.isEmpty ? null : branches.first.id,
+        );
+      } catch (_) {
+        ledgers = null;
+      }
       error = null;
     } catch (error) {
       this.error = error.toString();

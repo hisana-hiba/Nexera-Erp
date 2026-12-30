@@ -71,6 +71,7 @@ class EntryDetail {
     required this.devices,
     required this.activities,
     required this.bills,
+    this.statusCode = '',
   });
 
   final ServiceEntry entry;
@@ -79,6 +80,7 @@ class EntryDetail {
   final List<DeviceContext> devices;
   final List<ActivityEvent> activities;
   final List<ServiceBill> bills;
+  final String statusCode;
 
   EntryStatus get status => entry.cancelled
       ? EntryStatus.cancelled
@@ -107,6 +109,40 @@ class DeviceContext {
   final List<PartIssue> consumables;
 
   String get label => model.name;
+}
+
+/// Rack allocated to one device on a job card.
+/// Loaded from `GET /service/entries/{id}` item `rackId` / `rackName` / `rackShelf`.
+class StoredRackAllocation {
+  const StoredRackAllocation({
+    required this.entryId,
+    required this.deviceId,
+    required this.serviceNo,
+    required this.deviceLabel,
+    required this.customerName,
+    required this.branchId,
+    required this.branchName,
+    required this.rackId,
+    required this.rackName,
+    this.shelf = '',
+  });
+
+  final String entryId;
+  final String deviceId;
+  final String serviceNo;
+  final String deviceLabel;
+  final String customerName;
+  final String branchId;
+  final String branchName;
+  final String rackId;
+  final String rackName;
+  final String shelf;
+
+  String get locationLabel {
+    final rack = rackName.trim().isEmpty ? 'Rack' : rackName.trim();
+    final slot = shelf.trim();
+    return slot.isEmpty ? rack : '$rack · $slot';
+  }
 }
 
 /// Job Summary fields from `GET /service/entries/{id}` item rows.
@@ -174,11 +210,9 @@ JobSummary jobSummaryFromJson(Map<String, dynamic> json) {
       : pick(assigned.first, const ['name', 'fullName']);
   return JobSummary(
     deviceLabel: pick(json, const ['deviceLabel']),
-    serviceTypeName: pick(
-      serviceType,
-      const ['name'],
-      pick(json, const ['serviceTypeName']),
-    ),
+    serviceTypeName: pick(serviceType, const [
+      'name',
+    ], pick(json, const ['serviceTypeName'])),
     technicianName: technician.isNotEmpty ? technician : assignedName,
     serviceEstimate: numOf(json['estimatedServiceAmount']),
     partsEstimate: numOf(json['estimatedSpareAmount']),
@@ -219,6 +253,47 @@ class DeviceDetail {
   final List<PartIssue> parts;
 }
 
+class BillCredit {
+  const BillCredit({
+    this.applies = false,
+    this.allowed = true,
+    this.reason = 'NONE',
+    this.limit,
+    this.outstanding = 0,
+    this.unpaid = 0,
+    this.remaining = 0,
+    this.newExposure = 0,
+    this.minPay = 0,
+  });
+
+  final bool applies;
+  final bool allowed;
+  final String reason;
+  final double? limit;
+  final double outstanding;
+  final double unpaid;
+  final double remaining;
+  final double newExposure;
+  final double minPay;
+
+  bool get needsCollection => applies && !allowed && minPay > 0.009;
+}
+
+BillCredit billCreditFromJson(Map<String, dynamic> json) {
+  if (json.isEmpty) return const BillCredit();
+  return BillCredit(
+    applies: boolOf(json['applies']),
+    allowed: json['allowed'] == null ? true : boolOf(json['allowed']),
+    reason: pick(json, const ['reason'], 'NONE'),
+    limit: json['limit'] == null ? null : numOf(json['limit']),
+    outstanding: numOf(json['outstanding']),
+    unpaid: numOf(json['unpaid']),
+    remaining: numOf(json['remaining']),
+    newExposure: numOf(json['newExposure']),
+    minPay: numOf(json['minPay']),
+  );
+}
+
 class BillPreview {
   BillPreview({
     required this.entryId,
@@ -234,6 +309,8 @@ class BillPreview {
     this.lines = const [],
     this.taxRows = const [],
     this.advanceAvailable = 0,
+    this.credit = const BillCredit(),
+    this.discountApplyMode = 'BOTH',
   });
 
   final String entryId;
@@ -249,14 +326,33 @@ class BillPreview {
   final double taxAmount;
   final double total;
   final double advanceAvailable;
+  final BillCredit credit;
+  final String discountApplyMode;
 
   double get partsAmount => lines
       .where((line) => line.kind == ChargeKind.part)
-      .fold(0, (sum, line) => sum + (line.taxableAmount > 0 ? line.taxableAmount : line.unitPrice * line.qty));
+      .fold(
+        0,
+        (sum, line) =>
+            sum +
+            (line.taxableAmount > 0
+                ? line.taxableAmount
+                : line.unitPrice * line.qty),
+      );
 
   double get serviceAmount => lines
-      .where((line) => line.kind != ChargeKind.part && line.kind != ChargeKind.consumable)
-      .fold(0, (sum, line) => sum + (line.taxableAmount > 0 ? line.taxableAmount : line.unitPrice * line.qty));
+      .where(
+        (line) =>
+            line.kind != ChargeKind.part && line.kind != ChargeKind.consumable,
+      )
+      .fold(
+        0,
+        (sum, line) =>
+            sum +
+            (line.taxableAmount > 0
+                ? line.taxableAmount
+                : line.unitPrice * line.qty),
+      );
 }
 
 class PreviewDevice {
@@ -275,6 +371,26 @@ class PreviewDevice {
   final String? reason;
 }
 
+class CashReceiptSummary {
+  CashReceiptSummary({
+    required this.id,
+    required this.voucherNo,
+    required this.voucherDate,
+    required this.party,
+    required this.amount,
+    this.referenceNo = '',
+    this.billNo = '',
+  });
+
+  final String id;
+  final String voucherNo;
+  final DateTime voucherDate;
+  final String party;
+  final double amount;
+  final String referenceNo;
+  final String billNo;
+}
+
 class BillDetail {
   BillDetail({
     required this.bill,
@@ -286,7 +402,8 @@ class BillDetail {
     this.customerAddress = '',
   });
 
-  factory BillDetail.fromJson(Map<String, dynamic> json) => billDetailFromJson(json);
+  factory BillDetail.fromJson(Map<String, dynamic> json) =>
+      billDetailFromJson(json);
 
   final ServiceBill bill;
   final String customerName;
@@ -339,21 +456,57 @@ ReadyDevice readyDeviceFromJson(Map<String, dynamic> json) {
   return ReadyDevice(
     id: pick(json, const ['itemId', 'deviceId', 'id']),
     entryId: pick(json, const ['entryId', 'serviceEntryId']),
-    serviceNo: pick(json, const ['serviceNo', 'jobNo', 'number', 'code']),
-    label: pick(json, const ['label', 'deviceLabel', 'modelName', 'name'], 'Device'),
-    complaint: pick(json, const ['complaint', 'complaintSummary', 'description']),
-    amount: numOf(json['total'] ?? json['amount'] ?? json['estimatedAmount'] ?? json['billAmount']),
+    serviceNo: pick(json, const [
+      'entryNo',
+      'serviceNo',
+      'jobNo',
+      'number',
+      'code',
+    ]),
+    label: pick(json, const [
+      'deviceLabel',
+      'label',
+      'modelName',
+      'name',
+    ], 'Device'),
+    complaint: pick(json, const [
+      'workLabel',
+      'complaint',
+      'complaintSummary',
+      'description',
+    ]),
+    amount: numOf(
+      json['totalInclTax'] ??
+          json['total'] ??
+          json['amount'] ??
+          json['estimatedAmount'] ??
+          json['billAmount'],
+    ),
   );
 }
 
-ReadyCustomerRow readyCustomerFromJson(Map<String, dynamic> json, List<ReadyDevice> devices) {
+ReadyCustomerRow readyCustomerFromJson(
+  Map<String, dynamic> json,
+  List<ReadyDevice> devices,
+) {
   final customer = asMap(json['customer']);
   return ReadyCustomerRow(
     id: pick(json, const ['customerId', 'id'], pick(customer, const ['id'])),
-    name: pick(json, const ['customerName', 'fullName', 'name'], pick(customer, const ['fullName', 'name'], 'Customer')),
-    code: pick(json, const ['customerCode', 'code'], pick(customer, const ['code'])),
-    branchId: pick(json, const ['branchId'], pick(asMap(json['branch']), const ['id'])),
-    branchName: pick(json, const ['branchName'], pick(asMap(json['branch']), const ['name'])),
+    name: pick(json, const [
+      'customerName',
+      'fullName',
+      'name',
+    ], pick(customer, const ['fullName', 'name'], 'Customer')),
+    code: pick(json, const [
+      'customerCode',
+      'code',
+    ], pick(customer, const ['code'])),
+    branchId: pick(json, const [
+      'branchId',
+    ], pick(asMap(json['branch']), const ['id'])),
+    branchName: pick(json, const [
+      'branchName',
+    ], pick(asMap(json['branch']), const ['name'])),
     devices: devices,
   );
 }
@@ -411,6 +564,7 @@ class ReturnFormFacts {
     this.billPaid = 0,
     this.billDue = 0,
     this.itemNo = '',
+    this.serviceTypeId = '',
     this.serviceTypeName = '',
     this.technicianName = '',
     this.complaints = const [],
@@ -429,6 +583,7 @@ class ReturnFormFacts {
   final double billPaid;
   final double billDue;
   final String itemNo;
+  final String serviceTypeId;
   final String serviceTypeName;
   final String technicianName;
   final List<ReturnIssue> complaints;
@@ -446,16 +601,35 @@ QueueSnapshot queueFromResponse({
   required String filter,
 }) {
   final root = asMap(data);
-  final rows = data is List ? mapList(data) : mapList(root['rows'] ?? root['items'] ?? data);
+  final rows = data is List
+      ? mapList(data)
+      : mapList(root['rows'] ?? root['items'] ?? data);
   final items = [for (final row in rows) workItemFromJson(row)];
   final counts = <String, int>{};
-  final kpis = root['kpis'] ?? root['counts'];
+  final kpis = root['summary'] ?? root['kpis'] ?? root['counts'];
   if (kpis is Map) {
     kpis.forEach((key, value) {
-      counts[key.toString()] = value is Map ? intOf(value['count'] ?? value['total']) : intOf(value);
+      counts[key.toString()] = value is Map
+          ? intOf(value['count'] ?? value['total'])
+          : intOf(value);
+    });
+    const aliases = {
+      'incoming': 'INCOMING',
+      'active': 'ACTIVE',
+      'dueToday': 'DUE_TODAY',
+      'overdue': 'OVERDUE',
+      'waitingForSpare': 'WAITING_SPARE',
+      'completedToday': 'COMPLETED',
+    };
+    aliases.forEach((from, to) {
+      if (counts.containsKey(from)) counts.putIfAbsent(to, () => counts[from]!);
     });
   }
-  counts.putIfAbsent(filter, () => total > 0 ? total : items.length);
+  final payloadTotal = intOf(root['total']);
+  counts.putIfAbsent(
+    filter,
+    () => payloadTotal > 0 ? payloadTotal : (total > 0 ? total : items.length),
+  );
   return QueueSnapshot(
     counts: counts,
     items: items,
@@ -464,14 +638,17 @@ QueueSnapshot queueFromResponse({
 }
 
 EntrySummary entrySummaryFromJson(Map<String, dynamic> json) {
-  final entry = entryFromJson(json);
-  final devices = mapList(json['items'] ?? json['devices']);
-  final stageRows = devices.isNotEmpty ? devices : mapList(json['deviceStages']);
-  final customer = asMap(json['customer']);
-  final branch = asMap(json['branch']);
+  final source = unwrapEntryJson(json);
+  final entry = entryFromJson(source);
+  final devices = mapList(source['items'] ?? source['devices']);
+  final stageRows = devices.isNotEmpty
+      ? devices
+      : mapList(source['deviceStages']);
+  final customer = asMap(source['customer']);
+  final branch = asMap(source['branch']);
   final status = entry.cancelled
       ? EntryStatus.cancelled
-      : entryStatusFrom(json['status'] ?? json['lifecycle']);
+      : entryStatusFrom(source['status'] ?? source['lifecycle']);
   final snippets = [
     for (final item in stageRows)
       DeviceSnippet(
@@ -479,30 +656,54 @@ EntrySummary entrySummaryFromJson(Map<String, dynamic> json) {
         label: pick(
           item,
           const ['deviceLabel', 'label', 'primaryDeviceLabel'],
-          pick(asMap(item['deviceModel']), const ['name'], pick(json, const ['primaryDeviceLabel'], 'Device')),
+          pick(asMap(item['deviceModel']), const [
+            'name',
+          ], pick(source, const ['primaryDeviceLabel'], 'Device')),
         ),
-        stage: stageFrom(item['currentStage'] ?? item['stage'] ?? item['workflowStage'] ?? item['status']),
-        cantRepair: boolOf(item['cantRepair'] ?? item['cannotRepair'] ?? json['hasCantRepair']),
+        stage: deviceStatusClosed(item['status'])
+            ? DeviceStage.completed
+            : stageFrom(
+                item['currentStage'] ??
+                    item['stage'] ??
+                    item['workflowStage'] ??
+                    item['status'],
+              ),
+        cantRepair:
+            boolOf(item['cantRepair'] ?? item['cannotRepair']) ||
+            '${item['status'] ?? ''}'.toUpperCase().contains('CANT_REPAIR'),
         technicianName: pick(item, const ['technicianName']).isEmpty
             ? null
             : pick(item, const ['technicianName']),
       ),
   ];
-  final counted = intOf(json['itemCount']);
+  final counted = intOf(source['itemCount']);
   return EntrySummary(
     id: entry.id,
     serviceNo: entry.serviceNo,
-    customerName: pick(json, const ['customerName'], pick(customer, const ['fullName', 'name'], 'Customer')),
-    customerPhone: pick(customer, const ['mobileNumber', 'phone', 'mobile']),
-    branchId: entry.branchId.isEmpty ? pick(branch, const ['id']) : entry.branchId,
-    branchName: pick(json, const ['branchName'], pick(branch, const ['name'])),
+    customerName: pick(source, const [
+      'customerName',
+    ], pick(customer, const ['fullName', 'name'], 'Customer')),
+    customerPhone: pick(source, const [
+      'customerPhone',
+      'phone',
+    ], pick(customer, const ['mobileNumber', 'phone', 'mobile'])),
+    branchId: entry.branchId.isEmpty
+        ? pick(branch, const ['id'])
+        : entry.branchId,
+    branchName: pick(source, const [
+      'branchName',
+    ], pick(branch, const ['name'])),
     status: status,
     receivedAt: entry.receivedAt,
     estimatedReady: entry.estimatedReady,
     isReturn: entry.isReturn,
     returnOfServiceNo: entry.returnOfServiceNo,
-    hasCantRepair: boolOf(json['hasCantRepair']) || snippets.any((device) => device.cantRepair),
-    deviceCount: counted > 0 ? counted : (snippets.isEmpty ? entry.deviceIds.length : snippets.length),
+    hasCantRepair:
+        boolOf(source['hasCantRepair']) ||
+        snippets.any((device) => device.cantRepair),
+    deviceCount: counted > 0
+        ? counted
+        : (snippets.isEmpty ? entry.deviceIds.length : snippets.length),
     devices: snippets,
   );
 }
@@ -517,22 +718,43 @@ String? _technicianName(Map<String, dynamic> json) {
 }
 
 EntryDetail entryDetailFromJson(Map<String, dynamic> json) {
-  final entry = entryFromJson(json);
-  final customer = customerFromJson(asMap(json['customer']).isEmpty ? json : asMap(json['customer']));
-  final branch = branchFromJson(asMap(json['branch']).isEmpty ? {'id': entry.branchId} : asMap(json['branch']));
-  final items = mapList(json['items'] ?? json['devices']);
+  final source = unwrapEntryJson(json);
+  final entry = entryFromJson(source);
+  final customer = customerFromJson(
+    asMap(source['customer']).isEmpty ? source : asMap(source['customer']),
+  );
+  final branch = branchFromJson(
+    asMap(source['branch']).isEmpty
+        ? {'id': entry.branchId}
+        : asMap(source['branch']),
+  );
+  final items = mapList(source['items'] ?? source['devices']);
   return EntryDetail(
     entry: entry,
     customer: customer.id.isEmpty
         ? Customer(
             id: entry.customerId,
             code: '',
-            name: pick(json, const ['customerName'], 'Customer'),
-            phone: '',
+            name: pick(source, const ['customerName'], 'Customer'),
+            phone: pick(
+              source,
+              const ['customerPhone', 'phone'],
+              pick(asMap(source['customer']), const [
+                'mobileNumber',
+                'phone',
+                'mobile',
+              ]),
+            ),
             createdAt: entry.createdAt,
           )
         : customer,
-    branch: branch.id.isEmpty ? Branch(id: entry.branchId, name: pick(json, const ['branchName'], 'Branch'), code: '') : branch,
+    branch: branch.id.isEmpty
+        ? Branch(
+            id: entry.branchId,
+            name: pick(source, const ['branchName'], 'Branch'),
+            code: '',
+          )
+        : branch,
     devices: [
       for (final item in items)
         DeviceContext(
@@ -541,36 +763,52 @@ EntryDetail entryDetailFromJson(Map<String, dynamic> json) {
             asMap(item['deviceModel']).isEmpty
                 ? {
                     'id': pick(item, const ['deviceModelId']),
-                    'name': pick(item, const ['deviceLabel', 'deviceModelName'], 'Device'),
+                    'name': pick(item, const [
+                      'deviceLabel',
+                      'deviceModelName',
+                    ], 'Device'),
                     'serviceTypeId': pick(item, const ['serviceTypeId']),
                   }
                 : asMap(item['deviceModel']),
           ),
           serviceType: serviceTypeFromJson(
             asMap(item['serviceType']).isEmpty
-                ? {'id': pick(item, const ['serviceTypeId']), 'name': pick(item, const ['serviceTypeName'], 'Service')}
+                ? {
+                    'id': pick(item, const ['serviceTypeId']),
+                    'name': pick(item, const ['serviceTypeName'], 'Service'),
+                  }
                 : asMap(item['serviceType']),
           ),
           technicianName: _technicianName(item),
-          rackName: pick(item, const ['rackName']).isEmpty ? null : pick(item, const ['rackName']),
+          rackName: pick(item, const ['rackName']).isEmpty
+              ? null
+              : pick(item, const ['rackName']),
           jobSummary: jobSummaryFromJson(item),
           parts: [
-            for (final row in mapList(firstFilledList([
-              item['spares'],
-              item['parts'],
-              item['issuedSpares'],
-              item['plannedSpares'],
-            ])))
+            for (final row in mapList(
+              firstFilledList([
+                item['spares'],
+                item['parts'],
+                item['issuedSpares'],
+                item['plannedSpares'],
+              ]),
+            ))
               partFromJson(row, deviceId: pick(item, const ['id', 'itemId'])),
           ],
           consumables: [
-            for (final row in mapList(item['consumables'] ?? item['issuedConsumables']))
+            for (final row in mapList(
+              item['consumables'] ?? item['issuedConsumables'],
+            ))
               partFromJson(row, deviceId: pick(item, const ['id', 'itemId'])),
           ],
         ),
     ],
-    activities: [for (final item in mapList(json['activity'] ?? json['history'])) activityFromJson(item)],
-    bills: [for (final item in mapList(json['bills'])) billFromJson(item)],
+    activities: [
+      for (final item in mapList(source['activity'] ?? source['history']))
+        activityFromJson(item),
+    ],
+    bills: [for (final item in mapList(source['bills'])) billFromJson(item)],
+    statusCode: pick(source, const ['status', 'lifecycle']),
   );
 }
 
@@ -583,11 +821,18 @@ DeviceDetail deviceDetailFromJson(
 }) {
   final item = asMap(json['item']).isEmpty ? json : asMap(json['item']);
   final entryJson = asMap(json['entry'] ?? item['entry']);
-  final entry = entryFromJson(entryJson.isEmpty ? {'id': pick(item, const ['entryId'])} : entryJson);
+  final entry = entryFromJson(
+    entryJson.isEmpty
+        ? {
+            'id': pick(item, const ['entryId']),
+          }
+        : entryJson,
+  );
   final device = deviceFromJson(item, entryId: entry.id);
   if (device.activity.isEmpty && activity.isNotEmpty) {
     device.activity.addAll(activity.map(activityFromJson));
   }
+  applyCantRepairActivity(device, device.activity);
   final customerJson = asMap(json['customer'] ?? entryJson['customer']);
   final branchJson = asMap(json['branch'] ?? entryJson['branch']);
   final id = device.id.isEmpty ? deviceId : device.id;
@@ -595,14 +840,28 @@ DeviceDetail deviceDetailFromJson(
     device: device,
     entry: entry,
     customer: customerFromJson(
-      customerJson.isEmpty ? {'id': entry.customerId, 'fullName': pick(json, const ['customerName'], 'Customer')} : customerJson,
+      customerJson.isEmpty
+          ? {
+              'id': entry.customerId,
+              'fullName': pick(json, const ['customerName'], 'Customer'),
+            }
+          : customerJson,
     ),
     branch: branchFromJson(
-      branchJson.isEmpty ? {'id': entry.branchId, 'name': pick(json, const ['branchName'], 'Branch')} : branchJson,
+      branchJson.isEmpty
+          ? {
+              'id': entry.branchId,
+              'name': pick(json, const ['branchName'], 'Branch'),
+            }
+          : branchJson,
     ),
     model: modelFromJson(
       asMap(item['deviceModel']).isEmpty
-          ? {'id': device.modelId, 'name': pick(item, const ['deviceLabel'], 'Device'), 'serviceTypeId': device.serviceTypeId}
+          ? {
+              'id': device.modelId,
+              'name': pick(item, const ['deviceLabel'], 'Device'),
+              'serviceTypeId': device.serviceTypeId,
+            }
           : asMap(item['deviceModel']),
     ),
     serviceType: serviceTypeFromJson(
@@ -610,33 +869,65 @@ DeviceDetail deviceDetailFromJson(
           ? {'id': device.serviceTypeId, 'name': 'Service'}
           : asMap(item['serviceType']),
     ),
-    technician: asMap(item['technician']).isEmpty ? null : userFromJson(asMap(item['technician'])),
-    rack: asMap(item['rack']).isEmpty ? null : rackFromJson(asMap(item['rack'])),
-    bill: asMap(json['bill']).isEmpty ? null : billFromJson(asMap(json['bill'])),
+    technician: asMap(item['technician']).isEmpty
+        ? null
+        : userFromJson(asMap(item['technician'])),
+    rack: asMap(item['rack']).isEmpty
+        ? null
+        : rackFromJson(asMap(item['rack'])),
+    bill: asMap(json['bill']).isEmpty
+        ? null
+        : billFromJson(asMap(json['bill'])),
     spareRequests: [
-      ...spareRequests.where((request) => request.deviceId == id || request.deviceId.isEmpty),
-      for (final row in mapList(json['spareRequests'] ?? item['spareRequests'])) spareRequestFromJson(row),
+      ...spareRequests.where(
+        (request) => request.deviceId == id || request.deviceId.isEmpty,
+      ),
+      for (final row in mapList(
+        firstFilledList([
+          json['spareRequests'],
+          item['spareRequests'],
+          json['requests'],
+          item['requests'],
+        ]),
+      ))
+        spareRequestFromJson(row),
     ],
     complaintRequests: [
-      ...complaintRequests.where((request) => request.deviceId == id || request.deviceId.isEmpty),
-      for (final row in mapList(json['complaintRequests'] ?? item['complaintRequests'])) complaintRequestFromJson(row),
+      ...complaintRequests.where(
+        (request) => request.deviceId == id || request.deviceId.isEmpty,
+      ),
+      for (final row in mapList(
+        json['complaintRequests'] ?? item['complaintRequests'],
+      ))
+        complaintRequestFromJson(row),
     ],
-    purchaseRequests: [for (final row in mapList(json['purchaseRequests'] ?? item['purchases'])) purchaseFromJson(row)],
+    purchaseRequests: [
+      for (final row in mapList(json['purchaseRequests'] ?? item['purchases']))
+        purchaseFromJson(row),
+    ],
     parts: [
-      for (final row in mapList(firstFilledList([
-        json['spares'],
-        item['spares'],
-        item['parts'],
-        json['plannedSpares'],
-        item['plannedSpares'],
-      ])))
+      for (final row in mapList(
+        firstFilledList([
+          json['spares'],
+          item['spares'],
+          item['parts'],
+          json['plannedSpares'],
+          item['plannedSpares'],
+        ]),
+      ))
         partFromJson(row, deviceId: id),
     ],
   );
 }
 
-BillPreview previewFromJson(Map<String, dynamic> json, {required String entryId, required double discount}) {
-  final topLines = [for (final line in mapList(json['lines'])) billLineFromJson(line)];
+BillPreview previewFromJson(
+  Map<String, dynamic> json, {
+  required String entryId,
+  required double discount,
+}) {
+  final topLines = [
+    for (final line in mapList(json['lines'])) billLineFromJson(line),
+  ];
   final devices = mapList(json['devices'] ?? json['items']);
   final grouped = <String, List<BillLine>>{};
   for (final line in topLines) {
@@ -645,7 +936,9 @@ BillPreview previewFromJson(Map<String, dynamic> json, {required String entryId,
   return BillPreview(
     entryId: pick(json, const ['entryId'], entryId),
     serviceNo: pick(json, const ['serviceNo', 'number']),
-    customerName: pick(json, const ['customerName'], pick(asMap(json['customer']), const ['fullName', 'name'])),
+    customerName: pick(json, const [
+      'customerName',
+    ], pick(asMap(json['customer']), const ['fullName', 'name'])),
     devices: [
       if (devices.isNotEmpty)
         for (final item in devices)
@@ -654,16 +947,26 @@ BillPreview previewFromJson(Map<String, dynamic> json, {required String entryId,
             label: pick(item, const ['label', 'deviceLabel'], 'Device'),
             lines: [
               for (final line in mapList(item['lines'])) billLineFromJson(line),
-              if (mapList(item['lines']).isEmpty) ...grouped[pick(item, const ['id', 'itemId', 'deviceId'])] ?? const <BillLine>[],
+              if (mapList(item['lines']).isEmpty)
+                ...grouped[pick(item, const ['id', 'itemId', 'deviceId'])] ??
+                    const <BillLine>[],
             ],
-            eligible: item['eligible'] == null ? !boolOf(item['billed']) : boolOf(item['eligible']),
-            reason: pick(item, const ['reason', 'blockReason']).isEmpty ? null : pick(item, const ['reason', 'blockReason']),
+            eligible: item['eligible'] == null
+                ? !boolOf(item['billed'])
+                : boolOf(item['eligible']),
+            reason: pick(item, const ['reason', 'blockReason']).isEmpty
+                ? null
+                : pick(item, const ['reason', 'blockReason']),
           )
       else
         for (final entry in grouped.entries)
           PreviewDevice(
             deviceId: entry.key,
-            label: entry.value.isEmpty ? 'Device' : (entry.value.first.deviceLabel.isEmpty ? 'Device' : entry.value.first.deviceLabel),
+            label: entry.value.isEmpty
+                ? 'Device'
+                : (entry.value.first.deviceLabel.isEmpty
+                      ? 'Device'
+                      : entry.value.first.deviceLabel),
             lines: entry.value,
             eligible: true,
           ),
@@ -675,7 +978,8 @@ BillPreview previewFromJson(Map<String, dynamic> json, {required String entryId,
               for (final line in mapList(item['lines'])) billLineFromJson(line),
           ],
     taxRows: [
-      for (final item in mapList(json['taxRows'] ?? json['taxes'])) billTaxRowFromJson(item),
+      for (final item in mapList(json['taxRows'] ?? json['taxes']))
+        billTaxRowFromJson(item),
     ],
     subtotal: numOf(json['subtotal'] ?? json['subTotal']),
     discount: numOf(json['discount'] ?? json['discountAmount'] ?? discount),
@@ -684,6 +988,8 @@ BillPreview previewFromJson(Map<String, dynamic> json, {required String entryId,
     taxAmount: numOf(json['taxTotal'] ?? json['taxAmount'] ?? json['tax']),
     total: numOf(json['grandTotal'] ?? json['total']),
     advanceAvailable: numOf(json['advanceAvailable']),
+    credit: billCreditFromJson(asMap(json['credit'])),
+    discountApplyMode: pick(json, const ['discountApplyMode'], 'BOTH'),
   );
 }
 
@@ -691,17 +997,42 @@ BillDetail billDetailFromJson(Map<String, dynamic> json) {
   final nested = asMap(json['bill']);
   final source = nested.isEmpty ? json : {...json, ...nested};
   final bill = billFromJson(source);
-  final labels = stringList(source['deviceLabels'] ?? source['devices'] ?? json['deviceLabels'] ?? json['devices']);
+  final labels = stringList(
+    source['deviceLabels'] ??
+        source['devices'] ??
+        json['deviceLabels'] ??
+        json['devices'],
+  );
   return BillDetail(
     bill: bill,
-    customerName: pick(source, const ['customerName'], pick(asMap(source['customer'] ?? json['customer']), const ['fullName', 'name'], 'Customer')),
+    customerName: pick(
+      source,
+      const ['customerName'],
+      pick(asMap(source['customer'] ?? json['customer']), const [
+        'fullName',
+        'name',
+      ], 'Customer'),
+    ),
     customerPhone: bill.customerPhone,
     customerAddress: bill.customerAddress,
-    serviceNo: pick(source, const ['serviceNo'], pick(asMap(source['entry'] ?? json['entry']), const ['serviceNo', 'entryNo'])),
-    branchName: pick(source, const ['branchName'], pick(asMap(source['branch'] ?? json['branch']), const ['name'])),
+    serviceNo: pick(
+      source,
+      const ['serviceNo'],
+      pick(asMap(source['entry'] ?? json['entry']), const [
+        'serviceNo',
+        'entryNo',
+      ]),
+    ),
+    branchName: pick(source, const [
+      'branchName',
+    ], pick(asMap(source['branch'] ?? json['branch']), const ['name'])),
     deviceLabels: labels.isNotEmpty
         ? labels
-        : bill.lines.map((line) => line.deviceLabel).where((label) => label.isNotEmpty).toSet().toList(),
+        : bill.lines
+              .map((line) => line.deviceLabel)
+              .where((label) => label.isNotEmpty)
+              .toSet()
+              .toList(),
   );
 }
 
@@ -743,7 +1074,9 @@ EntryBillable entryBillableFromJson(Map<String, dynamic> json) {
         json['partsAmount'] ??
         json['estimatedSpareAmount'],
   );
-  final total = numOf(json['total'] ?? json['billAmount'] ?? json['amount'] ?? item['total']);
+  final total = numOf(
+    json['total'] ?? json['billAmount'] ?? json['amount'] ?? item['total'],
+  );
   final billed = boolOf(json['billed'] ?? item['billed']);
   final canBill = json.containsKey('billable')
       ? boolOf(json['billable'])
@@ -751,8 +1084,15 @@ EntryBillable entryBillableFromJson(Map<String, dynamic> json) {
       ? boolOf(json['canBill'])
       : !billed;
   return EntryBillable(
-    id: pick(json, const ['itemId', 'deviceId', 'id'], pick(item, const ['id', 'itemId'])),
-    label: pick(json, const ['deviceLabel', 'label'], pick(item, const ['deviceLabel', 'label'], 'Device')),
+    id: pick(json, const [
+      'itemId',
+      'deviceId',
+      'id',
+    ], pick(item, const ['id', 'itemId'])),
+    label: pick(json, const [
+      'deviceLabel',
+      'label',
+    ], pick(item, const ['deviceLabel', 'label'], 'Device')),
     serviceAmount: service,
     partsAmount: parts,
     total: total > 0 ? total : service + parts,
@@ -768,7 +1108,9 @@ ReturnEligibility eligibilityFromJson(Map<String, dynamic> json) {
     serviceNo: pick(json, const ['serviceNo']),
     customerName: pick(json, const ['customerName'], 'Customer'),
     deviceLabel: pick(json, const ['deviceLabel', 'label'], 'Device'),
-    billNo: pick(json, const ['billNo']).isEmpty ? null : pick(json, const ['billNo']),
+    billNo: pick(json, const ['billNo']).isEmpty
+        ? null
+        : pick(json, const ['billNo']),
     paidAmount: numOf(json['paidAmount'] ?? json['paid'] ?? json['total']),
     completedAt: dateOrNull(json['completedAt'] ?? json['deliveredAt']),
   );
@@ -947,7 +1289,10 @@ WorkflowAction workflowActionFromJson(Map<String, dynamic> json) {
   return WorkflowAction(
     transitionId: pick(json, const ['transitionId', 'id']),
     condition: pick(json, const ['condition', 'code', 'key']),
-    label: pick(json, const ['label', 'name'], pick(json, const ['condition'], 'Continue')),
+    label: pick(json, const [
+      'label',
+      'name',
+    ], pick(json, const ['condition'], 'Continue')),
     toStageId: pick(json, const ['toStageId']),
     toStageType: pick(json, const ['toStageType']),
     toStageName: pick(json, const ['toStageName']),
@@ -956,31 +1301,40 @@ WorkflowAction workflowActionFromJson(Map<String, dynamic> json) {
 
 ServiceTypeFlow serviceTypeFlowFromJson(Map<String, dynamic> json) {
   final template = asMap(json['template']);
-  final stages = [for (final row in mapList(json['stages'])) workflowStageFromJson(row)]
-    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  final stages = [
+    for (final row in mapList(json['stages'])) workflowStageFromJson(row),
+  ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   return ServiceTypeFlow(
     id: pick(json, const ['id']),
     name: pick(json, const ['name'], 'Service type'),
     templateName: pick(template, const ['name']),
     stages: stages,
-    transitions: [for (final row in mapList(json['transitions'])) workflowTransitionFromJson(row)],
+    transitions: [
+      for (final row in mapList(json['transitions']))
+        workflowTransitionFromJson(row),
+    ],
   );
 }
 
 ItemWorkflow itemWorkflowFromJson(Map<String, dynamic> json) {
   final current = asMap(json['currentStage']);
   final assigned = mapList(json['assignedTechnicians']);
-  final stages = [for (final row in mapList(json['stages'])) workflowStageFromJson(row)]
-    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  final stages = [
+    for (final row in mapList(json['stages'])) workflowStageFromJson(row),
+  ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   return ItemWorkflow(
     itemId: pick(json, const ['itemId', 'id']),
     status: pick(json, const ['status']),
     currentStageId: pick(current, const ['id']),
     currentStageName: pick(current, const ['name']),
     currentStageType: pick(current, const ['type']),
-    technicianName: assigned.isEmpty ? '' : pick(assigned.first, const ['name', 'fullName']),
+    technicianName: assigned.isEmpty
+        ? ''
+        : pick(assigned.first, const ['name', 'fullName']),
     stages: stages,
-    actions: [for (final row in mapList(json['actions'])) workflowActionFromJson(row)],
+    actions: [
+      for (final row in mapList(json['actions'])) workflowActionFromJson(row),
+    ],
   );
 }
 
@@ -1028,12 +1382,22 @@ ServiceBookingRecord bookingFromJson(Map<String, dynamic> json) {
     ...stringList(json['complaints']),
     pick(json, const ['complaint', 'complaintText']),
   ].where((text) => text.trim().isNotEmpty).toList();
-  final brand = pick(json, const ['brand'], pick(model, const ['brand', 'brandName']));
-  final modelName = pick(json, const ['modelNo', 'modelName'], pick(model, const ['name']));
+  final brand = pick(json, const [
+    'brand',
+  ], pick(model, const ['brand', 'brandName']));
+  final modelName = pick(json, const [
+    'modelNo',
+    'modelName',
+  ], pick(model, const ['name']));
   final device = [
     if (brand.isNotEmpty) brand,
     if (modelName.isNotEmpty) modelName,
-    if (brand.isEmpty && modelName.isEmpty) pick(json, const ['itemType', 'deviceLabel', 'deviceName'], pick(serviceType, const ['name'], 'Device')),
+    if (brand.isEmpty && modelName.isEmpty)
+      pick(json, const [
+        'itemType',
+        'deviceLabel',
+        'deviceName',
+      ], pick(serviceType, const ['name'], 'Device')),
   ].join(' · ');
   final statusCode = pick(json, const ['status'], 'PENDING');
   final priorityCode = pick(json, const ['priority'], 'MEDIUM');
@@ -1041,10 +1405,18 @@ ServiceBookingRecord bookingFromJson(Map<String, dynamic> json) {
     id: pick(json, const ['id']),
     code: pick(json, const ['bookingNo', 'code', 'number'], 'Booking'),
     customerId: pick(json, const ['customerId'], pick(customer, const ['id'])),
-    customer: pick(json, const ['customerName'], pick(customer, const ['fullName', 'name'], 'Customer')),
-    phone: pick(json, const ['customerPhone', 'phone', 'mobileNumber'], pick(customer, const ['mobileNumber', 'phone'])),
+    customer: pick(json, const [
+      'customerName',
+    ], pick(customer, const ['fullName', 'name'], 'Customer')),
+    phone: pick(json, const [
+      'customerPhone',
+      'phone',
+      'mobileNumber',
+    ], pick(customer, const ['mobileNumber', 'phone'])),
     device: device,
-    complaint: complaints.isEmpty ? pick(json, const ['complaints']) : complaints.join(', '),
+    complaint: complaints.isEmpty
+        ? pick(json, const ['complaints'])
+        : complaints.join(', '),
     schedule: [
       pick(json, const ['preferredDate', 'schedule', 'scheduledAt']),
       pick(json, const ['timeSlot']),
@@ -1056,9 +1428,14 @@ ServiceBookingRecord bookingFromJson(Map<String, dynamic> json) {
     notes: pick(json, const ['notes', 'internalNotes']),
     statusCode: statusCode.toUpperCase(),
     priorityCode: priorityCode.toUpperCase(),
-    serviceTypeId: pick(json, const ['serviceTypeId'], pick(serviceType, const ['id'])),
+    serviceTypeId: pick(json, const [
+      'serviceTypeId',
+    ], pick(serviceType, const ['id'])),
     brandId: pick(json, const ['brandId']),
-    modelId: pick(json, const ['modelId', 'deviceModelId'], pick(model, const ['id'])),
+    modelId: pick(json, const [
+      'modelId',
+      'deviceModelId',
+    ], pick(model, const ['id'])),
     intakeId: pick(json, const ['intakeId']),
     timeSlot: pick(json, const ['timeSlot']),
   );

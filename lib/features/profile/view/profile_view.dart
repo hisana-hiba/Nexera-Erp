@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/model/entities.dart';
+import '../../../core/layout/responsive.dart';
 import '../../../core/model/permissions.dart';
 import '../../../core/repository/erp_repository.dart';
 import '../../../core/session/session_view_model.dart';
@@ -57,7 +58,7 @@ class _ProfileViewState extends State<ProfileView> {
                         child: ErrorBanner(message: _model.error ?? 'Profile unavailable.'),
                       )
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                        padding: NexLayout.pagePadding(context, bottom: 28),
                         children: [
                           _ProfileCard(
                             user: user,
@@ -69,7 +70,7 @@ class _ProfileViewState extends State<ProfileView> {
                             onReturns: user.can(Perm.returns)
                                 ? () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReturnsView()))
                                 : null,
-                            onConfig: user.can(Perm.config)
+                            onConfig: user.canAny(Perm.configMenu)
                                 ? () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ConfigurationView()))
                                 : null,
                             onLogout: () async {
@@ -151,7 +152,14 @@ class _ProfileCard extends StatelessWidget {
               children: [
                 _Glyph(icon: Icons.grid_view_rounded),
                 SizedBox(width: 10),
-                Text('Profile & tools', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                Expanded(
+                  child: Text(
+                    'Profile & tools',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -164,11 +172,11 @@ class _ProfileCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(user.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                      Text(user.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
                       const SizedBox(height: 2),
-                      Text(user.designation ?? user.role, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+                      Text(user.designation ?? user.role, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
-                      Text(user.email, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                      Text(user.email, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                       if ((user.phone ?? '').isNotEmpty)
                         Text(user.phone!, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                       Text(accountLine, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
@@ -274,6 +282,8 @@ class _BranchChip extends StatelessWidget {
       ),
       child: Text(
         primary ? '$label · Primary' : label,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(color: primary ? AppColors.primaryDark : AppColors.ink, fontWeight: FontWeight.w700, fontSize: 13),
       ),
     );

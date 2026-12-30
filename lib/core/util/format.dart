@@ -22,6 +22,14 @@ const _months = [
 String formatDate(DateTime value) =>
     '${value.day} ${_months[value.month - 1]} ${value.year}';
 
+String formatDateTime(DateTime value) {
+  final local = value.toLocal();
+  final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+  final minute = local.minute.toString().padLeft(2, '0');
+  final period = local.hour >= 12 ? 'PM' : 'AM';
+  return '${formatDate(local)}, $hour:$minute $period';
+}
+
 String dueLabel(DateTime? value) {
   if (value == null) return 'No ready date';
   final today = dateOnly(DateTime.now());

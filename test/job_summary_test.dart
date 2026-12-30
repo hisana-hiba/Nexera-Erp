@@ -78,4 +78,96 @@ void main() {
     expect(summary.partsEstimate, 64000);
     expect(summary.warrantyService, isTrue);
   });
+
+  test('entry detail keeps the rack allocated to that job card item', () {
+    final detail = entryDetailFromJson({
+      'id': 'entry-3',
+      'entryNo': 'SVC-3',
+      'customer': {'id': 'c1', 'name': 'salna'},
+      'branch': {'id': 'b1', 'name': 'Main Branch'},
+      'items': [
+        {
+          'id': 'item-3',
+          'deviceModelName': 'iPhone 16',
+          'rackId': 'rack-a',
+          'rackName': 'rack A',
+          'rackShelf': 'row 2',
+          'serviceType': {'id': 't1', 'name': 'Mobile'},
+        },
+        {
+          'id': 'item-4',
+          'deviceModelName': 'S23 Ultra',
+          'rackId': null,
+          'rackName': null,
+          'rackShelf': null,
+          'serviceType': {'id': 't1', 'name': 'Mobile'},
+        },
+      ],
+    });
+
+    expect(detail.devices.first.rackName, 'rack A');
+    expect(detail.devices.first.device.rackId, 'rack-a');
+    expect(detail.devices.first.device.shelf, 'row 2');
+    expect(detail.devices.last.rackName, isNull);
+    expect(detail.devices.last.device.rackId, isNull);
+  });
+
+  test('each job card keeps only its own allocated rack and shelf', () {
+    final first = entryDetailFromJson({
+      'id': 'entry-14',
+      'entryNo': 'SVC-14',
+      'customer': {'id': 'c1', 'name': 'Thejas'},
+      'branch': {'id': 'b1', 'name': 'Main Branch'},
+      'items': [
+        {
+          'id': 'item-14',
+          'deviceModelName': 'S23 Ultra',
+          'rackId': 'rack-test',
+          'rackName': 'test',
+          'rackShelf': 'first row',
+          'serviceType': {'id': 't1', 'name': 'Mobile'},
+        },
+      ],
+    });
+    final second = entryDetailFromJson({
+      'id': 'entry-10',
+      'entryNo': 'SVC-10',
+      'customer': {'id': 'c1', 'name': 'Thejas'},
+      'branch': {'id': 'b1', 'name': 'Main Branch'},
+      'items': [
+        {
+          'id': 'item-10',
+          'deviceModelName': 'S23 Ultra',
+          'rackId': 'rack-test',
+          'rackName': 'test',
+          'rackShelf': 'row 2',
+          'serviceType': {'id': 't1', 'name': 'Mobile'},
+        },
+      ],
+    });
+    final unplaced = entryDetailFromJson({
+      'id': 'entry-19',
+      'entryNo': 'SVC-19',
+      'customer': {'id': 'c1', 'name': 'Thejas'},
+      'branch': {'id': 'b1', 'name': 'Main Branch'},
+      'items': [
+        {
+          'id': 'item-19',
+          'deviceModelName': 'SVC-19-1',
+          'rackId': null,
+          'rackName': null,
+          'rackShelf': null,
+          'serviceType': {'id': 't1', 'name': 'Mobile'},
+        },
+      ],
+    });
+
+    expect(first.devices.single.rackName, 'test');
+    expect(first.devices.single.device.shelf, 'first row');
+    expect(second.devices.single.rackName, 'test');
+    expect(second.devices.single.device.shelf, 'row 2');
+    expect(unplaced.devices.single.rackName, isNull);
+    expect(unplaced.devices.single.device.rackId, isNull);
+    expect(unplaced.devices.single.device.shelf, isNull);
+  });
 }
